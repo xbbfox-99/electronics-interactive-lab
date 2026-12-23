@@ -1,0 +1,3071 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>電力電子互動實驗室｜從電磁感應發電到變頻器</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2338bdf8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='24' height='24' rx='6' fill='%2311141b' stroke='none'/%3E%3Cpolyline points='3 12 7 12 10 5 14 19 17 12 21 12'/%3E%3C/svg%3E" />
+  <meta name="description" content="高質感精密儀器風格的電力電子互動視覺化實驗室：從電磁鐵切割磁場與發電機原理出發，一路貫通整流濾波、MOSFET/IGBT、隔離驅動與死區保護、H 橋 SPWM 與變頻器 VFD。" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #0b0d11;
+      color: #edf2f7;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Refined Matte Precision Instrument Theme */
+    .lab-shell {
+      min-height: 100vh;
+      background: #0b0d11;
+      color: #edf2f7;
+    }
+    .lab-header {
+      background: rgba(13, 16, 22, 0.88);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .lab-card {
+      background: #12151c;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 16px 40px rgba(0, 0, 0, 0.32);
+    }
+    .lab-inset {
+      background: #0d1016;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 12px;
+    }
+    .canvas-stage {
+      background: radial-gradient(circle at 50% 40%, #111622 0%, #090c12 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 2px 24px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Navigation Tabs: Clean Matte Underline + Soft Pill */
+    .tab-pill {
+      color: #8b95a5;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      transition: color 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+      cursor: pointer;
+    }
+    .tab-pill:hover {
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .tab-pill.active {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.10);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+
+    /* Segmented Controls & Tactile Buttons */
+    .seg-group {
+      display: inline-flex;
+      background: #0a0c10;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg-btn {
+      background: transparent;
+      border: none;
+      color: #8b95a5;
+      border-radius: 7px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .seg-btn:hover { color: #e2e8f0; }
+    .seg-btn.is-active {
+      background: #232936;
+      color: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .ui-btn {
+      background: #1a1f2b;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+      white-space: nowrap;
+    }
+    .ui-btn:hover {
+      background: #242b3b;
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+    .ui-btn:active { transform: scale(0.98); }
+    .ui-btn.is-primary {
+      background: #0284c7;
+      border-color: #0ea5e9;
+      color: #ffffff;
+    }
+    .ui-btn.is-primary:hover { background: #0369a1; }
+    .ui-btn.is-emerald {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.42);
+      color: #6ee7b7;
+    }
+    .ui-btn.is-amber {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.42);
+      color: #fcd34d;
+    }
+    .ui-btn.is-danger {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(239, 68, 68, 0.48);
+      color: #fca5a5;
+    }
+
+    .mono {
+      font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Sleek Precision Slider */
+    input[type="range"].pro-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      border-radius: 999px;
+      background: #252b38;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].pro-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #f8fafc;
+      border: 2px solid #0ea5e9;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+      cursor: pointer;
+    }
+    input[type="range"].pro-slider.amber::-webkit-slider-thumb { border-color: #f59e0b; }
+    input[type="range"].pro-slider.emerald::-webkit-slider-thumb { border-color: #10b981; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
+
+    .stage-main { width: 100%; aspect-ratio: 16 / 10.6; min-height: 310px; }
+    .stage-scope { width: 100%; aspect-ratio: 16 / 10.6; min-height: 310px; }
+    .stage-wide { width: 100%; aspect-ratio: 16 / 9.2; min-height: 280px; }
+    .stage-half { width: 100%; aspect-ratio: 16 / 5.4; min-height: 168px; }
+    .stage-loss { width: 100%; aspect-ratio: 16 / 9.4; min-height: 225px; }
+    canvas { display: block; width: 100%; height: 100%; }
+  </style>
+</head>
+<body>
+  <div class="lab-shell flex flex-col">
+    <!-- Sticky Precision Header -->
+    <header class="lab-header sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <!-- Brand -->
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-xl flex items-center justify-center bg-[#181d28] border border-white/10 shrink-0">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="2 12 6 12 9 4 15 20 18 12 22 12"></polyline>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <h1 class="text-sm sm:text-base font-bold tracking-tight text-white leading-tight truncate">電力電子互動實驗室</h1>
+              <p class="text-xs text-slate-400 leading-tight mt-0.5 hidden sm:block">從電磁鐵切割磁場發電，到整流、功率開關、SPWM 與變頻馬達</p>
+            </div>
+          </div>
+
+          <!-- Global Transport -->
+          <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+            <button id="playPauseBtn" class="ui-btn is-primary flex items-center gap-1.5" title="播放或暫停模擬">
+              <span id="playPauseIcon">⏸</span>
+              <span id="playPauseText">暫停</span>
+            </button>
+            <button id="stepBtn" class="ui-btn flex items-center gap-1.5" title="暫停並單步前進 15°">
+              <span>⏭</span>
+              <span>單步 +15°</span>
+            </button>
+            <div class="flex items-center gap-2 bg-[#0d1016] border border-white/10 rounded-xl px-3 py-1.5">
+              <span class="text-xs text-slate-400">速度</span>
+              <input id="speedSlider" type="range" min="0.05" max="2.0" step="0.05" value="0.40" class="pro-slider w-20 sm:w-24" />
+              <span id="speedReadout" class="mono text-xs text-slate-200 w-9 text-right">0.40x</span>
+            </div>
+            <div class="hidden md:flex items-center gap-1.5 bg-[#0d1016] border border-white/10 rounded-xl px-3 py-1.5">
+              <span class="text-xs text-slate-400">轉角 θ</span>
+              <span id="phaseReadout" class="mono text-xs font-semibold text-amber-300 w-10 text-right">0°</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Clean Scrollable Tab Strip -->
+        <nav class="mt-3 pt-2.5 border-t border-white/[0.06] flex items-center gap-1 overflow-x-auto no-scrollbar whitespace-nowrap" aria-label="實驗單元分頁">
+          <button class="tab-pill active px-3 py-1.5 text-xs font-semibold" data-tab="tab0" id="nav-tab0">00｜電磁鐵切割磁場與發電</button>
+          <button class="tab-pill px-3 py-1.5 text-xs font-semibold" data-tab="tab1" id="nav-tab1">01｜AC→DC 整流濾波</button>
+          <button class="tab-pill px-3 py-1.5 text-xs font-semibold" data-tab="tab2" id="nav-tab2">02｜MOSFET vs IGBT</button>
+          <button class="tab-pill px-3 py-1.5 text-xs font-semibold" data-tab="tab3" id="nav-tab3">03｜驅動器與死區保護</button>
+          <button class="tab-pill px-3 py-1.5 text-xs font-semibold" data-tab="tab4" id="nav-tab4">04｜H 橋逆變與 SPWM</button>
+          <button class="tab-pill px-3 py-1.5 text-xs font-semibold" data-tab="tab5" id="nav-tab5">05｜變頻器 (VFD)</button>
+          <button class="tab-pill px-3 py-1.5 text-xs font-semibold" data-tab="tab6" id="nav-tab6">06｜核心觀念總整理</button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1">
+
+      <!-- =================================================================== -->
+      <!-- TAB 00: ELECTROMAGNETIC INDUCTION & GENERATOR LAB (NEW FEATURED)    -->
+      <!-- =================================================================== -->
+      <section id="tab0" class="tab-section active space-y-4">
+        <!-- Control Bar -->
+        <div class="lab-card p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-white tracking-tight">00｜電磁鐵切割磁場原理與發電機實作</h2>
+              <p class="text-xs text-slate-400 mt-1">先用直流電繞線做出強力電磁鐵（電生磁），再旋轉銅線圈垂直「切割」磁力線，透過滑環與電刷將感應電流送出點亮燈泡（磁生電）。</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="seg-group">
+                <button id="t0MagElectro" class="seg-btn is-active">電磁鐵（激磁線圈）</button>
+                <button id="t0MagPerm" class="seg-btn">永久磁鐵</button>
+              </div>
+              <div class="seg-group">
+                <button id="t0TypeAc" class="seg-btn is-active">交流發電（雙滑環）</button>
+                <button id="t0TypeDc" class="seg-btn">直流發電（換向器）</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-white/[0.06] grid grid-cols-1 md:grid-cols-3 gap-3 items-center">
+            <!-- Excitation Current / Magnetic Field B -->
+            <div id="t0ExciteWrap" class="lab-inset px-3.5 py-2.5 flex items-center gap-3">
+              <div class="min-w-[82px]">
+                <div class="text-xs text-slate-400">電磁鐵激磁</div>
+                <div id="t0FieldReadout" class="mono text-xs font-bold text-rose-300">B = 1.00 T</div>
+              </div>
+              <input id="t0ExciteSlider" type="range" min="0.2" max="1.6" step="0.1" value="1.0" class="pro-slider amber flex-1" />
+            </div>
+
+            <!-- Rotor Speed -->
+            <div class="lab-inset px-3.5 py-2.5 flex items-center gap-3">
+              <div class="min-w-[82px]">
+                <div class="text-xs text-slate-400">轉軸轉速 ω</div>
+                <div id="t0RpmReadout" class="mono text-xs font-bold text-sky-300">60 RPM</div>
+              </div>
+              <input id="t0RpmSlider" type="range" min="0" max="150" step="5" value="60" class="pro-slider flex-1" />
+            </div>
+
+            <!-- Quick Angle Presets -->
+            <div class="lab-inset px-3 py-2 flex items-center justify-between gap-1.5">
+              <span class="text-xs text-slate-400 whitespace-nowrap">定格角度</span>
+              <div class="flex items-center gap-1">
+                <button id="t0Ang0" class="ui-btn !py-1 !px-2 text-xs">0° 零切</button>
+                <button id="t0Ang90" class="ui-btn !py-1 !px-2 text-xs">90° 最大</button>
+                <button id="t0Ang180" class="ui-btn !py-1 !px-2 text-xs">180° 零切</button>
+                <button id="t0Ang270" class="ui-btn !py-1 !px-2 text-xs">270° 反向</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main 2-Column Visual Stage -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <!-- Left: 2.5D Electromagnet + Rotating Armature + Slip Rings + Light Bulb -->
+          <div class="lg:col-span-7 lab-card p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-200">立體剖面：電磁鐵磁場 → 線圈切割 → 滑環電刷 → 點亮燈泡</span>
+              <span id="t0CutBadge" class="mono text-xs px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">垂直切割中：感應電壓達峰值</span>
+            </div>
+            <div class="canvas-stage stage-main">
+              <canvas id="t0GenCanvas"></canvas>
+            </div>
+            <!-- 4 Crisp Live Readouts -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+              <div class="lab-inset px-3 py-2">
+                <div class="text-slate-400">切割效率 |sin θ|</div>
+                <div id="t0CutEff" class="mono text-sm font-bold text-amber-300 mt-0.5">100%</div>
+              </div>
+              <div class="lab-inset px-3 py-2">
+                <div class="text-slate-400">瞬時輸出電壓</div>
+                <div id="t0VoltOut" class="mono text-sm font-bold text-emerald-300 mt-0.5">+12.0 V</div>
+              </div>
+              <div class="lab-inset px-3 py-2">
+                <div class="text-slate-400">線圈磁通量 Φ</div>
+                <div id="t0FluxOut" class="mono text-sm font-bold text-sky-300 mt-0.5">0.00 Wb</div>
+              </div>
+              <div class="lab-inset px-3 py-2">
+                <div class="text-slate-400">燈泡發電功率</div>
+                <div id="t0PowerOut" class="mono text-sm font-bold text-amber-200 mt-0.5">14.4 W</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Dual-Channel Flux vs Induced EMF Oscilloscope + 3-Step Story -->
+          <div class="lg:col-span-5 lab-card p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-200">法拉第定律示波器：磁通量 Φ vs 感應電壓 E</span>
+              <span class="mono text-xs text-slate-400">E = −N·dΦ/dt</span>
+            </div>
+            <div class="canvas-stage stage-scope">
+              <canvas id="t0ScopeCanvas"></canvas>
+            </div>
+            <!-- Step-by-step intuitive explanation -->
+            <div class="lab-inset p-3.5 text-xs text-slate-300 leading-relaxed space-y-2">
+              <div class="font-semibold text-white">三步看懂「最後怎麼發出電」</div>
+              <p><strong class="text-rose-300">① 電磁鐵建磁場：</strong>直流激磁線圈通電後，在鐵芯兩端形成強大 N→S 磁力線；激磁電流越大，磁場越密。</p>
+              <p><strong class="text-amber-300">② 轉動切割磁力線：</strong>當線圈橘色邊（A）與藍色邊（B）<strong class="text-white">垂直切過磁力線（90° / 270°）</strong>時，磁通變化最快，右手定則推著銅線裡的自由電子全力奔跑，電壓衝到最高峰；<strong class="text-slate-400">0° / 180° 平行擦過時沒切到，電壓為 0V</strong>。</p>
+              <p id="t0SlipExplain"><strong class="text-emerald-300">③ 滑環與電刷引出電力：</strong>線圈一直旋轉會把電線絞斷，因此接上兩圈獨立「銅滑環」配固定「碳電刷」將電導出點亮燈泡；每轉半圈 A/B 邊上下互換，電流方向自動反轉，就發出標準的<strong class="text-white">交流正弦波（AC）</strong>！</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 01: AC -> DC Half-Wave & Bridge Rectifier                       -->
+      <!-- =================================================================== -->
+      <section id="tab1" class="tab-section space-y-4">
+        <div class="lab-card p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-white tracking-tight">01｜AC → DC：半波與橋式全波整流</h2>
+              <p class="text-xs text-slate-400 mt-1">發電機送來的是正負交替的交流電，透過二極體單向導通與濾波電容儲能，轉為平穩直流電。</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="seg-group">
+                <button id="t1HalfBtn" class="seg-btn">半波整流 (1 顆)</button>
+                <button id="t1BridgeBtn" class="seg-btn is-active">橋式全波 (4 顆)</button>
+              </div>
+              <button id="t1CapToggle" class="ui-btn is-emerald">濾波電容：開啟</button>
+              <div id="t1CapSliderWrap" class="flex items-center gap-2 bg-[#0d1016] border border-white/10 rounded-xl px-3 py-1.5">
+                <span class="text-xs text-slate-400">電容</span>
+                <input id="t1CapSlider" type="range" min="20" max="1000" step="20" value="240" class="pro-slider emerald w-24" />
+                <span id="t1CapReadout" class="mono text-xs text-emerald-300 w-14 text-right">240 μF</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-7 lab-card p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-200">動態電路圖與電流粒子路徑</span>
+              <span id="t1StatusBadge" class="mono text-xs px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">正半週：D1 + D4 導通</span>
+            </div>
+            <div class="canvas-stage stage-main">
+              <canvas id="t1CircuitCanvas"></canvas>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5 text-xs">
+              <div class="lab-inset px-3 py-2">
+                <div class="text-slate-400">目前電容狀態</div>
+                <div id="t1CapState" class="mono font-semibold text-emerald-300 mt-0.5">波峰充電中</div>
+              </div>
+              <div class="lab-inset px-3 py-2">
+                <div class="text-slate-400">平均輸出直流</div>
+                <div id="t1VdcReadout" class="mono font-semibold text-amber-300 mt-0.5">268 V</div>
+              </div>
+              <div class="lab-inset px-3 py-2">
+                <div class="text-slate-400">輸出漣波 ΔVpp</div>
+                <div id="t1RippleReadout" class="mono font-semibold text-sky-300 mt-0.5">42 V</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 lab-card p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-200">雙通道示波器（CH1 輸入 AC vs CH2 輸出 DC）</span>
+              <span class="mono text-xs text-slate-400">60 Hz</span>
+            </div>
+            <div class="canvas-stage stage-scope">
+              <canvas id="t1ScopeCanvas"></canvas>
+            </div>
+            <div class="lab-inset p-3.5 text-xs text-slate-300 leading-relaxed space-y-1.5">
+              <div class="font-semibold text-white">觀察重點</div>
+              <p id="t1InsightText">橋式整流利用兩組對角二極體（D1+D4 與 D2+D3）交替導通，無論市電處於正半週或負半週，通過負載 R 的電流方向永遠由上往下。開啟濾波電容後，波峰補電、波谷放水，即可大幅撫平脈動。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 02: MOSFET vs IGBT Cross-Section & Loss Curve                   -->
+      <!-- =================================================================== -->
+      <section id="tab2" class="tab-section space-y-4">
+        <div class="lab-card p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-white tracking-tight">02｜電子開關剖析：MOSFET 與 IGBT 原理對比</h2>
+              <p class="text-xs text-slate-400 mt-1">調整閘極電壓觀察電場如何吸出 N 型導電通道，並對比 IGBT 獨有的 P+ 電洞注入降阻機制。</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="seg-group">
+                <button id="t2MosfetBtn" class="seg-btn is-active">Si MOSFET（超高速）</button>
+                <button id="t2IgbtBtn" class="seg-btn">IGBT（耐高壓大電流）</button>
+              </div>
+              <button id="t2OnBtn" class="ui-btn is-emerald">一鍵 ON</button>
+              <button id="t2OffBtn" class="ui-btn">一鍵 OFF</button>
+              <button id="t2PwmBtn" class="ui-btn">自動高速 PWM：關</button>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-white/[0.06] flex flex-wrap items-center gap-4 text-xs">
+            <div class="flex items-center gap-3 flex-1 min-w-[230px]">
+              <span id="t2VgLabel" class="text-slate-300 font-semibold whitespace-nowrap">閘極電壓 Vgs</span>
+              <input id="t2VgSlider" type="range" min="0" max="15" step="0.5" value="12" class="pro-slider flex-1" />
+              <span id="t2VgReadout" class="mono text-sky-300 font-semibold w-12 text-right">12.0 V</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-slate-400">導通狀態：</span>
+              <span id="t2CondBadge" class="mono px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">已形成 N 型導電通道</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-7 lab-card p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <span id="t2CrossTitle" class="text-xs font-semibold text-slate-200">Si MOSFET 內部半導體剖面動態模擬</span>
+              <span class="mono text-xs text-slate-400">門檻電壓 Vth ≈ 4.0 V</span>
+            </div>
+            <div class="canvas-stage stage-main">
+              <canvas id="t2SemiCanvas"></canvas>
+            </div>
+            <div class="lab-inset p-3.5 text-xs text-slate-300 leading-relaxed">
+              <span id="t2SemiExplain" class="block">閘極下方隔著一層極薄的 SiO₂ 絕緣層（幾乎不耗靜態電流）。當 Vgs 超過 4V 時，正電場穿透絕緣層，將 P 層邊緣的少數電子吸過來形成 N 型通道，電子（e⁻）便能由 Source 高速衝向 Drain。</span>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 flex flex-col gap-4">
+            <div class="lab-card p-4 space-y-2.5">
+              <div class="text-xs font-semibold text-white">結構本質對比</div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs border-collapse">
+                  <thead>
+                    <tr class="border-b border-white/10 text-slate-400 text-left">
+                      <th class="py-1.5 pr-2">項目</th>
+                      <th class="py-1.5 px-2 text-sky-300">Si MOSFET</th>
+                      <th class="py-1.5 pl-2 text-amber-300">IGBT</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-white/[0.06] text-slate-300">
+                    <tr>
+                      <td class="py-2 pr-2 text-slate-400">底部結構</td>
+                      <td class="py-2 px-2">N+ 汲極層</td>
+                      <td class="py-2 pl-2 text-rose-300 font-semibold">多一層 P+ 集極注入區</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2 pr-2 text-slate-400">載子種類</td>
+                      <td class="py-2 px-2">單載子（僅電子 e⁻）</td>
+                      <td class="py-2 pl-2">雙載子（電子 + 電洞 h⁺）</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2 pr-2 text-slate-400">發熱公式</td>
+                      <td class="py-2 px-2 mono">I² × Rds(on)</td>
+                      <td class="py-2 pl-2 mono">I × Vce(sat)</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2 pr-2 text-slate-400">切換速度</td>
+                      <td class="py-2 px-2 text-emerald-300">極快 (100kHz~MHz)</td>
+                      <td class="py-2 pl-2 text-amber-300">中低頻 (5~25kHz，有拖尾)</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="lab-card p-4 flex flex-col gap-3 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-white">600V 高壓導通發熱損耗曲線</span>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs text-slate-400">電流</span>
+                  <input id="t2CurrentSlider" type="range" min="5" max="95" step="1" value="40" class="pro-slider amber w-20" />
+                  <span id="t2CurrentReadout" class="mono text-xs text-amber-300 w-9 text-right">40 A</span>
+                </div>
+              </div>
+              <div class="canvas-stage stage-loss">
+                <canvas id="t2LossCanvas"></canvas>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5 text-xs">
+                <div class="lab-inset px-3 py-2 flex items-center justify-between">
+                  <span class="text-sky-300">Si MOSFET</span>
+                  <span id="t2MosLoss" class="mono font-bold text-white">128 W</span>
+                </div>
+                <div class="lab-inset px-3 py-2 flex items-center justify-between">
+                  <span class="text-amber-300">IGBT</span>
+                  <span id="t2IgbtLoss" class="mono font-bold text-white">80 W</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 03: Gate Driver & Dead Time Protection                          -->
+      <!-- =================================================================== -->
+      <section id="tab3" class="tab-section space-y-4">
+        <div class="lab-card p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-white tracking-tight">03｜誰控制開關？：MCU → 隔離型閘極驅動器 → 死區保護</h2>
+              <p class="text-xs text-slate-400 mt-1">3.3V 微控制器無法直接推動高壓半橋，必須透過隔離驅動 IC、自舉供電與死區時間避免 310V 直通短路。</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="seg-group">
+                <button id="t3DevIgbt" class="seg-btn is-active">IGBT (+15V / -8V)</button>
+                <button id="t3DevMos" class="seg-btn">MOSFET (+12V / 0V)</button>
+              </div>
+              <button id="t3DeadTimeBtn" class="ui-btn is-emerald">死區時間保護：開啟</button>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="t3AutoBtn" class="ui-btn is-primary">自動 PWM 交棒</button>
+              <span class="text-xs text-slate-500 px-1">手動測試：</span>
+              <button id="t3ManS1" class="ui-btn">只開 S1 (上橋)</button>
+              <button id="t3ManOff" class="ui-btn">死區全關</button>
+              <button id="t3ManS3" class="ui-btn">只開 S3 (下橋)</button>
+              <button id="t3ManBoth" class="ui-btn text-rose-300">⚠ 同時開 S1+S3</button>
+            </div>
+            <span id="t3AlertBadge" class="mono text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">安全運行：死區保護作用中</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-7 lab-card p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-200">三段控制鏈：MCU (3.3V) → 隔離驅動 IC → 310V 半橋</span>
+              <span id="t3VoltageTag" class="mono text-xs text-amber-300">+15V / -8V</span>
+            </div>
+            <div class="canvas-stage stage-main">
+              <canvas id="t3ChainCanvas"></canvas>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+              <div class="lab-inset p-3">
+                <div class="text-sky-300 font-semibold">① 光耦隔離牆</div>
+                <div class="text-slate-400 mt-1">阻擋 310V 高壓回灌燒毀 MCU，同時高速傳遞開關訊號。</div>
+              </div>
+              <div class="lab-inset p-3">
+                <div class="text-amber-300 font-semibold">② 自舉浮動供電</div>
+                <div class="text-slate-400 mt-1">上管參考點隨馬達端飄移，需自舉電容抬升驅動電位。</div>
+              </div>
+              <div class="lab-inset p-3">
+                <div class="text-emerald-300 font-semibold">③ 死區時間保護</div>
+                <div class="text-slate-400 mt-1">插入微秒級「雙關空檔」，杜絕關斷延遲釀成直通炸管。</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 lab-card p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-200">三通道時序示波器（MCU / 上橋 / 下橋）</span>
+              <span class="text-xs text-slate-400">黃＝死區｜紅＝短路</span>
+            </div>
+            <div class="canvas-stage stage-scope">
+              <canvas id="t3ScopeCanvas"></canvas>
+            </div>
+            <div id="t3StatusExplain" class="lab-inset p-3.5 text-xs text-slate-300 leading-relaxed">
+              目前死區保護開啟：每次上下橋交棒前，都會在黃色安全空檔同時關斷 S1 與 S3，確保大功率開關徹底截止後，另一顆才接手導通。
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 04: DC -> AC H-Bridge Inverter & SPWM                           -->
+      <!-- =================================================================== -->
+      <section id="tab4" class="tab-section space-y-4">
+        <div class="lab-card p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-white tracking-tight">04｜DC → AC：H 橋逆變與 SPWM 正弦波調變</h2>
+              <p class="text-xs text-slate-400 mt-1">從手動反接電池極性開始，進階到自動方波，最後看懂三角載波如何切出寬窄脈衝拼出平滑正弦波。</p>
+            </div>
+            <div class="seg-group">
+              <button id="t4ModeManual" class="seg-btn is-active">1. 手動按鍵體驗</button>
+              <button id="t4ModeSquare" class="seg-btn">2. 自動方波交流</button>
+              <button id="t4ModeSpwm" class="seg-btn">3. SPWM 拼出正弦波</button>
+            </div>
+          </div>
+
+          <div id="t4ManualControls" class="pt-3 border-t border-white/[0.06] flex flex-wrap items-center gap-2">
+            <span class="text-xs text-slate-400 mr-1">親手操作 H 橋開關：</span>
+            <button id="t4BtnFwd" class="ui-btn is-amber">導通 S1+S4（正向 A+ B−）</button>
+            <button id="t4BtnOff" class="ui-btn">全部關斷（0V）</button>
+            <button id="t4BtnRev" class="ui-btn">導通 S2+S3（反向 A− B+）</button>
+          </div>
+
+          <div id="t4SpwmControls" class="pt-3 border-t border-white/[0.06] hidden flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button id="t4LcFilterBtn" class="ui-btn is-emerald">LC 濾波後平滑正弦波：顯示</button>
+              <div class="flex items-center gap-2 bg-[#0d1016] border border-white/10 rounded-xl px-3 py-1.5">
+                <span class="text-xs text-slate-400">載波頻率比</span>
+                <input id="t4CarrierSlider" type="range" min="7" max="23" step="2" value="13" class="pro-slider amber w-24" />
+                <span id="t4CarrierReadout" class="mono text-xs text-amber-300 w-9 text-right">13x</span>
+              </div>
+            </div>
+            <span class="text-xs text-slate-400">波峰脈衝寬、過零脈衝窄 → 經 LC 平均即還原純正弦</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-6 lab-card p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-200">H 橋四開關逆變電路（注意 A / B 端極性反轉）</span>
+              <span id="t4BridgeBadge" class="mono text-xs px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">S1+S4 導通：A(+) → B(−)</span>
+            </div>
+            <div class="canvas-stage stage-main">
+              <canvas id="t4HBridgeCanvas"></canvas>
+            </div>
+            <div class="lab-inset p-3.5 text-xs text-slate-300 leading-relaxed">
+              <span id="t4Explain">點擊上方三顆按鈕親手操作 H 橋：導通 S1+S4 時 A(+)→B(−) 電流向右；改開 S2+S3 時 B(+)→A(−) 電流向左！右側示波器會即時把你的操作畫成交流波形。</span>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 lab-card p-4 flex flex-col gap-3">
+            <div id="t4SingleScopeWrap" class="flex flex-col gap-3 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <span id="t4SingleScopeTitle" class="text-xs font-semibold text-slate-200">即時手控輸出波形示波器（V_AB）</span>
+                <span class="mono text-xs text-slate-400">虛線＝理想正弦參考</span>
+              </div>
+              <div class="canvas-stage stage-scope">
+                <canvas id="t4SingleScopeCanvas"></canvas>
+              </div>
+            </div>
+
+            <div id="t4SpwmScopeWrap" class="hidden flex-col gap-2.5 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-slate-200">上圖：目標正弦波（青）vs 高速三角載波（琥珀）</span>
+                <span id="t4CompState" class="mono text-xs text-emerald-300">正弦 &gt; 三角 → +V</span>
+              </div>
+              <div class="canvas-stage stage-half">
+                <canvas id="t4SpwmTopCanvas"></canvas>
+              </div>
+              <div class="flex items-center justify-between gap-2 mt-1">
+                <span class="text-xs font-semibold text-slate-200">下圖：SPWM 寬窄脈衝（綠）＋ LC 濾波正弦（黃）</span>
+              </div>
+              <div class="canvas-stage stage-half">
+                <canvas id="t4SpwmBotCanvas"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 05: AC -> DC -> AC Variable Frequency Drive (VFD)               -->
+      <!-- =================================================================== -->
+      <section id="tab5" class="tab-section space-y-4">
+        <div class="lab-card p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-white tracking-tight">05｜AC → DC → AC：變頻器 (VFD) 與 V/f 恆壓頻比控制</h2>
+              <p class="text-xs text-slate-400 mt-1">先將固定 60Hz 市電整流為 +310V 直流母線，再由 IGBT 逆變出任意頻率與電壓比例，精準控制交流馬達轉速。</p>
+            </div>
+            <div class="seg-group">
+              <button id="t5Preset15" class="seg-btn">15 Hz 緩啟</button>
+              <button id="t5Preset60" class="seg-btn is-active">60 Hz 標準</button>
+              <button id="t5Preset90" class="seg-btn">90 Hz 高速</button>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-white/[0.06] flex flex-wrap items-center gap-4">
+            <div class="flex items-center gap-3 flex-1 min-w-[230px]">
+              <span class="text-xs font-semibold text-slate-300 whitespace-nowrap">輸出頻率 f</span>
+              <input id="t5FreqSlider" type="range" min="10" max="90" step="1" value="60" class="pro-slider flex-1" />
+              <span id="t5FreqReadout" class="mono text-sm font-bold text-sky-300 w-14 text-right">60 Hz</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+              <div class="lab-inset px-3 py-1.5">
+                <div class="text-slate-400">輸出電壓</div>
+                <div id="t5VoltReadout" class="mono font-bold text-amber-300">220 V</div>
+              </div>
+              <div class="lab-inset px-3 py-1.5">
+                <div class="text-slate-400">馬達轉速</div>
+                <div id="t5RpmReadout" class="mono font-bold text-emerald-300">1800 RPM</div>
+              </div>
+              <div class="lab-inset px-3 py-1.5">
+                <div class="text-slate-400">V/f 比值</div>
+                <div id="t5RatioReadout" class="mono font-bold text-sky-300">3.67 V/Hz</div>
+              </div>
+              <div class="lab-inset px-3 py-1.5">
+                <div class="text-slate-400">運轉區間</div>
+                <div id="t5ZoneReadout" class="mono font-bold text-slate-200">恆轉矩區</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-7 lab-card p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-200">變頻器三段架構與即時旋轉交流馬達</span>
+              <span class="mono text-xs text-emerald-300">DC Bus = +310V 穩壓</span>
+            </div>
+            <div class="canvas-stage stage-wide">
+              <canvas id="t5VfdCanvas"></canvas>
+            </div>
+            <div class="lab-inset p-3.5 text-xs text-slate-300 leading-relaxed">
+              <span class="font-semibold text-amber-300">為什麼降頻時電壓也要跟著降（V/f 控制）？</span>
+              馬達線圈在低頻時感抗變小；若 15 Hz 仍送 220V 會造成磁通飽和與過電流燒毀。因此 10~60 Hz 內維持電壓與頻率等比例縮放，超過 60 Hz 則鉗位在額定 220V（弱磁高速區）。
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 lab-card p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-200">輸入 60Hz 市電 vs 變頻輸出對比</span>
+              <span class="mono text-xs text-slate-400">頻率疏密＋振幅聯動</span>
+            </div>
+            <div class="canvas-stage stage-scope">
+              <canvas id="t5ScopeCanvas"></canvas>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <div class="lab-inset p-3">
+                <div class="text-sky-300 font-semibold">CH1 固定市電輸入</div>
+                <div class="mono text-slate-300 mt-0.5">60 Hz / 220 Vrms</div>
+              </div>
+              <div class="lab-inset p-3">
+                <div class="text-amber-300 font-semibold">CH2 變頻輸出波形</div>
+                <div id="t5Ch2Summary" class="mono text-slate-300 mt-0.5">60 Hz / 220 Vrms</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 06: Core Concepts Summary & Practical Lecture Guide             -->
+      <!-- =================================================================== -->
+      <section id="tab6" class="tab-section space-y-5">
+        <div class="lab-card p-5">
+          <div class="mb-4">
+            <h2 class="text-base sm:text-lg font-bold text-white tracking-tight">06｜完整能量鏈總整理：從發電廠切割磁場到變頻馬達</h2>
+            <p class="text-xs text-slate-400 mt-1">將發電原理與前五個電力電子實驗串成一條完整的能量流。</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div class="lab-inset p-3.5">
+              <div class="mono text-xs text-rose-400 font-bold">STEP 01</div>
+              <div class="text-sm font-bold text-white mt-1">電磁感應發電</div>
+              <div class="mono text-xs text-rose-300 mt-1">機械能 → AC 60Hz</div>
+              <p class="text-xs text-slate-400 mt-2 leading-relaxed">渦輪帶動線圈切割電磁鐵磁場，透過滑環送出正弦交流市電。</p>
+            </div>
+            <div class="lab-inset p-3.5">
+              <div class="mono text-xs text-emerald-400 font-bold">STEP 02</div>
+              <div class="text-sm font-bold text-white mt-1">橋式整流濾波</div>
+              <div class="mono text-xs text-emerald-300 mt-1">AC → +310V DC</div>
+              <p class="text-xs text-slate-400 mt-2 leading-relaxed">四顆二極體翻正負半週，大容量電容在波峰儲能、波谷撐壓。</p>
+            </div>
+            <div class="lab-inset p-3.5">
+              <div class="mono text-xs text-amber-400 font-bold">STEP 03</div>
+              <div class="text-sm font-bold text-white mt-1">MCU 與隔離驅動</div>
+              <div class="mono text-xs text-amber-300 mt-1">3.3V → +15V/-8V</div>
+              <p class="text-xs text-slate-400 mt-2 leading-relaxed">光耦隔離保護大腦、自舉推動上橋，插入死區時間嚴防短路。</p>
+            </div>
+            <div class="lab-inset p-3.5">
+              <div class="mono text-xs text-sky-400 font-bold">STEP 04</div>
+              <div class="text-sm font-bold text-white mt-1">MOSFET / IGBT 逆變</div>
+              <div class="mono text-xs text-sky-300 mt-1">DC → SPWM 脈衝</div>
+              <p class="text-xs text-slate-400 mt-2 leading-relaxed">以高速開關切出寬窄不一的 SPWM 脈衝，重新合成任意頻率正弦波。</p>
+            </div>
+            <div class="lab-inset p-3.5">
+              <div class="mono text-xs text-cyan-400 font-bold">STEP 05</div>
+              <div class="text-sm font-bold text-white mt-1">可調速交流馬達</div>
+              <div class="mono text-xs text-cyan-300 mt-1">V/f 恆壓頻比</div>
+              <p class="text-xs text-slate-400 mt-2 leading-relaxed">同步調節頻率與電壓振幅，實現平順緩啟、節能與精準調速。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="lab-card p-5">
+          <h3 class="text-sm font-bold text-white mb-3">核心電路與功率元件總對照表</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse min-w-[680px]">
+              <thead>
+                <tr class="border-b border-white/10 text-slate-400 text-left">
+                  <th class="py-2.5 px-3">電路 / 元件</th>
+                  <th class="py-2.5 px-3">核心運作重點</th>
+                  <th class="py-2.5 px-3">關鍵優勢與限制</th>
+                  <th class="py-2.5 px-3">常見生活與工業應用</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-white/[0.06] text-slate-300">
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold text-rose-300">交流發電機</td>
+                  <td class="py-2.5 px-3">電磁鐵建磁場，線圈旋轉垂直切割磁力線（E = −N·dΦ/dt）。</td>
+                  <td class="py-2.5 px-3">滑環引出交流電無須換向火花，易於升壓長距離輸電。</td>
+                  <td class="py-2.5 px-3">火力/水力/風力發電廠、汽車發電機、腳踏車磨電燈。</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold text-sky-300">半波 / 橋式整流</td>
+                  <td class="py-2.5 px-3">二極體單向導通＋濾波電容波峰充電、波谷放電。</td>
+                  <td class="py-2.5 px-3">橋式四顆全波利用效率高；半波僅用一顆但漣波極大。</td>
+                  <td class="py-2.5 px-3">手機充電器前級、電腦電源、變頻家電直流母線。</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold text-emerald-300">Si MOSFET</td>
+                  <td class="py-2.5 px-3">純電子導電，閘極靠 SiO₂ 電場吸出 N 型通道。</td>
+                  <td class="py-2.5 px-3">開關極快（100kHz~MHz）；但高壓大電流下 I²R 發熱大。</td>
+                  <td class="py-2.5 px-3">筆電/手機快充、主機板 CPU 供電、伺服器電源。</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold text-amber-300">IGBT</td>
+                  <td class="py-2.5 px-3">MOSFET 閘極＋底層 P+ 電洞注入（電導調變降阻）。</td>
+                  <td class="py-2.5 px-3">600V~3300V 大電流下線性發熱（I·Vce）；有拖尾電流（≤25kHz）。</td>
+                  <td class="py-2.5 px-3">工業變頻器、變頻冷氣、IH 電磁爐、高鐵牽引系統。</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold text-cyan-300">SiC MOSFET</td>
+                  <td class="py-2.5 px-3">寬能隙碳化矽材料，耐壓層極薄且維持純電子高速開關。</td>
+                  <td class="py-2.5 px-3">兼具高耐壓、低導通電阻與超高頻（無拖尾），成本較高。</td>
+                  <td class="py-2.5 px-3">電動車 800V 主驅逆變器、超充樁、儲能與太陽能逆變器。</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold text-sky-300">H 橋 SPWM 與 VFD</td>
+                  <td class="py-2.5 px-3">對角反接負載極性，三角波切正弦波並配合 V/f 控制馬達。</td>
+                  <td class="py-2.5 px-3">經 LC 濾波可輸出平滑正弦波，大幅節能並降低啟動衝擊。</td>
+                  <td class="py-2.5 px-3">不斷電系統 UPS、變頻壓縮機、電梯與工廠水泵。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =====================================================================
+      // 1. GLOBAL STATE
+      // =====================================================================
+      const state = {
+        activeTab: 'tab0',
+        playing: true,
+        speed: 0.40,
+        phaseDeg: 90,      // start at 90 deg so generator peak cutting is immediately clear!
+        particleT: 0,
+        lastTs: 0,
+
+        // Tab 0: Electromagnet & Generator
+        t0MagType: 'electro', // 'electro' | 'perm'
+        t0GenType: 'ac',      // 'ac' | 'dc'
+        t0FieldB: 1.0,        // Tesla scale 0.2..1.6
+        t0Rpm: 60,            // 0..150
+
+        // Tab 1: Rectifier
+        t1Mode: 'bridge',
+        t1CapOn: true,
+        t1CapVal: 240,
+
+        // Tab 2: MOSFET vs IGBT
+        t2Dev: 'mosfet',
+        t2Vg: 12.0,
+        t2AutoPwm: false,
+        t2LoadCurrent: 40,
+
+        // Tab 3: Gate Driver & Dead Time
+        t3Dev: 'igbt',
+        t3DeadTime: true,
+        t3Mode: 'auto',
+        t3ManualState: 's1',
+        t3History: [],
+
+        // Tab 4: H-Bridge & SPWM
+        t4Mode: 'manual',
+        t4ManualState: 'fwd',
+        t4ManualHistory: [],
+        t4LcFilter: true,
+        t4CarrierRatio: 13,
+
+        // Tab 5: VFD
+        t5Freq: 60,
+        t5MotorAngle: 0,
+        t5OutPhase: 0
+      };
+
+      for (let i = 0; i < 220; i++) {
+        state.t3History.push({ mcu: 1, s1: 1, s3: 0, fault: false });
+        state.t4ManualHistory.push(1);
+      }
+
+      // =====================================================================
+      // 2. CANVAS UTILITIES
+      // =====================================================================
+      function prepCanvas(canvas, logicalW, logicalH) {
+        if (!canvas) return null;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width < 10 || rect.height < 10) return null;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        const targetW = Math.round(rect.width * dpr);
+        const targetH = Math.round(rect.height * dpr);
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(targetW / logicalW, 0, 0, targetH / logicalH, 0, 0);
+        ctx.clearRect(0, 0, logicalW, logicalH);
+        return { ctx, w: logicalW, h: logicalH };
+      }
+
+      function drawRoundRect(ctx, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.lineTo(x + w - radius, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+        ctx.lineTo(x + w, y + h - radius);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+        ctx.lineTo(x + radius, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+        ctx.lineTo(x, y + radius);
+        ctx.quadraticCurveTo(x, y, x + radius, y);
+        ctx.closePath();
+      }
+
+      function drawWire(ctx, pts, active, color, width) {
+        if (pts.length < 2) return;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = width || (active ? 3.0 : 2.1);
+        ctx.strokeStyle = active ? (color || '#38bdf8') : '#333c4d';
+        if (active) {
+          ctx.shadowColor = color || '#38bdf8';
+          ctx.shadowBlur = 8;
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawParticles(ctx, pts, offset, spacing, color, reverse, radius) {
+        if (pts.length < 2) return;
+        const segs = [];
+        let totalLen = 0;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const dx = pts[i + 1][0] - pts[i][0];
+          const dy = pts[i + 1][1] - pts[i][1];
+          const len = Math.hypot(dx, dy);
+          if (len > 0.001) {
+            segs.push({ x1: pts[i][0], y1: pts[i][1], dx, dy, len, start: totalLen });
+            totalLen += len;
+          }
+        }
+        if (totalLen < 1) return;
+        const step = spacing || 26;
+        const rawOff = ((offset * 90) % step + step) % step;
+        const startD = reverse ? (step - rawOff) % step : rawOff;
+
+        ctx.save();
+        ctx.fillStyle = color || '#7dd3fc';
+        ctx.shadowColor = color || '#38bdf8';
+        ctx.shadowBlur = 8;
+
+        for (let d = startD; d < totalLen; d += step) {
+          const dist = reverse ? (totalLen - d) : d;
+          for (let s = 0; s < segs.length; s++) {
+            const seg = segs[s];
+            if (dist >= seg.start && dist <= seg.start + seg.len) {
+              const t = (dist - seg.start) / seg.len;
+              const px = seg.x1 + seg.dx * t;
+              const py = seg.y1 + seg.dy * t;
+              ctx.beginPath();
+              ctx.arc(px, py, radius || 3.3, 0, Math.PI * 2);
+              ctx.fill();
+              break;
+            }
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawDiode(ctx, x, y, angleRad, active, color, label, lx, ly) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angleRad);
+        const strokeCol = active ? (color || '#38bdf8') : '#4b5568';
+        const fillCol = active ? (color || '#38bdf8') : '#1c2230';
+        if (active) {
+          ctx.shadowColor = strokeCol;
+          ctx.shadowBlur = 10;
+        }
+        ctx.strokeStyle = strokeCol;
+        ctx.fillStyle = fillCol;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(-11, -10);
+        ctx.lineTo(-11, 10);
+        ctx.lineTo(10, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(10, -11);
+        ctx.lineTo(10, 11);
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.restore();
+
+        if (label) {
+          ctx.save();
+          ctx.font = 'bold 12px ui-monospace, monospace';
+          ctx.fillStyle = active ? (color || '#7dd3fc') : '#64748b';
+          ctx.textAlign = 'center';
+          ctx.fillText(label, x + (lx || 0), y + (ly || -16));
+          ctx.restore();
+        }
+      }
+
+      function drawResistor(ctx, x, y, vertical, active, label, lx, ly) {
+        ctx.save();
+        ctx.translate(x, y);
+        if (vertical) ctx.rotate(Math.PI / 2);
+        ctx.strokeStyle = active ? '#f59e0b' : '#586478';
+        ctx.lineWidth = 2.4;
+        ctx.lineJoin = 'round';
+        if (active) {
+          ctx.shadowColor = '#f59e0b';
+          ctx.shadowBlur = 7;
+        }
+        ctx.beginPath();
+        ctx.moveTo(-26, 0);
+        ctx.lineTo(-20, 0);
+        const zigs = [-16, -9, -2, 5, 12, 18];
+        for (let i = 0; i < zigs.length; i++) ctx.lineTo(zigs[i], i % 2 === 0 ? -9 : 9);
+        ctx.lineTo(22, 0);
+        ctx.lineTo(26, 0);
+        ctx.stroke();
+        ctx.restore();
+
+        if (label) {
+          ctx.save();
+          ctx.font = 'bold 12px ui-monospace, monospace';
+          ctx.fillStyle = '#cbd5e1';
+          ctx.textAlign = 'center';
+          ctx.fillText(label, x + (lx || 0), y + (ly || 0));
+          ctx.restore();
+        }
+      }
+
+      function drawArrow(ctx, x1, y1, x2, y2, color, headLen, lineWidth) {
+        const angle = Math.atan2(y2 - y1, x2 - x1);
+        const hl = headLen || 9;
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = lineWidth || 2.4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - hl * Math.cos(angle - Math.PI / 6), y2 - hl * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(x2 - hl * Math.cos(angle + Math.PI / 6), y2 - hl * Math.sin(angle + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawSwitchBox(ctx, x, y, w, h, label, closed, danger, color, labelPos) {
+        ctx.save();
+        const activeCol = danger ? '#ef4444' : (color || '#10b981');
+        drawRoundRect(ctx, x - w / 2, y - h / 2, w, h, 8);
+        ctx.fillStyle = danger
+          ? 'rgba(239, 68, 68, 0.22)'
+          : (closed ? 'rgba(16, 185, 129, 0.14)' : '#121620');
+        ctx.fill();
+        ctx.lineWidth = closed || danger ? 2.2 : 1.4;
+        ctx.strokeStyle = closed || danger ? activeCol : '#3e485c';
+        if (closed || danger) {
+          ctx.shadowColor = activeCol;
+          ctx.shadowBlur = danger ? 12 : 8;
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.save();
+        ctx.strokeStyle = closed || danger ? activeCol : '#64748b';
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = 'round';
+        const topY = y - h / 2 + 8;
+        const botY = y + h / 2 - 8;
+        ctx.beginPath();
+        ctx.arc(x, topY, 3, 0, Math.PI * 2);
+        ctx.arc(x, botY, 3, 0, Math.PI * 2);
+        ctx.fillStyle = closed || danger ? activeCol : '#64748b';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(x, botY);
+        if (closed || danger) ctx.lineTo(x, topY);
+        else ctx.lineTo(x + 12, topY + 3);
+        ctx.stroke();
+
+        ctx.font = 'bold 12px ui-monospace, monospace';
+        ctx.fillStyle = danger ? '#fca5a5' : (closed ? '#f1f5f9' : '#94a3b8');
+        if (labelPos === 'left') {
+          ctx.textAlign = 'right';
+          ctx.fillText(label, x - w / 2 - 8, y + 4);
+        } else if (labelPos === 'right') {
+          ctx.textAlign = 'left';
+          ctx.fillText(label, x + w / 2 + 8, y + 4);
+        } else {
+          ctx.textAlign = 'center';
+          ctx.fillText(label, x, y + h / 2 + 15);
+        }
+        ctx.restore();
+      }
+
+      function drawScopeGrid(ctx, x, y, w, h, cols, rows) {
+        ctx.save();
+        drawRoundRect(ctx, x, y, w, h, 8);
+        ctx.fillStyle = '#080b10';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+        ctx.lineWidth = 1;
+        for (let c = 1; c < cols; c++) {
+          const gx = x + (w * c) / cols;
+          ctx.beginPath();
+          ctx.moveTo(gx, y);
+          ctx.lineTo(gx, y + h);
+          ctx.stroke();
+        }
+        for (let r = 1; r < rows; r++) {
+          const gy = y + (h * r) / rows;
+          ctx.beginPath();
+          ctx.moveTo(x, gy);
+          ctx.lineTo(x + w, gy);
+          ctx.stroke();
+        }
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(x, y + h / 2);
+        ctx.lineTo(x + w, y + h / 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
+
+      function drawAcSource(ctx, x, y, r, sinVal) {
+        ctx.save();
+        const col = sinVal >= 0 ? '#38bdf8' : '#f59e0b';
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fillStyle = '#111622';
+        ctx.fill();
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 2.4;
+        ctx.shadowColor = col;
+        ctx.shadowBlur = 9;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        ctx.beginPath();
+        for (let i = -12; i <= 12; i++) {
+          const sx = x + i;
+          const sy = y - Math.sin((i / 12) * Math.PI) * 8;
+          if (i === -12) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        }
+        ctx.strokeStyle = '#f1f5f9';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.font = 'bold 13px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = sinVal >= 0 ? '#38bdf8' : '#64748b';
+        ctx.fillText(sinVal >= 0 ? '+' : '−', x - r - 10, y - r + 8);
+        ctx.fillStyle = sinVal < 0 ? '#f59e0b' : '#64748b';
+        ctx.fillText(sinVal >= 0 ? '−' : '+', x - r - 10, y + r - 2);
+        ctx.restore();
+      }
+
+      function drawCapacitorSymbol(ctx, x, y, chargeNorm, curSt, capVal, labelSide) {
+        ctx.save();
+        const col = curSt === 'charge' ? '#38bdf8' : '#10b981';
+        drawRoundRect(ctx, x - 18, y - 14, 36, 28, 4);
+        ctx.fillStyle = curSt === 'charge' ? 'rgba(56, 189, 248, 0.14)' : 'rgba(16, 185, 129, 0.18)';
+        ctx.fill();
+
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(x - 16, y - 11);
+        ctx.lineTo(x + 16, y - 11);
+        ctx.moveTo(x - 16, y + 11);
+        ctx.lineTo(x + 16, y + 11);
+        ctx.stroke();
+
+        const side = labelSide || 'left';
+        const barX = side === 'left' ? (x + 22) : (x - 26);
+        const barH = Math.max(2, chargeNorm * 24);
+        ctx.fillStyle = col;
+        ctx.fillRect(barX, y + 12 - barH, 4, barH);
+
+        const tx = side === 'left' ? (x - 23) : (x + 23);
+        ctx.textAlign = side === 'left' ? 'right' : 'left';
+        ctx.fillStyle = col;
+        ctx.font = 'bold 11px sans-serif';
+        ctx.fillText(curSt === 'charge' ? '充電 ▲' : '放電 ▼', tx, y - 3);
+        ctx.font = 'bold 11px ui-monospace, monospace';
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillText(capVal + 'μF', tx, y + 12);
+        ctx.restore();
+      }
+
+      // =====================================================================
+      // 3. TAB 00: ELECTROMAGNETIC INDUCTION & GENERATOR LAB
+      // =====================================================================
+      function renderTab0() {
+        const deg = ((state.phaseDeg % 360) + 360) % 360;
+        const rad = (deg * Math.PI) / 180;
+        const B = state.t0MagType === 'perm' ? 1.0 : state.t0FieldB;
+        const rpmScale = state.t0Rpm / 60; // 1.0 at 60 RPM
+
+        // Flux Phi = B * cos(theta), Induced EMF E = B * omega * sin(theta)
+        const flux = B * Math.cos(rad);
+        const rawEmf = 12.0 * B * rpmScale * Math.sin(rad);
+        const outVolt = state.t0GenType === 'ac' ? rawEmf : Math.abs(rawEmf);
+        const cutEff = Math.round(Math.abs(Math.sin(rad)) * 100);
+        const powerW = (outVolt * outVolt) / 10; // R_bulb = 10 Ohm
+
+        // Update telemetry readouts
+        document.getElementById('t0FieldReadout').textContent = 'B = ' + B.toFixed(2) + ' T';
+        document.getElementById('t0RpmReadout').textContent = state.t0Rpm + ' RPM';
+        document.getElementById('t0CutEff').textContent = cutEff + '%';
+        document.getElementById('t0VoltOut').textContent = (outVolt >= 0 ? '+' : '') + outVolt.toFixed(1) + ' V';
+        document.getElementById('t0FluxOut').textContent = flux.toFixed(2) + ' Wb';
+        document.getElementById('t0PowerOut').textContent = powerW.toFixed(1) + ' W';
+
+        const cutBadge = document.getElementById('t0CutBadge');
+        if (state.t0Rpm === 0) {
+          cutBadge.textContent = '轉軸靜止 (0 RPM)：沒有切割磁場，輸出 0V';
+          cutBadge.className = 'mono text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-white/10';
+        } else if (cutEff >= 80) {
+          cutBadge.textContent = Math.sin(rad) >= 0 ? '⚡ 垂直切割峰值：正向最大電壓' : '⚡ 垂直切割峰值：反向最大電壓';
+          cutBadge.className = 'mono text-xs px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/35';
+        } else if (cutEff <= 20) {
+          cutBadge.textContent = '平行擦過磁力線：零切割 (0V 過零點)';
+          cutBadge.className = 'mono text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-white/10';
+        } else {
+          cutBadge.textContent = '斜向切割磁力線：感應電壓變化中';
+          cutBadge.className = 'mono text-xs px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30';
+        }
+
+        // ---- Left Canvas: 2.5D Electromagnet + Rotating Armature + Slip Rings + Light Bulb ----
+        const cObj = prepCanvas(document.getElementById('t0GenCanvas'), 660, 440);
+        if (cObj) {
+          const { ctx } = cObj;
+          const cx = 216, cy = 190;
+
+          // Subtle stage headers
+          ctx.font = 'bold 11px sans-serif';
+          ctx.fillStyle = '#64748b';
+          ctx.textAlign = 'center';
+          ctx.fillText('① 磁場來源（' + (state.t0MagType === 'electro' ? '直流激磁電磁鐵' : '永久磁鐵') + '）', cx, 24);
+          ctx.fillText('② 滑環/電刷引出', 474, 24);
+          ctx.fillText('③ 外部燈泡負載', 588, 24);
+
+          // 1. Magnetic Field Lines (N -> S) density scales with B
+          const lineCount = Math.max(3, Math.round(3 + B * 4.5));
+          const spanY = 136;
+          for (let i = 0; i < lineCount; i++) {
+            const frac = lineCount === 1 ? 0.5 : i / (lineCount - 1);
+            const ly = (cy - spanY / 2) + frac * spanY;
+            const bow = (frac - 0.5) * 16;
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(96, ly);
+            ctx.quadraticCurveTo(cx, ly + bow, 336, ly);
+            ctx.strokeStyle = 'rgba(56, 189, 248, ' + (0.16 + B * 0.18) + ')';
+            ctx.lineWidth = 1.4;
+            ctx.setLineDash([6, 5]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            // Midpoint chevron showing N -> S direction
+            const mx = cx - 40 + (i % 2) * 80;
+            const my = ly + bow * 0.7;
+            ctx.fillStyle = 'rgba(125, 211, 252, ' + (0.35 + B * 0.25) + ')';
+            ctx.beginPath();
+            ctx.moveTo(mx + 5, my);
+            ctx.lineTo(mx - 3, my - 3.5);
+            ctx.lineTo(mx - 3, my + 3.5);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
+
+          // 2. Left Pole (N - Red metallic gradient) & Right Pole (S - Blue metallic gradient)
+          drawMagnetPole(ctx, 28, cy - 82, 68, 164, 'N', true, state.t0MagType === 'electro', B);
+          drawMagnetPole(ctx, 336, cy - 82, 68, 164, 'S', false, state.t0MagType === 'electro', B);
+
+          // 3. Rotating Armature Coil (2.5D perspective projection)
+          const R = 70;
+          const ax = cx + R * Math.cos(rad);
+          const ay = cy - R * Math.sin(rad);
+          const bx = cx - R * Math.cos(rad);
+          const by = cy + R * Math.sin(rad);
+          const dx3 = 26, dy3 = -17;
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, R, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+          ctx.setLineDash([4, 4]);
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + 34, cy);
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.save();
+          ctx.strokeStyle = '#64748b';
+          ctx.lineWidth = 4;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(ax + dx3, ay + dy3);
+          ctx.lineTo(bx + dx3, by + dy3);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.moveTo(ax, ay);
+          ctx.lineTo(cx, cy);
+          ctx.lineTo(bx, by);
+          ctx.stroke();
+
+          const cutGlow = Math.abs(Math.sin(rad)) * Math.min(1, rpmScale * B);
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 7;
+          if (cutGlow > 0.2) { ctx.shadowColor = '#f59e0b'; ctx.shadowBlur = 12 * cutGlow; }
+          ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax + dx3, ay + dy3); ctx.stroke();
+          ctx.shadowBlur = 0;
+
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 7;
+          if (cutGlow > 0.2) { ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 12 * cutGlow; }
+          ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + dx3, by + dy3); ctx.stroke();
+          ctx.shadowBlur = 0;
+
+          if (state.t0Rpm > 0) {
+            const vx = -Math.sin(rad) * 34;
+            const vy = -Math.cos(rad) * 34;
+            drawArrow(ctx, ax, ay, ax + vx, ay + vy, '#fde047', 7, 2.2);
+            ctx.font = 'bold 11px ui-monospace, monospace';
+            ctx.fillStyle = '#fde047';
+            ctx.textAlign = 'center';
+            ctx.fillText('v', ax + vx * 1.28, ay + vy * 1.28 + 3);
+          }
+
+          // Side A & B endpoint badges with radial-outward labels (never overlap bar or velocity arrow)
+          const iSign = Math.sin(rad);
+          drawConductorEnd(ctx, ax, ay, 'A', '#f59e0b', Math.abs(iSign) > 0.15 && state.t0Rpm > 0 ? (iSign > 0 ? 'dot' : 'cross') : 'none', cx, cy);
+          drawConductorEnd(ctx, bx, by, 'B', '#38bdf8', Math.abs(iSign) > 0.15 && state.t0Rpm > 0 ? (iSign > 0 ? 'cross' : 'dot') : 'none', cx, cy);
+
+          ctx.beginPath();
+          ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+          ctx.fillStyle = '#cbd5e1';
+          ctx.fill();
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.restore();
+
+          // 4. Slip Rings (AC) or Split-Ring Commutator (DC) + Carbon Brushes + Light Bulb Circuit
+          const ringX = 472, ringY1 = 152, ringY2 = 228;
+          const activeCurrent = Math.abs(outVolt) > 0.6;
+          const wireCol = outVolt >= 0 ? '#10b981' : '#38bdf8';
+
+          ctx.save();
+          ctx.strokeStyle = '#475569';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(cx + 8, cy);
+          ctx.lineTo(ringX - 18, cy);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+
+          if (state.t0GenType === 'ac') {
+            drawSlipRing(ctx, ringX, ringY1, '#f59e0b', '滑環 1 (A)');
+            drawSlipRing(ctx, ringX, ringY2, '#38bdf8', '滑環 2 (B)');
+          } else {
+            drawCommutator(ctx, ringX, cy, rad);
+          }
+
+          const bTopY = state.t0GenType === 'ac' ? ringY1 : cy - 28;
+          const bBotY = state.t0GenType === 'ac' ? ringY2 : cy + 28;
+          ctx.fillStyle = '#475569';
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 1.4;
+          drawRoundRect(ctx, ringX + 16, bTopY - 7, 16, 14, 3);
+          ctx.fill(); ctx.stroke();
+          drawRoundRect(ctx, ringX + 16, bBotY - 7, 16, 14, 3);
+          ctx.fill(); ctx.stroke();
+
+          // External Load Loop to Light Bulb
+          const bulbX = 588, bulbY = 190;
+          const topLoop = [[ringX + 32, bTopY], [bulbX, bTopY], [bulbX, bulbY - 34]];
+          const botLoop = [[bulbX, bulbY + 34], [bulbX, bBotY], [ringX + 32, bBotY]];
+          drawWire(ctx, topLoop, activeCurrent, wireCol, 2.8);
+          drawWire(ctx, botLoop, activeCurrent, wireCol, 2.8);
+
+          if (activeCurrent) {
+            const pSpeed = state.particleT * Math.max(0.3, Math.abs(outVolt) / 10);
+            const rev = outVolt < 0;
+            drawParticles(ctx, topLoop, pSpeed, 24, wireCol, rev, 3.4);
+            drawParticles(ctx, botLoop, pSpeed, 24, wireCol, rev, 3.4);
+          }
+
+          // Glowing Tungsten Light Bulb
+          const brightness = Math.min(1, powerW / 18);
+          drawLightBulb(ctx, bulbX, bulbY, brightness, outVolt);
+
+          // Bottom Legend explaining Right-Hand Rule & Cutting
+          drawRoundRect(ctx, 28, 356, 604, 62, 10);
+          ctx.fillStyle = 'rgba(15, 19, 28, 0.9)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          ctx.font = 'bold 12px sans-serif';
+          ctx.fillStyle = '#f8fafc';
+          ctx.textAlign = 'left';
+          ctx.fillText('圖示說明：', 44, 381);
+          ctx.font = '11px sans-serif';
+          ctx.fillStyle = '#fcd34d';
+          ctx.fillText('● A 邊 (橘) / B 邊 (藍)：實際切割磁力線的銅線', 112, 381);
+          ctx.fillStyle = '#7dd3fc';
+          ctx.fillText('⊙ 電流射出螢幕  ⊗ 電流射入螢幕', 405, 381);
+          ctx.fillStyle = '#94a3b8';
+          ctx.fillText('關鍵：線圈在 90° / 270° 時移動方向 (v) 與磁力線垂直 → 切割效率 100% → 燈泡最亮！', 44, 403);
+        }
+
+        // ---- Right Canvas: Flux vs Induced EMF Oscilloscope ----
+        const sObj = prepCanvas(document.getElementById('t0ScopeCanvas'), 560, 440);
+        if (sObj) {
+          const { ctx } = sObj;
+          const padL = 50, padR = 16;
+          const plotW = 560 - padL - padR;
+
+          // Top Channel: Magnetic Flux Phi(theta)
+          const y1 = 38, h1 = 166;
+          drawScopeGrid(ctx, padL, y1, plotW, h1, 8, 4);
+          ctx.font = 'bold 12px sans-serif';
+          ctx.fillStyle = '#38bdf8';
+          ctx.textAlign = 'left';
+          ctx.fillText('CH1｜穿過線圈的磁通量 Φ = B·A·cos(θ)', padL, 24);
+
+          // Bottom Channel: Induced Output Voltage E(theta)
+          const y2 = 246, h2 = 166;
+          drawScopeGrid(ctx, padL, y2, plotW, h2, 8, 4);
+          ctx.fillStyle = '#10b981';
+          ctx.fillText(
+            state.t0GenType === 'ac'
+              ? 'CH2｜交流感應電壓 E = −N·dΦ/dt（雙滑環輸出）'
+              : 'CH2｜直流感應電壓 |E|（半圓換向器翻正輸出）',
+            padL, 232
+          );
+
+          // Y labels
+          ctx.font = '10px ui-monospace, monospace';
+          ctx.fillStyle = '#64748b';
+          ctx.textAlign = 'right';
+          ctx.fillText('+Φmax', padL - 6, y1 + 18);
+          ctx.fillText('0', padL - 6, y1 + h1 / 2 + 4);
+          ctx.fillText('-Φmax', padL - 6, y1 + h1 - 10);
+
+          ctx.fillText('+24V', padL - 6, y2 + 18);
+          ctx.fillText('0V', padL - 6, y2 + h2 / 2 + 4);
+          ctx.fillText('-24V', padL - 6, y2 + h2 - 10);
+
+          const samples = 360;
+          const amp1 = (h1 * 0.40) * Math.min(1, B / 1.6);
+          const maxVScale = 24;
+
+          // Plot CH1 Flux
+          ctx.save();
+          ctx.beginPath();
+          for (let i = 0; i <= samples; i++) {
+            const d = (i / samples) * 720;
+            const px = padL + (i / samples) * plotW;
+            const py = y1 + h1 / 2 - Math.cos((d * Math.PI) / 180) * amp1;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+
+          // Plot CH2 Induced EMF
+          ctx.beginPath();
+          for (let i = 0; i <= samples; i++) {
+            const d = (i / samples) * 720;
+            const eVal = 12.0 * B * rpmScale * Math.sin((d * Math.PI) / 180);
+            const vDisp = state.t0GenType === 'ac' ? eVal : Math.abs(eVal);
+            const clamped = Math.max(-maxVScale, Math.min(maxVScale, vDisp));
+            const px = padL + (i / samples) * plotW;
+            const py = y2 + h2 / 2 - (clamped / maxVScale) * (h2 * 0.42);
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.strokeStyle = '#10b981';
+          ctx.lineWidth = 2.8;
+          ctx.shadowColor = '#10b981';
+          ctx.shadowBlur = 7;
+          ctx.stroke();
+          ctx.restore();
+
+          // Live Cursor across both scopes
+          const cur720 = ((state.phaseDeg % 720) + 720) % 720;
+          const curX = padL + (cur720 / 720) * plotW;
+          ctx.save();
+          ctx.strokeStyle = 'rgba(248, 250, 252, 0.65)';
+          ctx.setLineDash([3, 3]);
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(curX, y1);
+          ctx.lineTo(curX, y1 + h1);
+          ctx.moveTo(curX, y2);
+          ctx.lineTo(curX, y2 + h2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Dots
+          const dot1Y = y1 + h1 / 2 - Math.cos(rad) * amp1;
+          const clampedOut = Math.max(-maxVScale, Math.min(maxVScale, outVolt));
+          const dot2Y = y2 + h2 / 2 - (clampedOut / maxVScale) * (h2 * 0.42);
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath();
+          ctx.arc(curX, dot1Y, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#10b981';
+          ctx.beginPath();
+          ctx.arc(curX, dot2Y, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Angle ticks on bottom
+          ctx.font = '10px ui-monospace, monospace';
+          ctx.fillStyle = '#64748b';
+          ctx.textAlign = 'center';
+          const tickAngles = [0, 90, 180, 270, 360, 540, 720];
+          for (let t = 0; t < tickAngles.length; t++) {
+            const tx = padL + (tickAngles[t] / 720) * plotW;
+            ctx.fillText(tickAngles[t] + '°', tx, y2 + h2 + 15);
+          }
+          ctx.restore();
+        }
+      }
+
+      function drawMagnetPole(ctx, x, y, w, h, poleChar, isNorth, isElectro, B) {
+        ctx.save();
+        const grad = ctx.createLinearGradient(x, y, x + w, y + h);
+        if (isNorth) {
+          grad.addColorStop(0, '#9f1239');
+          grad.addColorStop(0.5, '#e11d48');
+          grad.addColorStop(1, '#881337');
+        } else {
+          grad.addColorStop(0, '#1e3a8a');
+          grad.addColorStop(0.5, '#2563eb');
+          grad.addColorStop(1, '#172554');
+        }
+        drawRoundRect(ctx, x, y, w, h, 10);
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.strokeStyle = isNorth ? 'rgba(251, 113, 133, 0.55)' : 'rgba(96, 165, 250, 0.55)';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        // If Electromagnet: draw copper excitation windings wrapped around iron core!
+        if (isElectro) {
+          const coilCount = 6;
+          for (let i = 0; i < coilCount; i++) {
+            const wy = y + 18 + i * 24;
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 4.2;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(x - 4, wy);
+            ctx.lineTo(x + w + 4, wy + 7);
+            ctx.stroke();
+            ctx.strokeStyle = 'rgba(254, 243, 199, 0.45)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(x - 2, wy - 1);
+            ctx.lineTo(x + w + 2, wy + 6);
+            ctx.stroke();
+          }
+          ctx.font = 'bold 10px sans-serif';
+          ctx.fillStyle = '#fcd34d';
+          ctx.textAlign = 'center';
+          ctx.fillText('激磁線圈 (' + B.toFixed(1) + 'T)', x + w / 2, y + h + 16);
+        } else {
+          ctx.font = 'bold 10px sans-serif';
+          ctx.fillStyle = '#94a3b8';
+          ctx.textAlign = 'center';
+          ctx.fillText('永久磁鐵', x + w / 2, y + h + 16);
+        }
+
+        // Pole Badge (N or S)
+        drawRoundRect(ctx, x + w / 2 - 16, y + h / 2 - 16, 32, 32, 8);
+        ctx.fillStyle = 'rgba(9, 12, 18, 0.72)';
+        ctx.fill();
+        ctx.font = 'bold 18px ui-monospace, monospace';
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.fillText(poleChar, x + w / 2, y + h / 2 + 6);
+        ctx.restore();
+      }
+
+      function drawConductorEnd(ctx, x, y, label, col, sym, cx, cy) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(x, y, 11, 0, Math.PI * 2);
+        ctx.fillStyle = '#0d1016';
+        ctx.fill();
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+
+        if (sym === 'dot') {
+          ctx.beginPath();
+          ctx.arc(x, y, 3.6, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+        } else if (sym === 'cross') {
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(x - 4, y - 4);
+          ctx.lineTo(x + 4, y + 4);
+          ctx.moveTo(x + 4, y - 4);
+          ctx.lineTo(x - 4, y + 4);
+          ctx.stroke();
+        }
+
+        const dx = x - (cx || x), dy = y - (cy || (y + 1));
+        const len = Math.hypot(dx, dy) || 1;
+        const lx = x + (dx / len) * 21;
+        const ly = y + (dy / len) * 21 + 4;
+        ctx.font = 'bold 11px ui-monospace, monospace';
+        ctx.fillStyle = col;
+        ctx.textAlign = 'center';
+        ctx.fillText(label, lx, ly);
+        ctx.restore();
+      }
+
+      function drawSlipRing(ctx, x, y, col, caption) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(x, y, 14, 22, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.14)';
+        ctx.fill();
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 3.2;
+        ctx.stroke();
+
+        ctx.font = '10px sans-serif';
+        ctx.fillStyle = '#cbd5e1';
+        ctx.textAlign = 'center';
+        ctx.fillText(caption, x, y + 34);
+        ctx.restore();
+      }
+
+      function drawCommutator(ctx, x, y, rad) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rad);
+        // Two half-rings separated by insulating gap
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.arc(0, 0, 22, 0.18, Math.PI - 0.18);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(0, 0, 22, Math.PI + 0.18, Math.PI * 2 - 0.18);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.save();
+        ctx.font = '10px sans-serif';
+        ctx.fillStyle = '#cbd5e1';
+        ctx.textAlign = 'center';
+        ctx.fillText('半圓換向器', x, y + 42);
+        ctx.restore();
+      }
+
+      function drawLightBulb(ctx, x, y, brightness, outVolt) {
+        ctx.save();
+        // Warm glow halo proportional to power
+        if (brightness > 0.03) {
+          const halo = ctx.createRadialGradient(x, y - 4, 4, x, y - 4, 52);
+          halo.addColorStop(0, 'rgba(253, 224, 71, ' + (0.65 * brightness) + ')');
+          halo.addColorStop(0.5, 'rgba(245, 158, 11, ' + (0.28 * brightness) + ')');
+          halo.addColorStop(1, 'rgba(245, 158, 11, 0)');
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(x, y - 4, 52, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Glass bulb
+        ctx.beginPath();
+        ctx.arc(x, y - 6, 22, 0, Math.PI * 2);
+        ctx.fillStyle = brightness > 0.05
+          ? 'rgba(254, 240, 138, ' + (0.14 + 0.55 * brightness) + ')'
+          : 'rgba(30, 41, 59, 0.55)';
+        ctx.fill();
+        ctx.strokeStyle = brightness > 0.2 ? '#fde047' : '#64748b';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Filament
+        ctx.beginPath();
+        ctx.moveTo(x - 7, y + 12);
+        ctx.lineTo(x - 6, y - 4);
+        ctx.lineTo(x - 2, y - 10);
+        ctx.lineTo(x + 2, y - 4);
+        ctx.lineTo(x + 6, y - 10);
+        ctx.lineTo(x + 7, y + 12);
+        ctx.strokeStyle = brightness > 0.1 ? '#fef08a' : '#64748b';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        // Screw base
+        drawRoundRect(ctx, x - 11, y + 14, 22, 16, 4);
+        ctx.fillStyle = '#475569';
+        ctx.fill();
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        // Voltage label under bulb
+        ctx.font = 'bold 12px ui-monospace, monospace';
+        ctx.fillStyle = brightness > 0.15 ? '#fde047' : '#94a3b8';
+        ctx.textAlign = 'center';
+        ctx.fillText((outVolt >= 0 ? '+' : '') + outVolt.toFixed(1) + 'V', x, y + 50);
+        ctx.restore();
+      }
+
+      // =====================================================================
+      // 4. TAB 01: RECTIFIER PHYSICS & RENDERING
+      // =====================================================================
+      function computeRectifierWaveforms(mode, capOn, capVal) {
+        const stepDeg = 2;
+        const totalSteps = 1080 / stepDeg;
+        const tauDeg = capVal * 0.62;
+        let vCap = 0;
+        const inArr = [], outArr = [], stateArr = [];
+
+        for (let i = 0; i <= totalSteps; i++) {
+          const deg = i * stepDeg;
+          const rad = (deg * Math.PI) / 180;
+          const vin = Math.sin(rad);
+          const vrect = mode === 'half' ? Math.max(0, vin) : Math.abs(vin);
+          let vout = vrect, st = 'cutoff';
+
+          if (!capOn) {
+            vout = vrect;
+            st = vrect > 0.03 ? 'conduct' : 'cutoff';
+          } else {
+            vCap = vCap * Math.exp(-stepDeg / tauDeg);
+            if (vrect >= vCap && vrect > 0.02) {
+              vCap = vrect;
+              st = 'charge';
+            } else {
+              st = 'discharge';
+            }
+            vout = vCap;
+          }
+
+          if (deg >= 360) {
+            inArr.push(vin);
+            outArr.push(vout);
+            stateArr.push(st);
+          }
+        }
+        return { inArr, outArr, stateArr, stepDeg };
+      }
+
+      function renderTab1() {
+        const wData = computeRectifierWaveforms(state.t1Mode, state.t1CapOn, state.t1CapVal);
+        const curDeg720 = ((state.phaseDeg % 720) + 720) % 720;
+        const curDeg360 = curDeg720 % 360;
+        const idx = Math.min(wData.outArr.length - 1, Math.round(curDeg720 / wData.stepDeg));
+
+        const vin = wData.inArr[idx];
+        const vout = wData.outArr[idx];
+        const curSt = wData.stateArr[idx];
+        const posHalf = curDeg360 < 180;
+
+        let sumOut = 0, minOut = 10, maxOut = 0;
+        for (let i = 0; i < wData.outArr.length; i++) {
+          const v = wData.outArr[i];
+          sumOut += v;
+          if (v < minOut) minOut = v;
+          if (v > maxOut) maxOut = v;
+        }
+        const vdc = Math.round((sumOut / wData.outArr.length) * 311);
+        const vrip = Math.round((maxOut - minOut) * 311);
+
+        const statusBadge = document.getElementById('t1StatusBadge');
+        const capStateEl = document.getElementById('t1CapState');
+        document.getElementById('t1VdcReadout').textContent = vdc + ' V';
+        document.getElementById('t1RippleReadout').textContent = vrip + ' V';
+
+        const diodesConducting = (curSt === 'conduct' || curSt === 'charge');
+        if (state.t1Mode === 'half') {
+          if (diodesConducting) {
+            statusBadge.textContent = '正半週：D1 導通供電';
+            statusBadge.className = 'mono text-xs px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30';
+          } else if (curSt === 'discharge') {
+            statusBadge.textContent = 'D1 逆偏截止（電容撐壓中）';
+            statusBadge.className = 'mono text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+          } else {
+            statusBadge.textContent = '負半週：D1 截止（輸出 0V）';
+            statusBadge.className = 'mono text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-white/10';
+          }
+        } else {
+          if (diodesConducting && posHalf) {
+            statusBadge.textContent = '正半週：D1 + D4 導通';
+            statusBadge.className = 'mono text-xs px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30';
+          } else if (diodesConducting && !posHalf) {
+            statusBadge.textContent = '負半週：D2 + D3 導通';
+            statusBadge.className = 'mono text-xs px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
+          } else if (curSt === 'discharge') {
+            statusBadge.textContent = '波谷期：四顆二極體截止，電容撐壓';
+            statusBadge.className = 'mono text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+          } else {
+            statusBadge.textContent = '過零瞬間：無電流';
+            statusBadge.className = 'mono text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-white/10';
+          }
+        }
+
+        if (!state.t1CapOn) {
+          capStateEl.textContent = '未接濾波電容';
+          capStateEl.className = 'mono font-semibold text-slate-400 mt-0.5';
+        } else if (curSt === 'charge') {
+          capStateEl.textContent = '波峰充電（儲能中）';
+          capStateEl.className = 'mono font-semibold text-sky-300 mt-0.5';
+        } else {
+          capStateEl.textContent = '波谷放電（撐住電壓）';
+          capStateEl.className = 'mono font-semibold text-emerald-300 mt-0.5';
+        }
+
+        const cObj = prepCanvas(document.getElementById('t1CircuitCanvas'), 640, 420);
+        if (cObj) {
+          const { ctx } = cObj;
+          const loadActive = diodesConducting || (state.t1CapOn && curSt === 'discharge');
+          const mainCol = posHalf ? '#38bdf8' : '#f59e0b';
+          const outCol = curSt === 'discharge' ? '#10b981' : mainCol;
+
+          ctx.font = 'bold 12px sans-serif';
+          ctx.fillStyle = '#64748b';
+          ctx.textAlign = 'center';
+          ctx.fillText('市電輸入 (AC)', 80, 36);
+          ctx.fillText(state.t1Mode === 'half' ? '半波整流 (D1)' : '橋式整流 (D1~D4)', 255, 36);
+          ctx.fillText(state.t1CapOn ? '濾波電容 C' : '電容 (斷開)', 440, 36);
+          ctx.fillText('直流負載 R', 555, 36);
+
+          if (state.t1Mode === 'half') {
+            const srcX = 85, srcY = 210, topY = 110, botY = 310, capX = 440, loadX = 555;
+            drawWire(ctx, [[srcX, srcY - 28], [srcX, topY], [220, topY]], diodesConducting, '#38bdf8');
+            drawWire(ctx, [[280, topY], [capX, topY], [loadX, topY], [loadX, 175]], loadActive, outCol);
+            drawWire(ctx, [[loadX, 245], [loadX, botY], [capX, botY]], loadActive, outCol);
+            drawWire(ctx, [[capX, botY], [srcX, botY], [srcX, srcY + 28]], diodesConducting, '#38bdf8');
+
+            if (state.t1CapOn) {
+              const capCol = curSt === 'charge' ? '#38bdf8' : '#10b981';
+              drawWire(ctx, [[capX, topY], [capX, 194]], true, capCol);
+              drawWire(ctx, [[capX, 226], [capX, botY]], true, capCol);
+              drawCapacitorSymbol(ctx, capX, 210, vout, curSt, state.t1CapVal, 'left');
+            } else {
+              drawWire(ctx, [[capX, topY], [capX, 165]], false);
+              drawWire(ctx, [[capX, 255], [capX, botY]], false);
+              ctx.font = '12px sans-serif'; ctx.fillStyle = '#475569'; ctx.textAlign = 'center';
+              ctx.fillText('開關已切斷', capX, 214);
+            }
+
+            drawDiode(ctx, 250, topY, 0, diodesConducting, '#38bdf8', 'D1', 0, -20);
+            drawResistor(ctx, loadX, 210, true, loadActive, 'R_load', 38, 4);
+            drawAcSource(ctx, srcX, srcY, 28, vin);
+
+            if (diodesConducting) {
+              drawParticles(ctx, [[srcX, srcY - 28], [srcX, topY], [loadX, topY], [loadX, botY], [srcX, botY], [srcX, srcY + 28]], state.particleT, 28, '#7dd3fc', false);
+              if (state.t1CapOn) {
+                drawParticles(ctx, [[capX, topY], [capX, 194]], state.particleT, 22, '#7dd3fc', false, 3);
+                drawParticles(ctx, [[capX, 226], [capX, botY]], state.particleT, 22, '#7dd3fc', false, 3);
+              }
+            } else if (state.t1CapOn && curSt === 'discharge') {
+              drawParticles(ctx, [[capX, 194], [capX, topY], [loadX, topY], [loadX, botY], [capX, botY], [capX, 226]], state.particleT * 0.75, 26, '#6ee7b7', false);
+            }
+            if (loadActive) {
+              drawArrow(ctx, loadX - 32, 180, loadX - 32, 240, outCol, 8, 2.5);
+              ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = outCol; ctx.textAlign = 'right';
+              ctx.fillText('I_DC ↓', loadX - 38, 214);
+            }
+          } else {
+            const srcX = 75, srcY = 210;
+            const L = [175, 210], T = [255, 125], R = [335, 210], B = [255, 295];
+            const dcTopY = 85, dcBotY = 335, capX = 445, loadX = 560;
+            const d14On = diodesConducting && posHalf;
+            const d23On = diodesConducting && !posHalf;
+
+            drawWire(ctx, [[srcX, srcY - 28], [srcX, 145], [135, 145], [135, 210], L], diodesConducting, mainCol);
+            drawWire(ctx, [[srcX, srcY + 28], [srcX, 365], [358, 365], [358, 210], R], diodesConducting, mainCol);
+            drawWire(ctx, [L, T], d14On, '#38bdf8');
+            drawWire(ctx, [B, R], d14On, '#38bdf8');
+            drawWire(ctx, [R, T], d23On, '#f59e0b');
+            drawWire(ctx, [B, L], d23On, '#f59e0b');
+            drawWire(ctx, [T, [255, dcTopY], [capX, dcTopY]], diodesConducting, mainCol);
+            drawWire(ctx, [[capX, dcTopY], [loadX, dcTopY], [loadX, 175]], loadActive, outCol);
+            drawWire(ctx, [[loadX, 245], [loadX, dcBotY], [capX, dcBotY]], loadActive, outCol);
+            drawWire(ctx, [[capX, dcBotY], [255, dcBotY], B], diodesConducting, mainCol);
+
+            ctx.font = 'bold 12px ui-monospace, monospace'; ctx.fillStyle = '#38bdf8'; ctx.textAlign = 'left';
+            ctx.fillText('+ DC', 375, dcTopY - 8);
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillText('− DC', 375, dcBotY + 18);
+
+            if (state.t1CapOn) {
+              const capCol = curSt === 'charge' ? mainCol : '#10b981';
+              drawWire(ctx, [[capX, dcTopY], [capX, 194]], true, capCol);
+              drawWire(ctx, [[capX, 226], [capX, dcBotY]], true, capCol);
+              drawCapacitorSymbol(ctx, capX, 210, vout, curSt, state.t1CapVal, 'left');
+            } else {
+              drawWire(ctx, [[capX, dcTopY], [capX, 165]], false);
+              drawWire(ctx, [[capX, 255], [capX, dcBotY]], false);
+              ctx.font = '12px sans-serif'; ctx.fillStyle = '#475569'; ctx.textAlign = 'center';
+              ctx.fillText('未接電容', capX, 214);
+            }
+
+            drawDiode(ctx, (L[0] + T[0]) / 2, (L[1] + T[1]) / 2, Math.atan2(T[1] - L[1], T[0] - L[0]), d14On, '#38bdf8', 'D1', -20, -14);
+            drawDiode(ctx, (R[0] + T[0]) / 2, (R[1] + T[1]) / 2, Math.atan2(T[1] - R[1], T[0] - R[0]), d23On, '#f59e0b', 'D2', 20, -14);
+            drawDiode(ctx, (B[0] + L[0]) / 2, (B[1] + L[1]) / 2, Math.atan2(L[1] - B[1], L[0] - B[0]), d23On, '#f59e0b', 'D3', -20, 22);
+            drawDiode(ctx, (B[0] + R[0]) / 2, (B[1] + R[1]) / 2, Math.atan2(R[1] - B[1], R[0] - B[0]), d14On, '#38bdf8', 'D4', 20, 22);
+            drawResistor(ctx, loadX, 210, true, loadActive, 'R_load', 38, 4);
+            drawAcSource(ctx, srcX, srcY, 28, vin);
+
+            if (d14On) {
+              drawParticles(ctx, [[srcX, srcY - 28], [srcX, 145], [135, 145], [135, 210], L, T, [255, dcTopY], [loadX, dcTopY], [loadX, dcBotY], [255, dcBotY], B, R, [358, 210], [358, 365], [srcX, 365], [srcX, srcY + 28]], state.particleT, 28, '#7dd3fc', false);
+              if (state.t1CapOn) {
+                drawParticles(ctx, [[capX, dcTopY], [capX, 194]], state.particleT, 24, '#7dd3fc', false, 3);
+                drawParticles(ctx, [[capX, 226], [capX, dcBotY]], state.particleT, 24, '#7dd3fc', false, 3);
+              }
+            } else if (d23On) {
+              drawParticles(ctx, [[srcX, srcY + 28], [srcX, 365], [358, 365], [358, 210], R, T, [255, dcTopY], [loadX, dcTopY], [loadX, dcBotY], [255, dcBotY], B, L, [135, 210], [135, 145], [srcX, 145], [srcX, srcY - 28]], state.particleT, 28, '#fcd34d', false);
+              if (state.t1CapOn) {
+                drawParticles(ctx, [[capX, dcTopY], [capX, 194]], state.particleT, 24, '#fcd34d', false, 3);
+                drawParticles(ctx, [[capX, 226], [capX, dcBotY]], state.particleT, 24, '#fcd34d', false, 3);
+              }
+            } else if (state.t1CapOn && curSt === 'discharge') {
+              drawParticles(ctx, [[capX, 194], [capX, dcTopY], [loadX, dcTopY], [loadX, dcBotY], [capX, dcBotY], [capX, 226]], state.particleT * 0.75, 26, '#6ee7b7', false);
+            }
+            if (loadActive) {
+              drawArrow(ctx, loadX - 34, 178, loadX - 34, 242, outCol, 8, 2.6);
+              ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = outCol; ctx.textAlign = 'right';
+              ctx.fillText('永遠向下', loadX - 40, 214);
+            }
+          }
+        }
+
+        const sObj = prepCanvas(document.getElementById('t1ScopeCanvas'), 560, 420);
+        if (sObj) {
+          const { ctx } = sObj;
+          const padL = 48, padR = 18, plotW = 560 - padL - padR;
+          const ch1Y = 34, ch1H = 160, ch2Y = 236, ch2H = 160;
+          drawScopeGrid(ctx, padL, ch1Y, plotW, ch1H, 8, 4);
+          drawScopeGrid(ctx, padL, ch2Y, plotW, ch2H, 8, 4);
+
+          ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+          ctx.fillStyle = '#38bdf8'; ctx.fillText('CH1｜輸入交流電 (AC 220Vrms / ±311V)', padL, 22);
+          ctx.fillStyle = '#f59e0b'; ctx.fillText('CH2｜輸出直流電 (DC 波形' + (state.t1CapOn ? ' + 電容濾波' : '・未濾波') + ')', padL, 224);
+
+          ctx.font = '10px ui-monospace, monospace'; ctx.fillStyle = '#64748b'; ctx.textAlign = 'right';
+          ctx.fillText('+311V', padL - 6, ch1Y + 18); ctx.fillText('0V', padL - 6, ch1Y + ch1H / 2 + 4); ctx.fillText('-311V', padL - 6, ch1Y + ch1H - 8);
+          ctx.fillText('+311V', padL - 6, ch2Y + 18); ctx.fillText('0V', padL - 6, ch2Y + ch2H - 18);
+
+          const n = wData.inArr.length;
+          ctx.save();
+          ctx.beginPath();
+          for (let i = 0; i < n; i++) {
+            const px = padL + (i / (n - 1)) * plotW;
+            const py = ch1Y + ch1H / 2 - wData.inArr[i] * (ch1H * 0.42);
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.4; ctx.stroke();
+          ctx.restore();
+
+          const base2Y = ch2Y + ch2H - 22, amp2 = ch2H - 42;
+          if (state.t1CapOn) {
+            ctx.save();
+            ctx.beginPath();
+            for (let i = 0; i < n; i++) {
+              const raw = state.t1Mode === 'half' ? Math.max(0, wData.inArr[i]) : Math.abs(wData.inArr[i]);
+              const px = padL + (i / (n - 1)) * plotW;
+              const py = base2Y - raw * amp2;
+              if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.30)'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.4; ctx.stroke();
+            ctx.restore();
+          }
+
+          ctx.save(); ctx.lineWidth = 2.8;
+          for (let i = 1; i < n; i++) {
+            const x1 = padL + ((i - 1) / (n - 1)) * plotW, y1 = base2Y - wData.outArr[i - 1] * amp2;
+            const x2 = padL + (i / (n - 1)) * plotW, y2 = base2Y - wData.outArr[i] * amp2;
+            ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+            ctx.strokeStyle = (state.t1CapOn && wData.stateArr[i] === 'discharge') ? '#10b981' : '#f59e0b';
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          const curX = padL + (curDeg720 / 720) * plotW;
+          ctx.save();
+          ctx.strokeStyle = 'rgba(248, 250, 252, 0.65)'; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(curX, ch1Y); ctx.lineTo(curX, ch1Y + ch1H); ctx.moveTo(curX, ch2Y); ctx.lineTo(curX, ch2Y + ch2H); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(curX, ch1Y + ch1H / 2 - vin * (ch1H * 0.42), 4.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = curSt === 'discharge' ? '#10b981' : '#f59e0b'; ctx.beginPath(); ctx.arc(curX, base2Y - vout * amp2, 4.5, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // =====================================================================
+      // 5. TAB 02: MOSFET vs IGBT SEMICONDUCTOR & LOSS CURVE
+      // =====================================================================
+      function renderTab2() {
+        let vg = state.t2Vg, tailPhase = 0;
+        if (state.t2AutoPwm) {
+          const ph = ((state.phaseDeg % 360) + 360) % 360;
+          vg = ph < 180 ? 15.0 : 0.0;
+          if (state.t2Dev === 'igbt' && ph >= 180 && ph < 225) tailPhase = 1 - (ph - 180) / 45;
+          document.getElementById('t2VgSlider').value = vg;
+        }
+        document.getElementById('t2VgReadout').textContent = vg.toFixed(1) + ' V';
+
+        const isIgbt = state.t2Dev === 'igbt', vth = 4.0;
+        const conducting = vg >= vth;
+        const chanStrength = conducting ? Math.min(1, (vg - vth) / 10) : 0;
+
+        const badge = document.getElementById('t2CondBadge');
+        if (conducting) {
+          badge.textContent = isIgbt ? '導通中：N 通道＋P+ 電洞注入降阻' : '導通中：N 型反轉通道暢通';
+          badge.className = 'mono px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+        } else if (tailPhase > 0.05) {
+          badge.textContent = '關斷中：IGBT 電洞複合拖尾電流';
+          badge.className = 'mono px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
+        } else {
+          badge.textContent = '截止狀態（無導電通道）';
+          badge.className = 'mono px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-white/10';
+        }
+
+        const cObj = prepCanvas(document.getElementById('t2SemiCanvas'), 640, 420);
+        if (cObj) {
+          const { ctx } = cObj;
+          const dieX = 90, dieY = 92, dieW = 460, dieH = 266;
+          drawRoundRect(ctx, dieX, dieY, dieW, dieH, 8);
+          ctx.fillStyle = conducting && isIgbt ? '#16283d' : '#101826';
+          ctx.fill();
+          ctx.strokeStyle = '#334155'; ctx.lineWidth = 2; ctx.stroke();
+
+          const subH = 54, subY = dieY + dieH - subH;
+          ctx.fillStyle = isIgbt ? 'rgba(225, 29, 72, 0.28)' : 'rgba(14, 165, 233, 0.22)';
+          ctx.fillRect(dieX + 1, subY, dieW - 2, subH - 1);
+          ctx.strokeStyle = isIgbt ? '#f43f5e' : '#0284c7'; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.moveTo(dieX, subY); ctx.lineTo(dieX + dieW, subY); ctx.stroke();
+
+          ctx.fillStyle = '#475569'; ctx.fillRect(dieX, dieY + dieH, dieW, 14);
+          ctx.font = 'bold 13px sans-serif'; ctx.fillStyle = isIgbt ? '#fda4af' : '#7dd3fc'; ctx.textAlign = 'center';
+          ctx.fillText(isIgbt ? '集極 Collector (C) — P+ 層（導通時向上注入電洞降阻！）' : '汲極 Drain (D) — N+ 基底層（僅靠電子單載子導電）', 320, subY + 32);
+
+          const pW = 148, pH = 92, leftPX = dieX + 20, rightPX = dieX + dieW - 20 - pW;
+          ctx.fillStyle = 'rgba(245, 158, 11, 0.16)'; ctx.strokeStyle = '#d97706'; ctx.lineWidth = 1.5;
+          drawRoundRect(ctx, leftPX, dieY, pW, pH, 6); ctx.fill(); ctx.stroke();
+          drawRoundRect(ctx, rightPX, dieY, pW, pH, 6); ctx.fill(); ctx.stroke();
+          ctx.font = 'bold 12px ui-monospace, monospace'; ctx.fillStyle = '#fcd34d';
+          ctx.fillText('P 層', leftPX + 42, dieY + 68); ctx.fillText('P 層', rightPX + pW - 42, dieY + 68);
+
+          const nW = 76, nH = 38;
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.26)'; ctx.strokeStyle = '#38bdf8';
+          drawRoundRect(ctx, leftPX + 42, dieY, nW, nH, 4); ctx.fill(); ctx.stroke();
+          drawRoundRect(ctx, rightPX + pW - 42 - nW, dieY, nW, nH, 4); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#e0f2fe'; ctx.fillText('N+', leftPX + 80, dieY + 24); ctx.fillText('N+', rightPX + pW - 80, dieY + 24);
+
+          const gateX = leftPX + pW - 36, gateW = (rightPX + 36) - gateX;
+          ctx.fillStyle = '#b45309'; ctx.fillRect(gateX, dieY - 18, gateW, 18);
+          ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.4; ctx.strokeRect(gateX, dieY - 18, gateW, 18);
+          ctx.font = 'bold 11px ui-monospace, monospace'; ctx.fillStyle = '#fef3c7';
+          ctx.fillText('SiO₂ 絕緣層（隔電流・傳電場）', 320, dieY - 5);
+
+          ctx.fillStyle = vg > 0 ? '#0284c7' : '#334155'; ctx.fillRect(gateX + 12, dieY - 40, gateW - 24, 22);
+          ctx.strokeStyle = vg >= vth ? '#7dd3fc' : '#64748b'; ctx.strokeRect(gateX + 12, dieY - 40, gateW - 24, 22);
+          ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 12px sans-serif';
+          ctx.fillText('閘極 Gate (' + (isIgbt ? 'Vge' : 'Vgs') + ' = ' + vg.toFixed(1) + 'V)', 320, dieY - 25);
+
+          ctx.fillStyle = '#475569'; ctx.fillRect(leftPX + 10, dieY - 16, 78, 16); ctx.fillRect(rightPX + pW - 88, dieY - 16, 78, 16);
+          ctx.fillStyle = '#cbd5e1'; ctx.fillText(isIgbt ? '射極 E' : '源極 S', leftPX + 49, dieY - 24); ctx.fillText(isIgbt ? '射極 E' : '源極 S', rightPX + pW - 49, dieY - 24);
+
+          if (vg > 0.5) {
+            ctx.save(); ctx.globalAlpha = Math.min(1, vg / 12);
+            for (let gx = gateX + 26; gx <= gateX + gateW - 26; gx += 34) drawArrow(ctx, gx, dieY - 17, gx, dieY + 8, '#fbbf24', 6, 1.8);
+            ctx.restore();
+          }
+
+          if (conducting) {
+            const chThick = 4 + chanStrength * 7;
+            ctx.save(); ctx.fillStyle = 'rgba(34, 211, 238, 0.72)'; ctx.shadowColor = '#22d3ee'; ctx.shadowBlur = 12;
+            ctx.fillRect(leftPX + pW - 30, dieY + 1, 30, chThick);
+            ctx.fillRect(rightPX, dieY + 1, 30, chThick);
+            ctx.restore();
+            ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = '#67e8f9'; ctx.fillText('← N 型導電通道 →', 320, dieY + 28);
+          }
+
+          ctx.font = 'bold 13px ui-monospace, monospace';
+          ctx.fillStyle = conducting && isIgbt ? '#a5f3fc' : '#64748b';
+          ctx.fillText(conducting && isIgbt ? 'N− 漂移區（電導調變：電阻驟降！）' : 'N− 高壓漂移區（耐高壓層）', 320, dieY + 154);
+
+          if (conducting) {
+            const leftPath = [[leftPX + 80, dieY + 16], [leftPX + pW - 4, dieY + 16], [290, dieY + 55], [260, dieY + dieH - 12]];
+            const rightPath = [[rightPX + pW - 80, dieY + 16], [rightPX + 4, dieY + 16], [350, dieY + 55], [380, dieY + dieH - 12]];
+            const spd = state.particleT * (0.65 + chanStrength * 0.85);
+            drawParticles(ctx, leftPath, spd, 28, '#38bdf8', false, 3.8);
+            drawParticles(ctx, rightPath, spd + 0.35, 28, '#38bdf8', false, 3.8);
+
+            if (isIgbt) {
+              const holeCols = [215, 275, 320, 365, 425];
+              ctx.save();
+              for (let i = 0; i < holeCols.length; i++) {
+                const hx = holeCols[i];
+                const prog = ((state.particleT * 0.9 + i * 0.23) % 1);
+                const hy = (subY + 10) - prog * 115;
+                ctx.beginPath(); ctx.arc(hx, hy, 5.2, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(244, 63, 94, 0.85)'; ctx.shadowColor = '#f43f5e'; ctx.shadowBlur = 10; ctx.fill();
+                ctx.shadowBlur = 0; ctx.font = 'bold 10px monospace'; ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+                ctx.fillText('+', hx, hy + 3.5);
+              }
+              ctx.restore();
+            }
+          } else if (tailPhase > 0.05 && isIgbt) {
+            ctx.save(); ctx.globalAlpha = tailPhase;
+            const holeCols = [230, 290, 350, 410];
+            for (let i = 0; i < holeCols.length; i++) {
+              const hx = holeCols[i], hy = subY - 35 - (i % 2) * 35;
+              ctx.beginPath(); ctx.arc(hx, hy, 5, 0, Math.PI * 2); ctx.fillStyle = '#f43f5e'; ctx.fill();
+              ctx.fillStyle = '#fff'; ctx.font = 'bold 10px monospace'; ctx.fillText('+', hx, hy + 3.5);
+            }
+            ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#fda4af';
+            ctx.fillText('殘留電洞慢慢複合 → 產生「拖尾電流」，開關速度變慢', 320, dieY + 188);
+            ctx.restore();
+          }
+
+          ctx.font = '11px sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = '#38bdf8';
+          ctx.fillText('● 電子 (e⁻)：從上方衝向下方', 95, 396);
+          if (isIgbt) { ctx.fillStyle = '#fb7185'; ctx.fillText('⊕ 電洞 (h⁺)：由 P+ 向上注入降阻', 310, 396); }
+          else { ctx.fillStyle = '#94a3b8'; ctx.fillText('無電洞複合延遲 → 關斷極快', 330, 396); }
+        }
+
+        const lObj = prepCanvas(document.getElementById('t2LossCanvas'), 460, 275);
+        if (lObj) {
+          const { ctx } = lObj;
+          const padL = 52, padR = 20, padT = 26, padB = 36, gw = 460 - padL - padR, gh = 275 - padT - padB;
+          drawScopeGrid(ctx, padL, padT, gw, gh, 5, 4);
+          const maxI = 100, maxP = 520, rds = 0.08, vce = 2.0;
+
+          ctx.font = '11px ui-monospace, monospace'; ctx.fillStyle = '#64748b'; ctx.textAlign = 'right';
+          ctx.fillText('500W', padL - 6, padT + 12); ctx.fillText('250W', padL - 6, padT + gh / 2 + 4); ctx.fillText('0W', padL - 6, padT + gh + 2);
+          ctx.textAlign = 'center';
+          ctx.fillText('0A', padL, padT + gh + 16); ctx.fillText('25A', padL + gw * 0.25, padT + gh + 16);
+          ctx.fillText('50A', padL + gw * 0.5, padT + gh + 16); ctx.fillText('75A', padL + gw * 0.75, padT + gh + 16); ctx.fillText('100A', padL + gw, padT + gh + 16);
+
+          ctx.save(); ctx.beginPath(); ctx.rect(padL, padT, gw, gh); ctx.clip();
+          ctx.beginPath();
+          for (let I = 0; I <= maxI; I += 1) {
+            const px = padL + (I / maxI) * gw, py = padT + gh - ((I * I * rds) / maxP) * gh;
+            if (I === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.6; ctx.stroke();
+
+          ctx.beginPath();
+          for (let I = 0; I <= maxI; I += 2) {
+            const px = padL + (I / maxI) * gw, py = padT + gh - ((I * vce) / maxP) * gh;
+            if (I === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.6; ctx.stroke();
+          ctx.restore();
+
+          const cx = padL + (25 / maxI) * gw, cy = padT + gh - (50 / maxP) * gh;
+          ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI * 2); ctx.fill();
+          ctx.save();
+          drawRoundRect(ctx, cx - 72, cy - 30, 68, 19, 4);
+          ctx.fillStyle = 'rgba(13, 16, 22, 0.92)'; ctx.fill();
+          ctx.strokeStyle = 'rgba(244, 63, 94, 0.55)'; ctx.lineWidth = 1; ctx.stroke();
+          ctx.font = 'bold 10px sans-serif'; ctx.fillStyle = '#fda4af'; ctx.textAlign = 'center';
+          ctx.fillText('交叉點 25A', cx - 38, cy - 17);
+          ctx.restore();
+
+          const curI = state.t2LoadCurrent, pMos = curI * curI * rds, pIgbt = curI * vce;
+          const curX = padL + (curI / maxI) * gw;
+          ctx.save();
+          ctx.strokeStyle = 'rgba(226, 232, 240, 0.5)'; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(curX, padT); ctx.lineTo(curX, padT + gh); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(curX, padT + gh - (Math.min(maxP, pMos) / maxP) * gh, 4.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(curX, padT + gh - (Math.min(maxP, pIgbt) / maxP) * gh, 4.5, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+
+          ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left';
+          ctx.fillStyle = '#38bdf8'; ctx.fillText('Si MOSFET (I²·R)', padL + 10, padT + 18);
+          ctx.fillStyle = '#f59e0b'; ctx.fillText('IGBT (I·Vce)', padL + 10, padT + 34);
+          document.getElementById('t2MosLoss').textContent = Math.round(pMos) + ' W';
+          document.getElementById('t2IgbtLoss').textContent = Math.round(pIgbt) + ' W';
+        }
+      }
+
+      // =====================================================================
+      // 6. TAB 03: GATE DRIVER & DEAD TIME
+      // =====================================================================
+      function evalTab3Auto(deg) {
+        const d = ((deg % 360) + 360) % 360;
+        const mcu = d < 180 ? 1 : 0;
+        let s1 = 0, s3 = 0, zone = 'normal';
+        if (state.t3DeadTime) {
+          if (d >= 24 && d < 180) { s1 = 1; s3 = 0; }
+          else if (d >= 204 && d < 360) { s1 = 0; s3 = 1; }
+          else { s1 = 0; s3 = 0; zone = 'deadtime'; }
+        } else {
+          if (d < 22) { s1 = 1; s3 = 1; zone = 'shoot'; }
+          else if (d < 180) { s1 = 1; s3 = 0; }
+          else if (d < 202) { s1 = 1; s3 = 1; zone = 'shoot'; }
+          else { s1 = 0; s3 = 1; }
+        }
+        return { mcu, s1, s3, zone };
+      }
+
+      function renderTab3() {
+        const isIgbt = state.t3Dev === 'igbt';
+        const vHigh = isIgbt ? '+15V' : '+12V', vLow = isIgbt ? '-8V' : '0V';
+        document.getElementById('t3VoltageTag').textContent = vHigh + ' / ' + vLow;
+
+        let cur = { mcu: 1, s1: 1, s3: 0, zone: 'normal' };
+        if (state.t3Mode === 'auto') cur = evalTab3Auto(state.phaseDeg);
+        else if (state.t3ManualState === 's1') cur = { mcu: 1, s1: 1, s3: 0, zone: 'normal' };
+        else if (state.t3ManualState === 'off') cur = { mcu: 0, s1: 0, s3: 0, zone: 'deadtime' };
+        else if (state.t3ManualState === 's3') cur = { mcu: 0, s1: 0, s3: 1, zone: 'normal' };
+        else cur = { mcu: 1, s1: 1, s3: 1, zone: 'shoot' };
+
+        const fault = (cur.s1 === 1 && cur.s3 === 1);
+        const alertBadge = document.getElementById('t3AlertBadge');
+        const explain = document.getElementById('t3StatusExplain');
+        if (fault) {
+          alertBadge.textContent = '⚠ 危險！310V 直通短路 (Shoot-through)';
+          alertBadge.className = 'mono text-xs px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500';
+          explain.innerHTML = '<strong class="text-rose-400">⚠ 發生 310V 直通短路！</strong> 上管 S1 與下管 S3 同時導通，+310V 直接穿過兩管灌入 GND，瞬間短路電流將在微秒內炸毀元件！';
+        } else if (cur.zone === 'deadtime') {
+          alertBadge.textContent = '黃色死區安全空檔：S1 / S3 全關';
+          alertBadge.className = 'mono text-xs px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/40';
+          explain.textContent = '目前正處於死區安全空檔：上下兩管同時維持關斷（' + vLow + '），等待前一顆載子消散後再安全交棒。';
+        } else {
+          alertBadge.textContent = cur.s1 ? '上橋 S1 導通：+310V 送電給馬達' : '下橋 S3 導通：馬達端拉回 GND';
+          alertBadge.className = 'mono text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+          explain.textContent = state.t3DeadTime
+            ? '目前死區保護開啟：MCU 3.3V PWM → 隔離驅動 IC 放大為 ' + vHigh + '/' + vLow + ' 並插入死區空檔，安全輪流切換半橋。'
+            : '死區保護已關閉！觀察切換瞬間的紅色重疊區：開關關斷延遲會造成上下管同時導通、引發直通短路！';
+        }
+
+        const cObj = prepCanvas(document.getElementById('t3ChainCanvas'), 640, 420);
+        if (cObj) {
+          const { ctx } = cObj;
+          drawRoundRect(ctx, 20, 125, 118, 168, 10);
+          ctx.fillStyle = '#111827'; ctx.fill(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.6; ctx.stroke();
+          ctx.font = 'bold 13px sans-serif'; ctx.fillStyle = '#7dd3fc'; ctx.textAlign = 'center'; ctx.fillText('MCU 大腦', 79, 152);
+          ctx.font = '11px ui-monospace, monospace'; ctx.fillStyle = '#94a3b8'; ctx.fillText('邏輯 3.3V', 79, 170);
+          ctx.textAlign = 'left';
+          ctx.fillStyle = cur.s1 ? '#38bdf8' : '#475569'; ctx.fillText('PWM_H: ' + (cur.s1 ? '3.3V' : '0V'), 32, 212);
+          ctx.fillStyle = cur.s3 ? '#10b981' : '#475569'; ctx.fillText('PWM_L: ' + (cur.s3 ? '3.3V' : '0V'), 32, 260);
+
+          drawWire(ctx, [[138, 208], [198, 208]], cur.s1 === 1, '#38bdf8', 2.4);
+          drawWire(ctx, [[138, 256], [198, 256]], cur.s3 === 1, '#10b981', 2.4);
+          if (cur.s1) drawParticles(ctx, [[138, 208], [198, 208]], state.particleT, 20, '#7dd3fc', false, 2.6);
+          if (cur.s3) drawParticles(ctx, [[138, 256], [198, 256]], state.particleT, 20, '#6ee7b7', false, 2.6);
+
+          drawRoundRect(ctx, 198, 92, 168, 236, 10);
+          ctx.fillStyle = '#111622'; ctx.fill(); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.6; ctx.stroke();
+          ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#fcd34d'; ctx.textAlign = 'center'; ctx.fillText('隔離型閘極驅動器 IC', 282, 114);
+
+          ctx.save(); ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.2; ctx.setLineDash([6, 4]);
+          ctx.beginPath(); ctx.moveTo(262, 126); ctx.lineTo(262, 316); ctx.stroke();
+          ctx.setLineDash([]); ctx.font = 'bold 10px sans-serif'; ctx.fillStyle = '#fbbf24'; ctx.fillText('光耦隔離牆', 262, 342);
+          ctx.restore();
+
+          drawRoundRect(ctx, 274, 134, 82, 54, 6);
+          ctx.fillStyle = 'rgba(245, 158, 11, 0.14)'; ctx.fill(); ctx.strokeStyle = '#d97706'; ctx.lineWidth = 1.2; ctx.stroke();
+          ctx.font = 'bold 10px sans-serif'; ctx.fillStyle = '#fde68a'; ctx.textAlign = 'center';
+          ctx.fillText('自舉電容', 315, 152); ctx.fillText('浮動供電', 315, 168);
+          ctx.font = '10px ui-monospace, monospace'; ctx.fillStyle = '#cbd5e1'; ctx.fillText('C_boot', 315, 181);
+
+          ctx.font = 'bold 11px ui-monospace, monospace';
+          ctx.fillStyle = cur.s1 ? '#38bdf8' : '#64748b'; ctx.fillText('HO: ' + (cur.s1 ? vHigh : vLow), 315, 212);
+          ctx.fillStyle = cur.s3 ? '#10b981' : '#64748b'; ctx.fillText('LO: ' + (cur.s3 ? vHigh : vLow), 315, 286);
+
+          drawWire(ctx, [[366, 208], [412, 208], [412, 150], [435, 150]], cur.s1 === 1, fault ? '#ef4444' : '#38bdf8', 2.4);
+          drawWire(ctx, [[366, 282], [435, 282]], cur.s3 === 1, fault ? '#ef4444' : '#10b981', 2.4);
+
+          const hbX = 468;
+          drawWire(ctx, [[420, 62], [520, 62]], true, fault ? '#ef4444' : '#f59e0b', 3.4);
+          ctx.font = 'bold 13px ui-monospace, monospace'; ctx.fillStyle = fault ? '#fca5a5' : '#fbbf24'; ctx.textAlign = 'center';
+          ctx.fillText('+310V DC 高壓母線', hbX, 48);
+          drawWire(ctx, [[420, 362], [520, 362]], true, '#64748b', 3.4);
+          ctx.fillStyle = '#94a3b8'; ctx.fillText('GND (0V)', hbX, 382);
+
+          drawWire(ctx, [[hbX, 62], [hbX, 116]], cur.s1 === 1, fault ? '#ef4444' : '#38bdf8');
+          drawWire(ctx, [[hbX, 184], [hbX, 248]], cur.s1 === 1 || cur.s3 === 1, fault ? '#ef4444' : (cur.s1 ? '#38bdf8' : '#10b981'));
+          drawWire(ctx, [[hbX, 316], [hbX, 362]], cur.s3 === 1, fault ? '#ef4444' : '#10b981');
+
+          drawSwitchBox(ctx, hbX, 150, 56, 68, 'S1 上管', cur.s1 === 1, fault, '#38bdf8', 'right');
+          drawSwitchBox(ctx, hbX, 282, 56, 68, 'S3 下管', cur.s3 === 1, fault, '#10b981', 'right');
+
+          const midY = 216;
+          drawWire(ctx, [[hbX, midY], [552, midY]], !fault && (cur.s1 === 1 || cur.s3 === 1), cur.s1 ? '#38bdf8' : '#10b981');
+          ctx.save(); ctx.beginPath(); ctx.arc(582, midY, 28, 0, Math.PI * 2);
+          ctx.fillStyle = '#111622'; ctx.fill();
+          ctx.strokeStyle = fault ? '#475569' : (cur.s1 ? '#38bdf8' : (cur.s3 ? '#10b981' : '#475569')); ctx.lineWidth = 2.4; ctx.stroke();
+          ctx.font = 'bold 16px sans-serif'; ctx.fillStyle = '#e2e8f0'; ctx.textAlign = 'center'; ctx.fillText('M', 582, midY + 6);
+          ctx.font = '11px sans-serif'; ctx.fillStyle = '#94a3b8'; ctx.fillText('馬達負載', 582, midY + 46);
+          ctx.restore();
+
+          if (fault) {
+            drawParticles(ctx, [[hbX, 62], [hbX, 362]], state.particleT * 2.4, 16, '#ef4444', false, 4.8);
+            ctx.save(); ctx.globalAlpha = 0.68 + 0.32 * Math.sin(Date.now() * 0.018);
+            drawRoundRect(ctx, 392, 190, 156, 52, 8);
+            ctx.fillStyle = 'rgba(220, 38, 38, 0.94)'; ctx.fill(); ctx.strokeStyle = '#fecaca'; ctx.lineWidth = 2; ctx.stroke();
+            ctx.font = 'bold 13px sans-serif'; ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+            ctx.fillText('💥 直通短路爆炸！', 470, 212);
+            ctx.font = '11px ui-monospace, monospace'; ctx.fillText('310V → S1 → S3 → GND', 470, 231);
+            ctx.restore();
+          } else if (cur.s1 === 1) {
+            drawParticles(ctx, [[hbX, 62], [hbX, midY], [552, midY]], state.particleT, 24, '#7dd3fc', false, 3.6);
+          } else if (cur.s3 === 1) {
+            drawParticles(ctx, [[552, midY], [hbX, midY], [hbX, 362]], state.particleT, 24, '#6ee7b7', false, 3.6);
+          } else {
+            drawRoundRect(ctx, 396, 198, 144, 34, 6);
+            ctx.fillStyle = 'rgba(245, 158, 11, 0.16)'; ctx.fill(); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.4; ctx.stroke();
+            ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = '#fde68a'; ctx.textAlign = 'center';
+            ctx.fillText('死區安全空檔 (雙關)', 468, 219);
+          }
+        }
+
+        const sObj = prepCanvas(document.getElementById('t3ScopeCanvas'), 560, 420);
+        if (sObj) {
+          const { ctx } = sObj;
+          const padL = 56, padR = 16, plotW = 560 - padL - padR, chH = 102, ys = [32, 164, 296];
+          const titles = ['CH1｜MCU 邏輯指令 (3.3V / 0V)', 'CH2｜上橋驅動 V_G1 (' + vHigh + ' / ' + vLow + ')', 'CH3｜下橋驅動 V_G3 (' + vHigh + ' / ' + vLow + ')'];
+          const cols = ['#38bdf8', '#f59e0b', '#10b981'];
+
+          for (let c = 0; c < 3; c++) {
+            drawScopeGrid(ctx, padL, ys[c], plotW, chH, 8, 2);
+            ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = cols[c]; ctx.textAlign = 'left'; ctx.fillText(titles[c], padL, ys[c] - 9);
+            ctx.font = '10px ui-monospace, monospace'; ctx.fillStyle = '#64748b'; ctx.textAlign = 'right';
+            ctx.fillText(c === 0 ? '3.3V' : vHigh, padL - 6, ys[c] + 18); ctx.fillText(c === 0 ? '0V' : vLow, padL - 6, ys[c] + chH - 10);
+          }
+
+          if (state.t3Mode === 'auto') {
+            const samples = 360;
+            for (let i = 0; i < samples; i++) {
+              const ev = evalTab3Auto((i / samples) * 720);
+              const px = padL + (i / samples) * plotW, pw = plotW / samples + 1;
+              if (ev.zone === 'deadtime') { ctx.fillStyle = 'rgba(250, 204, 21, 0.22)'; ctx.fillRect(px, ys[1], pw, (ys[2] + chH) - ys[1]); }
+              else if (ev.zone === 'shoot') { ctx.fillStyle = 'rgba(239, 68, 68, 0.30)'; ctx.fillRect(px, ys[1], pw, (ys[2] + chH) - ys[1]); }
+            }
+            const keys = ['mcu', 's1', 's3'];
+            for (let c = 0; c < 3; c++) {
+              ctx.save(); ctx.beginPath();
+              for (let i = 0; i <= samples; i++) {
+                const ev = evalTab3Auto((i / samples) * 720);
+                const px = padL + (i / samples) * plotW, py = ev[keys[c]] ? (ys[c] + 18) : (ys[c] + chH - 16);
+                if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+              }
+              ctx.strokeStyle = cols[c]; ctx.lineWidth = 2.4; ctx.stroke(); ctx.restore();
+            }
+            ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'right';
+            ctx.fillStyle = state.t3DeadTime ? '#fde047' : '#f87171';
+            ctx.fillText(state.t3DeadTime ? '■ 黃色區＝死區安全空檔' : '■ 紅色區＝⚠ 直通短路重疊區!', padL + plotW, ys[1] - 9);
+
+            const curX = padL + ((((state.phaseDeg % 720) + 720) % 720) / 720) * plotW;
+            ctx.save(); ctx.strokeStyle = 'rgba(248, 250, 252, 0.7)'; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.moveTo(curX, ys[0]); ctx.lineTo(curX, ys[2] + chH); ctx.stroke(); ctx.restore();
+          } else {
+            const hist = state.t3History, n = hist.length;
+            for (let i = 0; i < n; i++) {
+              const px = padL + (i / (n - 1)) * plotW, pw = plotW / n + 1;
+              if (hist[i].fault) { ctx.fillStyle = 'rgba(239, 68, 68, 0.30)'; ctx.fillRect(px, ys[1], pw, (ys[2] + chH) - ys[1]); }
+              else if (hist[i].s1 === 0 && hist[i].s3 === 0) { ctx.fillStyle = 'rgba(250, 204, 21, 0.16)'; ctx.fillRect(px, ys[1], pw, (ys[2] + chH) - ys[1]); }
+            }
+            const keys = ['mcu', 's1', 's3'];
+            for (let c = 0; c < 3; c++) {
+              ctx.save(); ctx.beginPath();
+              for (let i = 0; i < n; i++) {
+                const px = padL + (i / (n - 1)) * plotW, py = hist[i][keys[c]] ? (ys[c] + 18) : (ys[c] + chH - 16);
+                if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+              }
+              ctx.strokeStyle = cols[c]; ctx.lineWidth = 2.4; ctx.stroke(); ctx.restore();
+            }
+          }
+        }
+      }
+
+      // =====================================================================
+      // 7. TAB 04: H-BRIDGE & SPWM
+      // =====================================================================
+      function evalTriangle(deg, ratio) {
+        const cycles = (deg / 360) * ratio;
+        const frac = ((cycles % 1) + 1) % 1;
+        if (frac < 0.25) return frac * 4;
+        if (frac < 0.75) return 2 - frac * 4;
+        return frac * 4 - 4;
+      }
+
+      function drawPolarityBadge(ctx, x, y, name, sign, color) {
+        ctx.save();
+        drawRoundRect(ctx, x - 26, y - 14, 52, 28, 14);
+        ctx.fillStyle = '#0f141e'; ctx.fill();
+        ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.shadowColor = color; ctx.shadowBlur = 7; ctx.stroke();
+        ctx.shadowBlur = 0; ctx.font = 'bold 12px ui-monospace, monospace'; ctx.fillStyle = color; ctx.textAlign = 'center';
+        ctx.fillText(name + ' (' + sign + ')', x, y + 4);
+        ctx.restore();
+      }
+
+      function renderTab4() {
+        const deg360 = ((state.phaseDeg % 360) + 360) % 360;
+        const sinVal = Math.sin((deg360 * Math.PI) / 180);
+        const triVal = evalTriangle(deg360, state.t4CarrierRatio);
+        let pol = 0;
+        if (state.t4Mode === 'manual') pol = state.t4ManualState === 'fwd' ? 1 : (state.t4ManualState === 'rev' ? -1 : 0);
+        else if (state.t4Mode === 'square') pol = sinVal >= 0 ? 1 : -1;
+        else {
+          pol = (sinVal * 0.88) >= triVal ? 1 : -1;
+          const compEl = document.getElementById('t4CompState');
+          compEl.textContent = pol > 0 ? '正弦 > 三角 → 輸出 +V' : '正弦 < 三角 → 輸出 −V';
+          compEl.className = pol > 0 ? 'mono text-xs text-emerald-300' : 'mono text-xs text-amber-300';
+        }
+
+        const badge = document.getElementById('t4BridgeBadge');
+        if (pol === 1) { badge.textContent = 'S1+S4 導通：A(+) → B(−)'; badge.className = 'mono text-xs px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30'; }
+        else if (pol === -1) { badge.textContent = 'S2+S3 導通：A(−) ← B(+)'; badge.className = 'mono text-xs px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30'; }
+        else { badge.textContent = '四顆開關全關：A(0V) / B(0V)'; badge.className = 'mono text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-white/10'; }
+
+        const cObj = prepCanvas(document.getElementById('t4HBridgeCanvas'), 640, 420);
+        if (cObj) {
+          const { ctx } = cObj;
+          const s14 = pol === 1, s23 = pol === -1, fwdCol = '#f59e0b', revCol = '#38bdf8';
+          const batX = 72, colL = 225, colR = 490, midY = 210;
+
+          drawWire(ctx, [[batX, 175], [batX, 66], [colR, 66]], s14 || s23, s14 ? fwdCol : revCol);
+          drawWire(ctx, [[batX, 245], [batX, 354], [colR, 354]], s14 || s23, s14 ? fwdCol : revCol);
+
+          ctx.save();
+          ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(batX - 24, 195); ctx.lineTo(batX + 24, 195); ctx.stroke();
+          ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(batX - 13, 215); ctx.lineTo(batX + 13, 215); ctx.stroke();
+          drawWire(ctx, [[batX, 175], [batX, 195]], true, '#f59e0b', 2.4);
+          drawWire(ctx, [[batX, 215], [batX, 245]], true, '#94a3b8', 2.4);
+          ctx.font = 'bold 13px ui-monospace, monospace'; ctx.textAlign = 'center';
+          ctx.fillStyle = '#fbbf24'; ctx.fillText('+', batX - 30, 192);
+          ctx.fillStyle = '#94a3b8'; ctx.fillText('−', batX - 30, 224);
+          ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#cbd5e1'; ctx.fillText('直流電源', batX, 272);
+          ctx.font = '11px ui-monospace, monospace'; ctx.fillStyle = '#fbbf24'; ctx.fillText('DC +310V', batX, 288);
+          ctx.restore();
+
+          drawWire(ctx, [[colL, 66], [colL, 102]], s14, fwdCol);
+          drawWire(ctx, [[colL, 170], [colL, 250]], s14 || s23, s14 ? fwdCol : revCol);
+          drawWire(ctx, [[colL, 318], [colL, 354]], s23, revCol);
+          drawWire(ctx, [[colR, 66], [colR, 102]], s23, revCol);
+          drawWire(ctx, [[colR, 170], [colR, 250]], s14 || s23, s14 ? fwdCol : revCol);
+          drawWire(ctx, [[colR, 318], [colR, 354]], s14, fwdCol);
+          drawWire(ctx, [[colL, midY], [326, midY]], s14 || s23, s14 ? fwdCol : revCol, 3.4);
+          drawWire(ctx, [[388, midY], [colR, midY]], s14 || s23, s14 ? fwdCol : revCol, 3.4);
+
+          drawResistor(ctx, 357, midY, false, s14 || s23, '交流負載', 0, 32);
+          drawSwitchBox(ctx, colL, 136, 54, 68, 'S1', s14, false, fwdCol, 'left');
+          drawSwitchBox(ctx, colR, 136, 54, 68, 'S2', s23, false, revCol, 'right');
+          drawSwitchBox(ctx, colL, 284, 54, 68, 'S3', s23, false, revCol, 'left');
+          drawSwitchBox(ctx, colR, 284, 54, 68, 'S4', s14, false, fwdCol, 'right');
+
+          drawPolarityBadge(ctx, colL + 38, midY - 30, 'A', pol === 1 ? '+' : (pol === -1 ? '−' : '0'), pol === 1 ? '#f59e0b' : (pol === -1 ? '#38bdf8' : '#64748b'));
+          drawPolarityBadge(ctx, colR - 38, midY - 30, 'B', pol === 1 ? '−' : (pol === -1 ? '+' : '0'), pol === 1 ? '#38bdf8' : (pol === -1 ? '#f59e0b' : '#64748b'));
+
+          if (pol === 1) {
+            drawArrow(ctx, 305, midY - 30, 410, midY - 30, fwdCol, 10, 3);
+            ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#fcd34d'; ctx.textAlign = 'center'; ctx.fillText('正向電流：A → B', 357, midY - 46);
+            drawParticles(ctx, [[batX, 175], [batX, 66], [colL, 66], [colL, midY], [colR, midY], [colR, 354], [batX, 354], [batX, 245]], state.particleT, 28, '#fcd34d', false, 3.8);
+          } else if (pol === -1) {
+            drawArrow(ctx, 410, midY - 30, 305, midY - 30, revCol, 10, 3);
+            ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#7dd3fc'; ctx.textAlign = 'center'; ctx.fillText('反向電流：B → A', 357, midY - 46);
+            drawParticles(ctx, [[batX, 175], [batX, 66], [colR, 66], [colR, midY], [colL, midY], [colL, 354], [batX, 354], [batX, 245]], state.particleT, 28, '#7dd3fc', false, 3.8);
+          } else {
+            ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#64748b'; ctx.textAlign = 'center'; ctx.fillText('開關全斷：無電流 (0V)', 357, midY - 42);
+          }
+        }
+
+        if (state.t4Mode === 'manual' || state.t4Mode === 'square') {
+          const sObj = prepCanvas(document.getElementById('t4SingleScopeCanvas'), 560, 420);
+          if (sObj) {
+            const { ctx } = sObj;
+            const padL = 52, padR = 18, padT = 30, padB = 34, gw = 560 - padL - padR, gh = 420 - padT - padB;
+            drawScopeGrid(ctx, padL, padT, gw, gh, 8, 4);
+            ctx.font = '10px ui-monospace, monospace'; ctx.fillStyle = '#64748b'; ctx.textAlign = 'right';
+            ctx.fillText('+310V', padL - 6, padT + 42); ctx.fillText('0V', padL - 6, padT + gh / 2 + 4); ctx.fillText('-310V', padL - 6, padT + gh - 36);
+            const midY = padT + gh / 2, amp = gh * 0.38;
+
+            if (state.t4Mode === 'manual') {
+              ctx.save(); ctx.beginPath();
+              for (let i = 0; i <= 180; i++) {
+                const px = padL + (i / 180) * gw, py = midY - Math.sin((i / 90) * Math.PI * 2) * amp;
+                if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+              }
+              ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)'; ctx.setLineDash([5, 5]); ctx.lineWidth = 1.6; ctx.stroke(); ctx.restore();
+
+              const hist = state.t4ManualHistory;
+              ctx.save(); ctx.beginPath();
+              for (let i = 0; i < hist.length; i++) {
+                const px = padL + (i / (hist.length - 1)) * gw, py = midY - hist[i] * amp;
+                if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+              }
+              ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
+              ctx.fillStyle = pol === 1 ? '#f59e0b' : (pol === -1 ? '#38bdf8' : '#94a3b8');
+              ctx.beginPath(); ctx.arc(padL + gw, midY - hist[hist.length - 1] * amp, 5, 0, Math.PI * 2); ctx.fill();
+            } else {
+              ctx.save(); ctx.beginPath();
+              for (let i = 0; i <= 360; i++) {
+                const px = padL + (i / 360) * gw, py = midY - Math.sin((i * 2 * Math.PI) / 180) * amp;
+                if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+              }
+              ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)'; ctx.setLineDash([5, 5]); ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]);
+              ctx.beginPath();
+              for (let i = 0; i <= 360; i++) {
+                const px = padL + (i / 360) * gw, py = midY - (Math.sin((i * 2 * Math.PI) / 180) >= 0 ? 1 : -1) * amp;
+                if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+              }
+              ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.8; ctx.stroke(); ctx.restore();
+              const curX = padL + ((((state.phaseDeg % 720) + 720) % 720) / 720) * gw;
+              ctx.save(); ctx.strokeStyle = 'rgba(248, 250, 252, 0.7)'; ctx.setLineDash([3, 3]);
+              ctx.beginPath(); ctx.moveTo(curX, padT); ctx.lineTo(curX, padT + gh); ctx.stroke(); ctx.restore();
+            }
+          }
+        } else {
+          const ratio = state.t4CarrierRatio, samples = 480;
+          const topObj = prepCanvas(document.getElementById('t4SpwmTopCanvas'), 560, 190);
+          if (topObj) {
+            const { ctx } = topObj;
+            const padL = 42, padR = 14, padT = 14, padB = 18, gw = 560 - padL - padR, gh = 190 - padT - padB, midY = padT + gh / 2, amp = gh * 0.42;
+            drawScopeGrid(ctx, padL, padT, gw, gh, 8, 2);
+            ctx.save(); ctx.beginPath();
+            for (let i = 0; i <= samples; i++) {
+              const px = padL + (i / samples) * gw, py = midY - evalTriangle((i / samples) * 360, ratio) * amp;
+              if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.strokeStyle = 'rgba(245, 158, 11, 0.78)'; ctx.lineWidth = 1.6; ctx.stroke();
+            ctx.beginPath();
+            for (let i = 0; i <= samples; i++) {
+              const px = padL + (i / samples) * gw, py = midY - Math.sin(((i / samples) * 360 * Math.PI) / 180) * 0.88 * amp;
+              if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.6; ctx.stroke();
+            const curX = padL + (deg360 / 360) * gw;
+            ctx.strokeStyle = 'rgba(248, 250, 252, 0.7)'; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.3;
+            ctx.beginPath(); ctx.moveTo(curX, padT); ctx.lineTo(curX, padT + gh); ctx.stroke(); ctx.restore();
+          }
+
+          const botObj = prepCanvas(document.getElementById('t4SpwmBotCanvas'), 560, 190);
+          if (botObj) {
+            const { ctx } = botObj;
+            const padL = 42, padR = 14, padT = 14, padB = 18, gw = 560 - padL - padR, gh = 190 - padT - padB, midY = padT + gh / 2, amp = gh * 0.40;
+            drawScopeGrid(ctx, padL, padT, gw, gh, 8, 2);
+            ctx.save(); ctx.beginPath();
+            for (let i = 0; i <= samples; i++) {
+              const d = (i / samples) * 360;
+              const out = Math.sin((d * Math.PI) / 180) * 0.88 >= evalTriangle(d, ratio) ? 1 : -1;
+              const px = padL + (i / samples) * gw, py = midY - out * amp;
+              if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2; ctx.stroke();
+
+            if (state.t4LcFilter) {
+              ctx.beginPath();
+              for (let i = 0; i <= samples; i++) {
+                const px = padL + (i / samples) * gw, py = midY - Math.sin(((i / samples) * 360 * Math.PI) / 180) * 0.88 * amp;
+                if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+              }
+              ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3; ctx.shadowColor = '#fde047'; ctx.shadowBlur = 7; ctx.stroke();
+            }
+            const curX = padL + (deg360 / 360) * gw;
+            ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(248, 250, 252, 0.7)'; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.3;
+            ctx.beginPath(); ctx.moveTo(curX, padT); ctx.lineTo(curX, padT + gh); ctx.stroke(); ctx.restore();
+          }
+        }
+      }
+
+      // =====================================================================
+      // 8. TAB 05: VFD (AC -> DC -> AC)
+      // =====================================================================
+      function drawMiniIgbt(ctx, x, y, on, color) {
+        ctx.save();
+        drawRoundRect(ctx, x - 12, y - 16, 24, 32, 4);
+        ctx.fillStyle = on ? 'rgba(245, 158, 11, 0.24)' : '#121620'; ctx.fill();
+        ctx.strokeStyle = on ? color : '#475569'; ctx.lineWidth = on ? 2 : 1.3; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x, y + 8); ctx.lineTo(on ? x : x + 6, y - 8);
+        ctx.strokeStyle = on ? color : '#64748b'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawSpinningMotor(ctx, cx, cy, r, angle, freq, rpm, vOut) {
+        ctx.save();
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fillStyle = '#0f141e'; ctx.fill(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.stroke();
+        for (let i = 0; i < 12; i++) {
+          const a = (i * Math.PI) / 6;
+          ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * (r - 10), cy + Math.sin(a) * (r - 10));
+          ctx.lineTo(cx + Math.cos(a) * (r - 2), cy + Math.sin(a) * (r - 2));
+          ctx.strokeStyle = i % 2 === 0 ? '#f59e0b' : '#334155'; ctx.lineWidth = 3; ctx.stroke();
+        }
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(angle);
+        ctx.beginPath(); ctx.arc(0, 0, r - 18, 0, Math.PI * 2);
+        ctx.fillStyle = '#172030'; ctx.fill(); ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2; ctx.stroke();
+        for (let b = 0; b < 4; b++) {
+          const ba = (b * Math.PI) / 2;
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(ba) * (r - 20), Math.sin(ba) * (r - 20));
+          ctx.strokeStyle = b === 0 ? '#f59e0b' : '#38bdf8'; ctx.lineWidth = b === 0 ? 5 : 3; ctx.lineCap = 'round'; ctx.stroke();
+        }
+        ctx.beginPath(); ctx.arc(0, 0, 9, 0, Math.PI * 2); ctx.fillStyle = '#e2e8f0'; ctx.fill();
+        ctx.restore();
+
+        ctx.font = 'bold 13px sans-serif'; ctx.fillStyle = '#e2e8f0'; ctx.textAlign = 'center'; ctx.fillText('三相交流馬達', cx, cy + r + 24);
+        ctx.font = 'bold 13px ui-monospace, monospace'; ctx.fillStyle = '#6ee7b7'; ctx.fillText(rpm + ' RPM', cx, cy + r + 44);
+        ctx.font = '11px ui-monospace, monospace'; ctx.fillStyle = '#fbbf24'; ctx.fillText(freq + 'Hz / ' + Math.round(vOut) + 'V', cx, cy + r + 62);
+        ctx.restore();
+      }
+
+      function renderTab5() {
+        const freq = state.t5Freq, vOut = Math.min(220, (freq / 60) * 220), rpm = Math.round(freq * 30);
+        document.getElementById('t5FreqReadout').textContent = freq + ' Hz';
+        document.getElementById('t5VoltReadout').textContent = Math.round(vOut) + ' V';
+        document.getElementById('t5RpmReadout').textContent = rpm + ' RPM';
+        document.getElementById('t5RatioReadout').textContent = (vOut / freq).toFixed(2) + ' V/Hz';
+        document.getElementById('t5ZoneReadout').textContent = freq <= 60 ? '恆轉矩 V/f 區' : '弱磁高速區 (220V)';
+        document.getElementById('t5Ch2Summary').textContent = freq + ' Hz / ' + Math.round(vOut) + ' Vrms';
+
+        const cObj = prepCanvas(document.getElementById('t5VfdCanvas'), 680, 390);
+        if (cObj) {
+          const { ctx } = cObj;
+          const inSin = Math.sin((state.phaseDeg * Math.PI) / 180);
+          const stages = [
+            { x: 14, w: 148, title: '① 橋式整流區', sub: '固定 60Hz AC → DC', col: '#38bdf8' },
+            { x: 174, w: 122, title: '② 直流母線', sub: '+310V 穩壓電容', col: '#10b981' },
+            { x: 308, w: 172, title: '③ IGBT 逆變區', sub: 'SPWM 切出 ' + freq + 'Hz', col: '#f59e0b' }
+          ];
+          for (let i = 0; i < stages.length; i++) {
+            const st = stages[i];
+            drawRoundRect(ctx, st.x, 22, st.w, 344, 10);
+            ctx.fillStyle = 'rgba(18, 22, 32, 0.78)'; ctx.fill();
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)'; ctx.lineWidth = 1.2; ctx.stroke();
+            ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = st.col; ctx.textAlign = 'center'; ctx.fillText(st.title, st.x + st.w / 2, 46);
+            ctx.font = '11px sans-serif'; ctx.fillStyle = '#94a3b8'; ctx.fillText(st.sub, st.x + st.w / 2, 64);
+          }
+
+          drawAcSource(ctx, 48, 195, 20, inSin);
+          ctx.font = '10px ui-monospace, monospace'; ctx.fillStyle = '#7dd3fc'; ctx.textAlign = 'center'; ctx.fillText('60Hz', 48, 234);
+
+          const bx = 114, by = 195, br = 28, dPos = inSin >= 0;
+          drawWire(ctx, [[68, 195], [bx - br, by]], true, '#38bdf8', 2);
+          drawWire(ctx, [[bx - br, by], [bx, by - br]], dPos, '#38bdf8', 2.4);
+          drawWire(ctx, [[bx, by + br], [bx + br, by]], dPos, '#38bdf8', 2.4);
+          drawWire(ctx, [[bx + br, by], [bx, by - br]], !dPos, '#f59e0b', 2.4);
+          drawWire(ctx, [[bx, by + br], [bx - br, by]], !dPos, '#f59e0b', 2.4);
+
+          const busTop = 122, busBot = 268, capX = 212;
+          drawWire(ctx, [[bx, by - br], [bx, busTop], [344, busTop]], true, '#10b981', 3);
+          drawWire(ctx, [[bx, by + br], [bx, busBot], [344, busBot]], true, '#64748b', 3);
+          drawWire(ctx, [[capX, busTop], [capX, 181]], true, '#10b981', 2.6);
+          drawWire(ctx, [[capX, 209], [capX, busBot]], true, '#10b981', 2.6);
+          drawCapacitorSymbol(ctx, capX, 195, 0.92, 'charge', 1000, 'right');
+          ctx.font = 'bold 11px ui-monospace, monospace'; ctx.textAlign = 'center';
+          ctx.fillStyle = '#6ee7b7'; ctx.fillText('+310V DC', 235, busTop - 10);
+          ctx.fillStyle = '#94a3b8'; ctx.fillText('0V DC', 235, busBot + 18);
+          drawParticles(ctx, [[bx, busTop], [344, busTop]], state.particleT * 0.9, 24, '#6ee7b7', false, 3.2);
+
+          const legXs = [344, 394, 444], phaseLabels = ['U', 'V', 'W'], motorX = 582, motorY = 195;
+          drawWire(ctx, [[344, busTop], [444, busTop]], true, '#f59e0b', 2.6);
+          drawWire(ctx, [[344, busBot], [444, busBot]], true, '#64748b', 2.6);
+          for (let k = 0; k < 3; k++) {
+            const lx = legXs[k], hiOn = Math.sin(state.t5OutPhase - (k * Math.PI * 2) / 3) >= 0;
+            drawWire(ctx, [[lx, busTop], [lx, busBot]], true, '#334155', 1.8);
+            drawMiniIgbt(ctx, lx, 155, hiOn, '#f59e0b');
+            drawMiniIgbt(ctx, lx, 235, !hiOn, '#38bdf8');
+            const oy = 167 + k * 28, activeCol = hiOn ? '#f59e0b' : '#38bdf8';
+            drawWire(ctx, [[lx, 195], [lx + 10, oy], [motorX - 62, oy]], true, activeCol, 2.2);
+            drawParticles(ctx, [[lx + 10, oy], [motorX - 62, oy]], state.particleT * (freq / 45), 22, activeCol, !hiOn, 2.8);
+            ctx.font = 'bold 10px ui-monospace, monospace'; ctx.fillStyle = activeCol; ctx.textAlign = 'center'; ctx.fillText(phaseLabels[k], 498, oy - 7);
+          }
+          drawSpinningMotor(ctx, motorX, motorY, 64, state.t5MotorAngle, freq, rpm, vOut);
+        }
+
+        const sObj = prepCanvas(document.getElementById('t5ScopeCanvas'), 560, 420);
+        if (sObj) {
+          const { ctx } = sObj;
+          const padL = 50, padR = 16, plotW = 560 - padL - padR, y1 = 36, h1 = 156, y2 = 236, h2 = 156;
+          drawScopeGrid(ctx, padL, y1, plotW, h1, 8, 4);
+          drawScopeGrid(ctx, padL, y2, plotW, h2, 8, 4);
+          ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+          ctx.fillStyle = '#38bdf8'; ctx.fillText('CH1｜固定市電輸入（60 Hz / 220 Vrms）', padL, 24);
+          ctx.fillStyle = '#f59e0b'; ctx.fillText('CH2｜變頻器輸出（' + freq + ' Hz / ' + Math.round(vOut) + ' Vrms）', padL, 224);
+
+          ctx.font = '10px ui-monospace, monospace'; ctx.fillStyle = '#64748b'; ctx.textAlign = 'right';
+          ctx.fillText('+311V', padL - 6, y1 + 18); ctx.fillText('0V', padL - 6, y1 + h1 / 2 + 4); ctx.fillText('-311V', padL - 6, y1 + h1 - 10);
+          ctx.fillText('+311V', padL - 6, y2 + 18); ctx.fillText('0V', padL - 6, y2 + h2 / 2 + 4); ctx.fillText('-311V', padL - 6, y2 + h2 - 10);
+
+          const samples = 360, baseCycles = 3, shift1 = (state.phaseDeg * Math.PI) / 180;
+          ctx.save(); ctx.beginPath();
+          for (let i = 0; i <= samples; i++) {
+            const t = i / samples, px = padL + t * plotW, py = y1 + h1 / 2 - Math.sin(t * baseCycles * Math.PI * 2 - shift1) * (h1 * 0.41);
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.4; ctx.stroke();
+
+          const outCycles = baseCycles * (freq / 60), outAmp = h2 * 0.41 * (vOut / 220);
+          ctx.beginPath();
+          for (let i = 0; i <= samples; i++) {
+            const t = i / samples, px = padL + t * plotW, py = y2 + h2 / 2 - Math.sin(t * outCycles * Math.PI * 2 - state.t5OutPhase) * outAmp;
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.8; ctx.stroke();
+          ctx.strokeStyle = 'rgba(245, 158, 11, 0.30)'; ctx.setLineDash([4, 4]);
+          ctx.beginPath(); ctx.moveTo(padL, y2 + h2 / 2 - outAmp); ctx.lineTo(padL + plotW, y2 + h2 / 2 - outAmp); ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // =====================================================================
+      // 9. ANIMATION LOOP & EVENT HANDLERS
+      // =====================================================================
+      function advanceSimulation(deltaDeg) {
+        const effectiveDelta = state.activeTab === 'tab0' ? deltaDeg * (state.t0Rpm / 60) : deltaDeg;
+        state.phaseDeg = (state.phaseDeg + effectiveDelta) % 360000;
+        state.particleT += deltaDeg / 90;
+
+        const outDeltaRad = ((deltaDeg * (state.t5Freq / 60)) * Math.PI) / 180;
+        state.t5OutPhase = (state.t5OutPhase + outDeltaRad) % (Math.PI * 2000);
+        state.t5MotorAngle = (state.t5MotorAngle + outDeltaRad * 0.5) % (Math.PI * 2000);
+
+        if (state.t3Mode === 'manual') {
+          let s1 = 0, s3 = 0, mcu = 0;
+          if (state.t3ManualState === 's1') { mcu = 1; s1 = 1; }
+          else if (state.t3ManualState === 's3') { mcu = 0; s3 = 1; }
+          else if (state.t3ManualState === 'both') { mcu = 1; s1 = 1; s3 = 1; }
+          state.t3History.push({ mcu, s1, s3, fault: s1 === 1 && s3 === 1 });
+          if (state.t3History.length > 220) state.t3History.shift();
+        }
+        if (state.t4Mode === 'manual') {
+          const val = state.t4ManualState === 'fwd' ? 1 : (state.t4ManualState === 'rev' ? -1 : 0);
+          state.t4ManualHistory.push(val);
+          if (state.t4ManualHistory.length > 220) state.t4ManualHistory.shift();
+        }
+      }
+
+      function renderActiveTab() {
+        const displayDeg = Math.round(((state.phaseDeg % 360) + 360) % 360);
+        const phaseEl = document.getElementById('phaseReadout');
+        if (phaseEl) phaseEl.textContent = displayDeg + '°';
+
+        if (state.activeTab === 'tab0') renderTab0();
+        else if (state.activeTab === 'tab1') renderTab1();
+        else if (state.activeTab === 'tab2') renderTab2();
+        else if (state.activeTab === 'tab3') renderTab3();
+        else if (state.activeTab === 'tab4') renderTab4();
+        else if (state.activeTab === 'tab5') renderTab5();
+      }
+
+      function loop(ts) {
+        if (!state.lastTs) state.lastTs = ts;
+        const dt = Math.min(0.05, (ts - state.lastTs) / 1000);
+        state.lastTs = ts;
+        if (state.playing) advanceSimulation(dt * 180 * state.speed);
+        renderActiveTab();
+        requestAnimationFrame(loop);
+      }
+
+      function setPlayState(playing) {
+        state.playing = playing;
+        const btn = document.getElementById('playPauseBtn');
+        document.getElementById('playPauseIcon').textContent = playing ? '⏸' : '▶';
+        document.getElementById('playPauseText').textContent = playing ? '暫停' : '播放';
+        btn.classList.toggle('is-primary', playing);
+        btn.classList.toggle('is-emerald', !playing);
+      }
+
+      document.getElementById('playPauseBtn').addEventListener('click', function () { setPlayState(!state.playing); });
+      document.getElementById('stepBtn').addEventListener('click', function () {
+        setPlayState(false);
+        const nextSnap = Math.floor(state.phaseDeg / 15) * 15 + 15;
+        state.phaseDeg = nextSnap;
+        state.particleT += 15 / 90;
+        renderActiveTab();
+      });
+      document.getElementById('speedSlider').addEventListener('input', function (e) {
+        state.speed = parseFloat(e.target.value);
+        document.getElementById('speedReadout').textContent = state.speed.toFixed(2) + 'x';
+      });
+
+      // Tab Switching
+      document.querySelectorAll('.tab-pill').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const target = btn.getAttribute('data-tab');
+          state.activeTab = target;
+          document.querySelectorAll('.tab-pill').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          document.querySelectorAll('.tab-section').forEach(function (sec) {
+            sec.classList.toggle('active', sec.id === target);
+          });
+          renderActiveTab();
+        });
+      });
+
+      // Tab 0 Controls
+      function updateTab0UI() {
+        const isElectro = state.t0MagType === 'electro';
+        const isAc = state.t0GenType === 'ac';
+        document.getElementById('t0MagElectro').classList.toggle('is-active', isElectro);
+        document.getElementById('t0MagPerm').classList.toggle('is-active', !isElectro);
+        document.getElementById('t0TypeAc').classList.toggle('is-active', isAc);
+        document.getElementById('t0TypeDc').classList.toggle('is-active', !isAc);
+        document.getElementById('t0ExciteWrap').style.opacity = isElectro ? '1' : '0.45';
+        document.getElementById('t0SlipExplain').innerHTML = isAc
+          ? '<strong class="text-emerald-300">③ 滑環與電刷引出電力：</strong>線圈旋轉接上兩圈獨立「銅滑環」與固定「碳電刷」避免絞線；每轉半圈 A/B 邊上下互換，電流方向自動反轉，發出標準的<strong class="text-white">交流正弦波（AC）</strong>！'
+          : '<strong class="text-emerald-300">③ 半圓換向器翻正電流：</strong>將雙滑環改成對切的「半圓銅片」，每當線圈轉過 180° 準備反轉電流時，銅片也剛好交換接觸左右電刷，讓外部燈泡的電流永遠同方向，變成<strong class="text-white">脈動直流電（DC）</strong>！';
+      }
+      document.getElementById('t0MagElectro').addEventListener('click', function () { state.t0MagType = 'electro'; updateTab0UI(); });
+      document.getElementById('t0MagPerm').addEventListener('click', function () { state.t0MagType = 'perm'; updateTab0UI(); });
+      document.getElementById('t0TypeAc').addEventListener('click', function () { state.t0GenType = 'ac'; updateTab0UI(); });
+      document.getElementById('t0TypeDc').addEventListener('click', function () { state.t0GenType = 'dc'; updateTab0UI(); });
+      document.getElementById('t0ExciteSlider').addEventListener('input', function (e) {
+        state.t0MagType = 'electro';
+        state.t0FieldB = parseFloat(e.target.value);
+        updateTab0UI();
+      });
+      document.getElementById('t0RpmSlider').addEventListener('input', function (e) {
+        state.t0Rpm = parseInt(e.target.value, 10);
+      });
+      function snapGenAngle(degVal) {
+        setPlayState(false);
+        state.phaseDeg = degVal;
+        renderActiveTab();
+      }
+      document.getElementById('t0Ang0').addEventListener('click', function () { snapGenAngle(0); });
+      document.getElementById('t0Ang90').addEventListener('click', function () { snapGenAngle(90); });
+      document.getElementById('t0Ang180').addEventListener('click', function () { snapGenAngle(180); });
+      document.getElementById('t0Ang270').addEventListener('click', function () { snapGenAngle(270); });
+
+      // Tab 1 Controls
+      function updateTab1UI() {
+        const isHalf = state.t1Mode === 'half';
+        document.getElementById('t1HalfBtn').classList.toggle('is-active', isHalf);
+        document.getElementById('t1BridgeBtn').classList.toggle('is-active', !isHalf);
+        const capBtn = document.getElementById('t1CapToggle');
+        capBtn.textContent = '濾波電容：' + (state.t1CapOn ? '開啟' : '關閉');
+        capBtn.classList.toggle('is-emerald', state.t1CapOn);
+        document.getElementById('t1CapSliderWrap').style.opacity = state.t1CapOn ? '1' : '0.45';
+        document.getElementById('t1InsightText').textContent = isHalf
+          ? '半波整流只用 1 顆二極體，正半週放行、負半週整個切掉（損失一半能量）。未接電容時輸出有長段 0V 空白；接上電容後可撐住負半週，但漣波明顯比橋式整流大。'
+          : '橋式整流利用兩組對角二極體（D1+D4 與 D2+D3）交替導通，無論市電處於正半週或負半週，通過負載 R 的電流方向永遠由上往下。開啟濾波電容後，波峰補電、波谷放水，即可大幅撫平脈動。';
+      }
+      document.getElementById('t1HalfBtn').addEventListener('click', function () { state.t1Mode = 'half'; updateTab1UI(); });
+      document.getElementById('t1BridgeBtn').addEventListener('click', function () { state.t1Mode = 'bridge'; updateTab1UI(); });
+      document.getElementById('t1CapToggle').addEventListener('click', function () { state.t1CapOn = !state.t1CapOn; updateTab1UI(); });
+      document.getElementById('t1CapSlider').addEventListener('input', function (e) {
+        state.t1CapVal = parseInt(e.target.value, 10);
+        document.getElementById('t1CapReadout').textContent = state.t1CapVal + ' μF';
+      });
+
+      // Tab 2 Controls
+      function updateTab2UI() {
+        const isIgbt = state.t2Dev === 'igbt';
+        document.getElementById('t2MosfetBtn').classList.toggle('is-active', !isIgbt);
+        document.getElementById('t2IgbtBtn').classList.toggle('is-active', isIgbt);
+        document.getElementById('t2VgLabel').textContent = isIgbt ? '閘極電壓 Vge' : '閘極電壓 Vgs';
+        document.getElementById('t2CrossTitle').textContent = isIgbt ? 'IGBT 內部半導體剖面（多一層 P+ 電洞注入區）' : 'Si MOSFET 內部半導體剖面動態模擬';
+        document.getElementById('t2SemiExplain').textContent = isIgbt
+          ? 'IGBT 上半部保留了 MOSFET 的絕緣閘極，但底部多加了一層 P+ 集極層！導通時 P+ 層向上注入大量正電洞（h⁺），讓高壓漂移區電阻驟降，耐高壓又耐大電流；但關斷時電洞複合較慢會產生拖尾電流。'
+          : '閘極下方隔著一層極薄的 SiO₂ 絕緣層（幾乎不耗靜態電流）。當 Vgs 超過 4V 時，正電場穿透絕緣層吸出 N 型通道，電子高速由 Source 衝向 Drain，沒有電洞複合延遲。';
+        const pwmBtn = document.getElementById('t2PwmBtn');
+        pwmBtn.textContent = '自動高速 PWM：' + (state.t2AutoPwm ? '開' : '關');
+        pwmBtn.classList.toggle('is-primary', state.t2AutoPwm);
+      }
+      document.getElementById('t2MosfetBtn').addEventListener('click', function () { state.t2Dev = 'mosfet'; updateTab2UI(); });
+      document.getElementById('t2IgbtBtn').addEventListener('click', function () { state.t2Dev = 'igbt'; updateTab2UI(); });
+      document.getElementById('t2VgSlider').addEventListener('input', function (e) { state.t2AutoPwm = false; state.t2Vg = parseFloat(e.target.value); updateTab2UI(); });
+      document.getElementById('t2OnBtn').addEventListener('click', function () { state.t2AutoPwm = false; state.t2Vg = 15.0; document.getElementById('t2VgSlider').value = 15; updateTab2UI(); });
+      document.getElementById('t2OffBtn').addEventListener('click', function () { state.t2AutoPwm = false; state.t2Vg = 0.0; document.getElementById('t2VgSlider').value = 0; updateTab2UI(); });
+      document.getElementById('t2PwmBtn').addEventListener('click', function () { state.t2AutoPwm = !state.t2AutoPwm; updateTab2UI(); });
+      document.getElementById('t2CurrentSlider').addEventListener('input', function (e) { state.t2LoadCurrent = parseInt(e.target.value, 10); document.getElementById('t2CurrentReadout').textContent = state.t2LoadCurrent + ' A'; });
+
+      // Tab 3 Controls
+      function updateTab3UI() {
+        const isIgbt = state.t3Dev === 'igbt';
+        document.getElementById('t3DevIgbt').classList.toggle('is-active', isIgbt);
+        document.getElementById('t3DevMos').classList.toggle('is-active', !isIgbt);
+        const dtBtn = document.getElementById('t3DeadTimeBtn');
+        dtBtn.textContent = '死區時間保護：' + (state.t3DeadTime ? '開啟' : '關閉（危險）');
+        dtBtn.classList.toggle('is-emerald', state.t3DeadTime);
+        dtBtn.classList.toggle('is-danger', !state.t3DeadTime);
+        const isAuto = state.t3Mode === 'auto';
+        document.getElementById('t3AutoBtn').classList.toggle('is-primary', isAuto);
+        document.getElementById('t3ManS1').classList.toggle('is-primary', !isAuto && state.t3ManualState === 's1');
+        document.getElementById('t3ManOff').classList.toggle('is-amber', !isAuto && state.t3ManualState === 'off');
+        document.getElementById('t3ManS3').classList.toggle('is-emerald', !isAuto && state.t3ManualState === 's3');
+        document.getElementById('t3ManBoth').classList.toggle('is-danger', !isAuto && state.t3ManualState === 'both');
+      }
+      function pushT3ManualBurst(st) {
+        state.t3Mode = 'manual'; state.t3ManualState = st;
+        let s1 = 0, s3 = 0, mcu = 0;
+        if (st === 's1') { mcu = 1; s1 = 1; }
+        else if (st === 's3') { mcu = 0; s3 = 1; }
+        else if (st === 'both') { mcu = 1; s1 = 1; s3 = 1; }
+        if (!state.playing) {
+          for (let i = 0; i < 18; i++) {
+            state.t3History.push({ mcu, s1, s3, fault: s1 === 1 && s3 === 1 });
+            if (state.t3History.length > 220) state.t3History.shift();
+          }
+        }
+        updateTab3UI(); renderActiveTab();
+      }
+      document.getElementById('t3DevIgbt').addEventListener('click', function () { state.t3Dev = 'igbt'; updateTab3UI(); });
+      document.getElementById('t3DevMos').addEventListener('click', function () { state.t3Dev = 'mosfet'; updateTab3UI(); });
+      document.getElementById('t3DeadTimeBtn').addEventListener('click', function () { state.t3DeadTime = !state.t3DeadTime; state.t3Mode = 'auto'; updateTab3UI(); });
+      document.getElementById('t3AutoBtn').addEventListener('click', function () { state.t3Mode = 'auto'; updateTab3UI(); renderActiveTab(); });
+      document.getElementById('t3ManS1').addEventListener('click', function () { pushT3ManualBurst('s1'); });
+      document.getElementById('t3ManOff').addEventListener('click', function () { pushT3ManualBurst('off'); });
+      document.getElementById('t3ManS3').addEventListener('click', function () { pushT3ManualBurst('s3'); });
+      document.getElementById('t3ManBoth').addEventListener('click', function () { pushT3ManualBurst('both'); });
+
+      // Tab 4 Controls
+      function updateTab4UI() {
+        const m = state.t4Mode;
+        document.getElementById('t4ModeManual').classList.toggle('is-active', m === 'manual');
+        document.getElementById('t4ModeSquare').classList.toggle('is-active', m === 'square');
+        document.getElementById('t4ModeSpwm').classList.toggle('is-active', m === 'spwm');
+        document.getElementById('t4ManualControls').style.display = m === 'manual' ? 'flex' : 'none';
+        document.getElementById('t4SpwmControls').style.display = m === 'spwm' ? 'flex' : 'none';
+        document.getElementById('t4SingleScopeWrap').style.display = m === 'spwm' ? 'none' : 'flex';
+        document.getElementById('t4SpwmScopeWrap').style.display = m === 'spwm' ? 'flex' : 'none';
+        document.getElementById('t4BtnFwd').classList.toggle('is-amber', state.t4ManualState === 'fwd');
+        document.getElementById('t4BtnOff').classList.toggle('is-primary', state.t4ManualState === 'off');
+        document.getElementById('t4BtnRev').classList.toggle('is-primary', state.t4ManualState === 'rev');
+        const lcBtn = document.getElementById('t4LcFilterBtn');
+        lcBtn.textContent = 'LC 濾波後平滑正弦波：' + (state.t4LcFilter ? '顯示' : '隱藏');
+        lcBtn.classList.toggle('is-emerald', state.t4LcFilter);
+        const exp = document.getElementById('t4Explain');
+        if (m === 'manual') {
+          exp.textContent = '點擊上方三顆按鈕親手操作 H 橋：導通 S1+S4 時 A(+)→B(−) 電流向右；改開 S2+S3 時 B(+)→A(−) 電流向左！右側示波器會即時把你的操作畫成交流波形。';
+          document.getElementById('t4SingleScopeTitle').textContent = '即時手控輸出波形示波器（V_AB）';
+        } else if (m === 'square') {
+          exp.textContent = '自動交替切換對角開關就能把直流變交流，但單純方波含有大量高次諧波，接在馬達或家電上容易發熱噪音大——這就是下一步需要 SPWM 的原因！';
+          document.getElementById('t4SingleScopeTitle').textContent = '自動方波交流輸出 vs 理想正弦波（虛線）';
+        } else {
+          exp.textContent = 'SPWM（正弦脈寬調變）：將目標正弦波與高速三角載波即時比較，波峰處切出寬脈衝、過零處切出窄脈衝；經過電感電容（LC）濾波平均後，即可還原出極平滑的正弦交流電！';
+        }
+      }
+      function pushT4ManualBurst(st) {
+        state.t4ManualState = st;
+        const val = st === 'fwd' ? 1 : (st === 'rev' ? -1 : 0);
+        if (!state.playing) {
+          for (let i = 0; i < 18; i++) {
+            state.t4ManualHistory.push(val);
+            if (state.t4ManualHistory.length > 220) state.t4ManualHistory.shift();
+          }
+        }
+        updateTab4UI(); renderActiveTab();
+      }
+      document.getElementById('t4ModeManual').addEventListener('click', function () { state.t4Mode = 'manual'; updateTab4UI(); });
+      document.getElementById('t4ModeSquare').addEventListener('click', function () { state.t4Mode = 'square'; updateTab4UI(); });
+      document.getElementById('t4ModeSpwm').addEventListener('click', function () { state.t4Mode = 'spwm'; updateTab4UI(); });
+      document.getElementById('t4BtnFwd').addEventListener('click', function () { pushT4ManualBurst('fwd'); });
+      document.getElementById('t4BtnOff').addEventListener('click', function () { pushT4ManualBurst('off'); });
+      document.getElementById('t4BtnRev').addEventListener('click', function () { pushT4ManualBurst('rev'); });
+      document.getElementById('t4LcFilterBtn').addEventListener('click', function () { state.t4LcFilter = !state.t4LcFilter; updateTab4UI(); });
+      document.getElementById('t4CarrierSlider').addEventListener('input', function (e) { state.t4CarrierRatio = parseInt(e.target.value, 10); document.getElementById('t4CarrierReadout').textContent = state.t4CarrierRatio + 'x'; });
+
+      // Tab 5 Controls
+      function setVfdFreq(f) {
+        state.t5Freq = f;
+        document.getElementById('t5FreqSlider').value = f;
+        document.getElementById('t5Preset15').classList.toggle('is-active', f === 15);
+        document.getElementById('t5Preset60').classList.toggle('is-active', f === 60);
+        document.getElementById('t5Preset90').classList.toggle('is-active', f === 90);
+      }
+      document.getElementById('t5FreqSlider').addEventListener('input', function (e) { setVfdFreq(parseInt(e.target.value, 10)); });
+      document.getElementById('t5Preset15').addEventListener('click', function () { setVfdFreq(15); });
+      document.getElementById('t5Preset60').addEventListener('click', function () { setVfdFreq(60); });
+      document.getElementById('t5Preset90').addEventListener('click', function () { setVfdFreq(90); });
+
+      window.addEventListener('resize', renderActiveTab);
+
+      updateTab0UI();
+      updateTab1UI();
+      updateTab2UI();
+      updateTab3UI();
+      updateTab4UI();
+      setVfdFreq(60);
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
