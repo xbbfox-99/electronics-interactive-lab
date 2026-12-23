@@ -350,52 +350,64 @@
           title: '模組 01｜高中電與磁基礎',
           colorClass: 'mod-blue',
           lessons: [
-            { id: '01', name: '歐姆定律與串並聯', desc: '分壓、分流與電流粒子流速', file: 'highschool_em_lab.html', kind: 'em', target: 'ohm' },
-            { id: '02', name: '安培右手與電磁鐵', desc: '直導線同心圓・螺線管軟鐵芯', file: 'highschool_em_lab.html', kind: 'em', target: 'ampere' },
-            { id: '03', name: '冷次定律（來拒去留）', desc: '磁鐵進出線圈・檢流計偏轉', file: 'highschool_em_lab.html', kind: 'em', target: 'lenz' },
-            { id: '04', name: '理想變壓器與高壓輸電', desc: '匝數比升降壓・I²R 線損計算', file: 'highschool_em_lab.html', kind: 'em', target: 'transformer' },
-            { id: '05', name: 'RLC 交流電路與諧振', desc: '感抗 XL / 容抗 XC・收音機選台', file: 'highschool_em_lab.html', kind: 'em', target: 'rlc' }
+            { id: '01', name: '歐姆定律與串並聯', desc: '分壓、分流與電流粒子流速', file: 'highschool_em_lab.html', kind: 'unit', target: 'ohm' },
+            { id: '02', name: '安培右手與電磁鐵', desc: '直導線同心圓・螺線管軟鐵芯', file: 'highschool_em_lab.html', kind: 'unit', target: 'ampere' },
+            { id: '03', name: '冷次定律（來拒去留）', desc: '磁鐵進出線圈・檢流計偏轉', file: 'highschool_em_lab.html', kind: 'unit', target: 'lenz' },
+            { id: '04', name: 'RLC 交流電路與諧振', desc: '感抗 XL / 容抗 XC・收音機選台', file: 'highschool_em_lab.html', kind: 'unit', target: 'rlc' }
           ]
         },
         {
           id: 'mod2',
-          title: '模組 02｜發電機原理（右手定則）',
-          colorClass: 'mod-rose',
+          title: '模組 02｜高中電子學（半導體與訊號）',
+          colorClass: 'mod-emerald',
           lessons: [
-            { id: '06', name: '交流發電機 (AC)', desc: '電磁鐵切割磁場・雙滑環正弦波', file: 'electrical_machines_lab.html', kind: 'machines', target: 'gen_ac' },
-            { id: '07', name: '直流發電機 (DC)', desc: '半圓換向器翻正・脈動直流輸出', file: 'electrical_machines_lab.html', kind: 'machines', target: 'gen_dc' },
-            { id: '08', name: '三相交流發電機', desc: '旋轉磁場掃過 120° 三組定子', file: 'electrical_machines_lab.html', kind: 'machines', target: 'gen_3ph' }
+            { id: '05', name: '電源處理：二極體與穩壓', desc: 'PN 空乏區單向閥・5V 稽納穩壓', file: 'electronics_basics_lab.html', kind: 'unit', target: 'diode' },
+            { id: '06', name: '訊號放大：電晶體水龍頭', desc: 'BJT 共射極放大・Q 點與削波失真', file: 'electronics_basics_lab.html', kind: 'unit', target: 'bjt' },
+            { id: '07', name: '數位邏輯：CMOS 邏輯閘', desc: 'PMOS/NMOS 開關・1 與 0 真值表', file: 'electronics_basics_lab.html', kind: 'unit', target: 'cmos' },
+            { id: '08', name: '進階整合：OPA 與振盪器', desc: '3D DIP-8 晶片・放大/濾波/振盪', file: 'electronics_basics_lab.html', kind: 'unit', target: 'opa' }
           ]
         },
         {
           id: 'mod3',
-          title: '模組 03｜電動機原理（左手定則）',
-          colorClass: 'mod-blue',
+          title: '模組 03｜電工機械：直流機與變壓器',
+          colorClass: 'mod-rose',
           lessons: [
-            { id: '09', name: '直流有刷電動機', desc: '左手定則磁力・換向器連續轉矩', file: 'electrical_machines_lab.html', kind: 'machines', target: 'mot_dc' },
-            { id: '10', name: '鼠籠式感應電動機', desc: '旋轉磁場＋轉差率實驗・工業主力', file: 'electrical_machines_lab.html', kind: 'machines', target: 'mot_scim' },
-            { id: '11', name: '永磁同步 / 無刷馬達', desc: '磁極鎖定零轉差・電動車主力', file: 'electrical_machines_lab.html', kind: 'machines', target: 'mot_sync' }
+            { id: '09', name: '直流發電機 (DC)', desc: '右手定則・半圓換向器脈動直流', file: 'electrical_machines_lab.html', kind: 'unit', target: 'gen_dc' },
+            { id: '10', name: '直流有刷電動機', desc: '左手定則磁力・換向器連續轉矩', file: 'electrical_machines_lab.html', kind: 'unit', target: 'mot_dc' },
+            { id: '11', name: '理想變壓器與高壓輸電', desc: '互感升降壓・台電 I²R 線損計算', file: 'highschool_em_lab.html', kind: 'unit', target: 'transformer' }
           ]
         },
         {
           id: 'mod4',
-          title: '模組 04｜電力電子與變頻控制',
-          colorClass: 'mod-amber',
+          title: '模組 04｜電工機械：交流機與特殊馬達',
+          colorClass: 'mod-blue',
           lessons: [
-            { id: '12', name: 'AC → DC 整流與濾波', desc: '半波 / 橋式全波整流＋可調電容', file: 'power_electronics_lab.html', kind: 'pe', target: 'tab1' },
-            { id: '13', name: 'MOSFET vs IGBT 剖析', desc: '半導體剖面電洞注入＋600V 損耗曲線', file: 'power_electronics_lab.html', kind: 'pe', target: 'tab2' },
-            { id: '14', name: '隔離驅動器與死區保護', desc: 'MCU→光耦驅動→310V 直通短路防範', file: 'power_electronics_lab.html', kind: 'pe', target: 'tab3' },
-            { id: '15', name: 'H 橋逆變與 SPWM', desc: '極性反轉體驗・三角載波切正弦波', file: 'power_electronics_lab.html', kind: 'pe', target: 'tab4' },
-            { id: '16', name: '變頻器 (VFD) 與 V/f 控制', desc: 'AC→DC→AC 三段轉換＋三相旋轉馬達', file: 'power_electronics_lab.html', kind: 'pe', target: 'tab5' }
+            { id: '12', name: '單相交流發電機 (AC)', desc: '電磁鐵切割磁場・雙滑環正弦波', file: 'electrical_machines_lab.html', kind: 'unit', target: 'gen_ac' },
+            { id: '13', name: '三相發電機（台灣 60Hz）', desc: '旋轉磁場掃過 120° 三組定子', file: 'electrical_machines_lab.html', kind: 'unit', target: 'gen_3ph' },
+            { id: '14', name: '鼠籠式感應電動機', desc: '旋轉磁場＋轉差率實驗・工業主力', file: 'electrical_machines_lab.html', kind: 'unit', target: 'mot_scim' },
+            { id: '15', name: '永磁同步 / 無刷馬達', desc: '磁極鎖定零轉差・電動車主力', file: 'electrical_machines_lab.html', kind: 'unit', target: 'mot_sync' },
+            { id: '16', name: '步進馬達與伺服馬達', desc: '開迴路脈衝步進・閉迴路機器手臂', file: 'electrical_machines_lab.html', kind: 'unit', target: 'mot_special' }
           ]
         },
         {
           id: 'mod5',
-          title: '模組 05｜必考總整理與講義',
+          title: '模組 05｜電力電子與變頻控制',
+          colorClass: 'mod-amber',
+          lessons: [
+            { id: '17', name: 'AC → DC 整流與濾波', desc: '半波 / 橋式全波整流＋可調電容', file: 'power_electronics_lab.html', kind: 'tab', target: 'tab1' },
+            { id: '18', name: 'MOSFET vs IGBT 剖析', desc: '半導體剖面電洞注入＋600V 損耗曲線', file: 'power_electronics_lab.html', kind: 'tab', target: 'tab2' },
+            { id: '19', name: '隔離驅動器與死區保護', desc: 'MCU→光耦驅動→310V 直通短路防範', file: 'power_electronics_lab.html', kind: 'tab', target: 'tab3' },
+            { id: '20', name: 'H 橋逆變與 SPWM', desc: '極性反轉體驗・三角載波切正弦波', file: 'power_electronics_lab.html', kind: 'tab', target: 'tab4' },
+            { id: '21', name: '變頻器 (VFD) 與 V/f 控制', desc: 'AC→DC→AC 三段轉換＋三相旋轉馬達', file: 'power_electronics_lab.html', kind: 'tab', target: 'tab5' }
+          ]
+        },
+        {
+          id: 'mod6',
+          title: '模組 06｜必考總整理與講義',
           colorClass: 'mod-emerald',
           lessons: [
-            { id: '17', name: '電機分類表與左右手定則', desc: '高中物理＆電工機械必考口訣公式', file: 'electrical_machines_lab.html', kind: 'machines', target: 'summary' },
-            { id: '18', name: '電力電子能量鏈與選型表', desc: '完整系統架構＋Si/IGBT/SiC 選型', file: 'power_electronics_lab.html', kind: 'pe', target: 'tab6' }
+            { id: '22', name: '電機分類表與左右手定則', desc: '高中物理＆電工機械必考口訣公式', file: 'electrical_machines_lab.html', kind: 'unit', target: 'summary' },
+            { id: '23', name: '電力電子能量鏈與選型表', desc: '完整系統架構＋Si/IGBT/SiC 選型', file: 'power_electronics_lab.html', kind: 'tab', target: 'tab6' }
           ]
         }
       ];
@@ -472,7 +484,7 @@
 
         // Fast instant switch via postMessage if same child HTML is already loaded!
         if (loadedFile === les.file && frame.contentWindow) {
-          if (les.kind === 'machines' || les.kind === 'em') {
+          if (les.kind === 'unit') {
             frame.contentWindow.postMessage({ type: 'selectUnit', unit: les.target }, '*');
           } else {
             frame.contentWindow.postMessage({ type: 'selectTab', tab: les.target }, '*');
@@ -482,8 +494,8 @@
         }
 
         loadedFile = les.file;
-        const paramKey = (les.kind === 'machines' || les.kind === 'em') ? 'unit' : 'tab';
-        const themeParam = (les.kind === 'machines' || les.kind === 'em') ? ('&theme=' + (darkMode ? 'dark' : 'light')) : '';
+        const paramKey = les.kind === 'unit' ? 'unit' : 'tab';
+        const themeParam = '&theme=' + (darkMode ? 'dark' : 'light');
         frame.src = './' + les.file + '?embed=1&' + paramKey + '=' + encodeURIComponent(les.target) + themeParam;
       }
 
@@ -504,7 +516,7 @@
         darkMode = !darkMode;
         document.body.classList.toggle('dark', darkMode);
         this.textContent = darkMode ? '☀ 淺色' : '🌙 深色';
-        if (frame.contentWindow && (loadedFile === 'electrical_machines_lab.html' || loadedFile === 'highschool_em_lab.html')) {
+        if (frame.contentWindow) {
           frame.contentWindow.postMessage({ type: 'setTheme', dark: darkMode }, '*');
         }
       });

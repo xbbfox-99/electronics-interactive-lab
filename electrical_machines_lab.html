@@ -557,7 +557,15 @@
 
         // Synchronous / BLDC Motor params
         syncFreq: 60,
-        syncPoles: 2
+        syncPoles: 2,
+
+        // Special Motors: Stepper & Servo
+        specType: 'stepper', // 'stepper' | 'servo'
+        stepIndex: 0,        // integer step count (30 deg per step for visual clarity)
+        stepAuto: true,
+        stepTimer: 0,
+        servoTarget: 90,     // 0..180 deg
+        servoCurrent: 90
       };
 
       const UNIT_META = {
@@ -592,12 +600,12 @@
         gen_3ph: {
           cat: '發電機｜現代電廠主力',
           catCls: 'bg-rose-100 text-rose-700',
-          formula: 'U, V(−120°), W(−240°)',
-          title: '03｜三相交流發電機（旋轉磁場型）',
-          subtitle: '真實發電廠的做法：把「電磁鐵」放中間旋轉，外面固定三組互差 120° 的定子線圈（U/V/W），不用大電流滑環也能發出龐大三相電！',
+          formula: 'U, V(−120°), W(−240°) ｜ 台灣標準 60Hz',
+          title: '03｜三相交流發電機（同步發電機）',
+          subtitle: '真實發電廠的做法：把「電磁鐵」放中間旋轉，外面固定三組互差 120° 的定子線圈（U/V/W），精準維持台灣電網穩定的 60Hz 三相交流電！',
           animTitle: '中央旋轉電磁鐵轉子 → 依序掃過 U / V / W 三組定子線圈',
           scopeTitle: '三相交流示波器（U 紅 / V 綠 / W 藍，相位互差 120°）',
-          scopeTag: '3-Phase AC',
+          scopeTag: '3-Phase 60Hz',
           explain: [
             '<strong>① 為什麼轉磁鐵、不轉線圈？</strong>電廠輸出電流高達上萬安培，把發電線圈固定在外殼（定子），就能直接用粗銅排引出高壓電，徹底避免電刷燒毀。',
             '<strong>② 三相的威力：</strong>三組線圈空間互差 120°，任何瞬間三相加總功率幾乎恆定不抖動，且只要三條電線就能高效輸送龐大電力。'
@@ -643,6 +651,20 @@
           explain: [
             '<strong>① 沒有感應損耗：</strong>轉子本身就是永久磁鐵，不需要像鼠籠馬達靠轉差來感應電流，因此轉子幾乎不發熱、效率高達 95%+。',
             '<strong>② 精準控速：</strong>只要改變定子交流電頻率 f（例如變頻器或電動車逆變器），轉速就嚴格照 <strong>Ns = 120f / P</strong> 精準跟隨，完全不滑差！'
+          ]
+        },
+        mot_special: {
+          cat: '特殊電機｜精準角度定位',
+          catCls: 'bg-indigo-100 text-indigo-700',
+          formula: '步進：脈衝數＝角度 ｜ 伺服：PWM 脈寬＝目標角度',
+          title: '07｜特殊電機：步進馬達與伺服馬達（印表機・機器手臂）',
+          subtitle: '一般馬達只管一直轉，但印表機與機器手臂需要「精準停在指定角度」！比較開迴路的步進馬達與閉迴路回饋的伺服馬達。',
+          animTitle: '立體精準角度控制：步進齒輪脈衝步進 vs 伺服閉迴路手臂',
+          scopeTitle: '控制脈衝時序示波器（步進四相脈衝 / 伺服 PWM 1~2ms）',
+          scopeTag: '精準定位',
+          explain: [
+            '<strong>① 步進馬達（Stepper）：</strong>定子線圈 A→B→C→D 依序通電，每送一個數位脈衝，齒輪轉子就精準跳一格固定步進角（常見 1.8°/步，本模擬放大為 30° 方便觀察），廣泛用於 3D 列印機與掃描器。',
+            '<strong>② 伺服馬達（Servo）：</strong>內建角度感測器（電位器／編碼器）隨時回報目前角度，與目標 PWM 脈寬（1.0ms＝0°、1.5ms＝90°、2.0ms＝180°）比對誤差並自動修正，常用於機器手臂與航模舵機！'
           ]
         }
       };
@@ -1784,6 +1806,201 @@
           });
           document.getElementById('uPole2').addEventListener('click', function () { state.syncPoles = 2; buildUnitControls('mot_sync'); });
           document.getElementById('uPole4').addEventListener('click', function () { state.syncPoles = 4; buildUnitControls('mot_sync'); });
+        } else if (unit === 'mot_special') {
+          wrap.innerHTML =
+            '<button id="uSpecStep" class="btn ' + (state.specType === 'stepper' ? 'primary' : '') + '">1. 步進馬達（開迴路脈衝）</button>' +
+            '<button id="uSpecServo" class="btn ' + (state.specType === 'servo' ? 'primary' : '') + '">2. 伺服馬達（閉迴路手臂）</button>' +
+            (state.specType === 'stepper'
+              ? '<button id="uStepPrev" class="btn">↺ −1 步</button>' +
+                '<button id="uStepNext" class="btn emerald">↻ +1 步 (+30°)</button>' +
+                '<button id="uStepAuto" class="btn ' + (state.stepAuto ? 'amber' : '') + '">自動步進：' + (state.stepAuto ? '開' : '關') + '</button>'
+              : '<div class="inset-box px-3 py-1.5 flex items-center gap-2"><span class="muted">目標角度</span><input id="uServoAng" type="range" min="0" max="180" step="5" value="' + state.servoTarget + '" class="clean-slider w-32" /><span id="uServoVal" class="mono font-bold text-blue-600 w-10">' + state.servoTarget + '°</span></div>' +
+                '<button id="uSrv0" class="btn">0°</button><button id="uSrv90" class="btn">90°</button><button id="uSrv180" class="btn">180°</button>');
+          document.getElementById('uSpecStep').onclick = function () { state.specType = 'stepper'; buildUnitControls('mot_special'); };
+          document.getElementById('uSpecServo').onclick = function () { state.specType = 'servo'; buildUnitControls('mot_special'); };
+          if (state.specType === 'stepper') {
+            document.getElementById('uStepPrev').onclick = function () { state.stepAuto = false; state.stepIndex--; buildUnitControls('mot_special'); };
+            document.getElementById('uStepNext').onclick = function () { state.stepAuto = false; state.stepIndex++; buildUnitControls('mot_special'); };
+            document.getElementById('uStepAuto').onclick = function () { state.stepAuto = !state.stepAuto; buildUnitControls('mot_special'); };
+          } else {
+            document.getElementById('uServoAng').oninput = function (e) { state.servoTarget = +e.target.value; document.getElementById('uServoVal').textContent = state.servoTarget + '°'; };
+            document.getElementById('uSrv0').onclick = function () { state.servoTarget = 0; buildUnitControls('mot_special'); };
+            document.getElementById('uSrv90').onclick = function () { state.servoTarget = 90; buildUnitControls('mot_special'); };
+            document.getElementById('uSrv180').onclick = function () { state.servoTarget = 180; buildUnitControls('mot_special'); };
+          }
+        }
+      }
+
+      function renderSpecialMotor() {
+        const isStep = state.specType === 'stepper';
+        const cObj = prepCanvas(document.getElementById('mainCanvas'), 660, 440);
+        const sObj = prepCanvas(document.getElementById('scopeCanvas'), 560, 440);
+
+        if (isStep) {
+          const activePhase = ((state.stepIndex % 4) + 4) % 4;
+          const phaseNames = ['A 相', 'B 相', 'C 相', 'D 相'];
+          const angleDeg = (((state.stepIndex * 30) % 360) + 360) % 360;
+          setMetrics('目前激磁線圈', phaseNames[activePhase], '累計步數 / 步距角', state.stepIndex + ' 步 (30°/步)', '轉子精準角度', angleDeg + '°');
+          document.getElementById('liveStatusPill').textContent = '每送 1 個數位脈衝 → 齒輪轉子精準前進 1 格！';
+
+          if (cObj) {
+            const { ctx } = cObj;
+            const cx = 330, cy = 205;
+            // Stator Outer Metallic Ring
+            ctx.save();
+            ctx.beginPath(); ctx.arc(cx, cy, 152, 0, Math.PI * 2);
+            ctx.fillStyle = isDark() ? '#171f2e' : '#e2e8f0'; ctx.fill();
+            ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2; ctx.stroke();
+            ctx.beginPath(); ctx.arc(cx, cy, 114, 0, Math.PI * 2);
+            ctx.fillStyle = isDark() ? '#0d111a' : '#ffffff'; ctx.fill();
+
+            // 4 Stator Poles (A top, B right, C bottom, D left)
+            const cols = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6'];
+            const labels = ['A', 'B', 'C', 'D'];
+            for (let p = 0; p < 4; p++) {
+              const ang = -Math.PI / 2 + (p * Math.PI) / 2;
+              const px = cx + Math.cos(ang) * 130, py = cy + Math.sin(ang) * 130;
+              const on = p === activePhase;
+              ctx.beginPath(); ctx.arc(px, py, 22, 0, Math.PI * 2);
+              ctx.fillStyle = on ? cols[p] : (isDark() ? '#1e293b' : '#f8fafc'); ctx.fill();
+              ctx.strokeStyle = cols[p]; ctx.lineWidth = on ? 3 : 2; ctx.stroke();
+              ctx.font = 'bold 14px ui-monospace, monospace'; ctx.fillStyle = on ? '#ffffff' : cols[p];
+              ctx.textAlign = 'center'; ctx.fillText(labels[p], px, py + 5);
+            }
+
+            // 6-Tooth Metallic Gear Rotor
+            ctx.translate(cx, cy);
+            ctx.rotate((angleDeg * Math.PI) / 180);
+            ctx.beginPath();
+            for (let t = 0; t < 12; t++) {
+              const a1 = (t * Math.PI) / 6 - 0.14, a2 = (t * Math.PI) / 6 + 0.14;
+              const rOuter = 82, rInner = 60;
+              if (t === 0) ctx.moveTo(Math.cos(a1) * rInner, Math.sin(a1) * rInner);
+              else ctx.lineTo(Math.cos(a1) * rInner, Math.sin(a1) * rInner);
+              ctx.lineTo(Math.cos(a1 + 0.04) * rOuter, Math.sin(a1 + 0.04) * rOuter);
+              ctx.lineTo(Math.cos(a2 - 0.04) * rOuter, Math.sin(a2 - 0.04) * rOuter);
+              ctx.lineTo(Math.cos(a2) * rInner, Math.sin(a2) * rInner);
+            }
+            ctx.closePath();
+            const rg = ctx.createRadialGradient(-15, -15, 8, 0, 0, 82);
+            rg.addColorStop(0, '#94a3b8'); rg.addColorStop(1, '#334155');
+            ctx.fillStyle = rg; ctx.fill();
+            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.stroke();
+
+            // Pointer arrow on rotor
+            drawArrow(ctx, 0, 0, 0, -54, '#fde047', 9, 3.5);
+            ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.fillStyle = '#f8fafc'; ctx.fill();
+            ctx.restore();
+
+            drawRoundRect(ctx, 24, 382, 612, 44, 10);
+            ctx.fillStyle = isDark() ? 'rgba(255,255,255,0.04)' : '#f8fafc'; ctx.fill();
+            ctx.strokeStyle = isDark() ? 'rgba(255,255,255,0.08)' : '#e2e8f0'; ctx.stroke();
+            ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = isDark() ? '#cbd5e1' : '#334155'; ctx.textAlign = 'center';
+            ctx.fillText('步進馬達：A→B→C→D 輪流激磁吸住齒輪轉子，送幾個脈衝就精準走幾格（3D 列印機必備）！', 330, 408);
+          }
+
+          if (sObj) {
+            const { ctx } = sObj;
+            const padL = 54, gw = 486;
+            const ys = [42, 136, 230, 324], cols = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6'], names = ['A 相', 'B 相', 'C 相', 'D 相'];
+            for (let p = 0; p < 4; p++) {
+              drawScopeGrid(ctx, padL, ys[p], gw, 64, 8, 2);
+              ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = cols[p]; ctx.textAlign = 'right';
+              ctx.fillText(names[p], padL - 8, ys[p] + 36);
+              ctx.save(); ctx.beginPath();
+              for (let s = 0; s < 8; s++) {
+                const hi = (s % 4) === p;
+                const x1 = padL + (s / 8) * gw, x2 = padL + ((s + 1) / 8) * gw;
+                const py = hi ? ys[p] + 12 : ys[p] + 52;
+                if (s === 0) ctx.moveTo(x1, py); else ctx.lineTo(x1, py);
+                ctx.lineTo(x2, py);
+              }
+              ctx.strokeStyle = cols[p]; ctx.lineWidth = 2.6; ctx.stroke(); ctx.restore();
+            }
+            const curX = padL + (((activePhase + 0.5) / 8) * gw);
+            ctx.save(); ctx.strokeStyle = '#ffffff'; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.moveTo(curX, 34); ctx.lineTo(curX, 396); ctx.stroke(); ctx.restore();
+          }
+        } else {
+          // Servo Motor (Closed-loop robotic arm + PWM 1ms..2ms)
+          const err = state.servoTarget - state.servoCurrent;
+          const pulseMs = 1.0 + (state.servoTarget / 180) * 1.0;
+          setMetrics('PWM 脈衝寬度', pulseMs.toFixed(2) + ' ms', '目標 / 目前角度', state.servoTarget + '° / ' + Math.round(state.servoCurrent) + '°', '閉迴路誤差', Math.abs(err) < 1 ? '0°（已精準鎖定）' : err.toFixed(0) + '° 修正中');
+          document.getElementById('liveStatusPill').textContent = Math.abs(err) < 1 ? '✔ 閉迴路編碼器回饋：精準鎖定 ' + state.servoTarget + '°！' : '⚡ 偵測到角度誤差，自動驅動追至目標角！';
+
+          if (cObj) {
+            const { ctx } = cObj;
+            const cx = 330, cy = 265;
+            // Protractor arc 0..180 deg
+            ctx.save();
+            ctx.beginPath(); ctx.arc(cx, cy, 155, Math.PI, 0);
+            ctx.strokeStyle = isDark() ? 'rgba(148,163,184,0.25)' : '#cbd5e1'; ctx.lineWidth = 2; ctx.stroke();
+            for (let a = 0; a <= 180; a += 30) {
+              const r = Math.PI - (a * Math.PI) / 180;
+              ctx.font = 'bold 11px ui-monospace, monospace'; ctx.fillStyle = isDark() ? '#94a3b8' : '#64748b'; ctx.textAlign = 'center';
+              ctx.fillText(a + '°', cx + Math.cos(r) * 175, cy - Math.sin(r) * 175 + 4);
+            }
+
+            // Target ghost line
+            const tRad = Math.PI - (state.servoTarget * Math.PI) / 180;
+            ctx.strokeStyle = '#f59e0b'; ctx.setLineDash([5, 4]); ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(tRad) * 150, cy - Math.sin(tRad) * 150); ctx.stroke(); ctx.setLineDash([]);
+
+            // 3D Servo Housing Box
+            drawRoundRect(ctx, cx - 54, cy - 20, 108, 76, 12);
+            ctx.fillStyle = '#1e293b'; ctx.fill(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.stroke();
+            ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = '#7dd3fc'; ctx.textAlign = 'center';
+            ctx.fillText('伺服馬達＋編碼器', cx, cy + 44);
+
+            // 3D Robotic Arm pivoting to servoCurrent
+            const cRad = Math.PI - (state.servoCurrent * Math.PI) / 180;
+            ctx.translate(cx, cy);
+            ctx.rotate(-cRad);
+            drawRoundRect(ctx, -14, -14, 156, 28, 14);
+            const ag = ctx.createLinearGradient(0, -14, 0, 14);
+            ag.addColorStop(0, '#38bdf8'); ag.addColorStop(1, '#0284c7');
+            ctx.fillStyle = ag; ctx.fill();
+            ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.fillStyle = '#f8fafc'; ctx.fill();
+            ctx.beginPath(); ctx.arc(128, 0, 7, 0, Math.PI * 2); ctx.fillStyle = '#fde047'; ctx.fill();
+            ctx.restore();
+
+            drawRoundRect(ctx, 24, 382, 612, 44, 10);
+            ctx.fillStyle = isDark() ? 'rgba(255,255,255,0.04)' : '#f8fafc'; ctx.fill();
+            ctx.strokeStyle = isDark() ? 'rgba(255,255,255,0.08)' : '#e2e8f0'; ctx.stroke();
+            ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = isDark() ? '#cbd5e1' : '#334155'; ctx.textAlign = 'center';
+            ctx.fillText('拖動「目標角度」滑桿：控制器送出 1.0~2.0ms PWM 脈衝，內部編碼器閉迴路回饋鎖定角度！', 330, 408);
+          }
+
+          if (sObj) {
+            const { ctx } = sObj;
+            const padL = 50, gw = 492, y1 = 46, h1 = 176;
+            drawScopeGrid(ctx, padL, y1, gw, h1, 8, 4);
+            ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#38bdf8'; ctx.textAlign = 'left';
+            ctx.fillText('伺服控制訊號：50Hz PWM（週期 20ms，高電位寬度 = ' + pulseMs.toFixed(2) + 'ms）', padL, 28);
+
+            const pwPx = (pulseMs / 3.0) * gw;
+            ctx.save(); ctx.beginPath();
+            ctx.moveTo(padL, y1 + h1 - 24);
+            ctx.lineTo(padL + 36, y1 + h1 - 24);
+            ctx.lineTo(padL + 36, y1 + 26);
+            ctx.lineTo(padL + 36 + pwPx, y1 + 26);
+            ctx.lineTo(padL + 36 + pwPx, y1 + h1 - 24);
+            ctx.lineTo(padL + gw, y1 + h1 - 24);
+            ctx.strokeStyle = '#10b981'; ctx.lineWidth = 3; ctx.stroke();
+            ctx.fillStyle = 'rgba(16,185,129,0.20)'; ctx.fillRect(padL + 36, y1 + 26, pwPx, h1 - 50);
+            ctx.restore();
+
+            // Closed-loop block diagram box below
+            drawRoundRect(ctx, padL, 258, gw, 146, 10);
+            ctx.fillStyle = '#0a0f1a'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.stroke();
+            ctx.font = 'bold 13px sans-serif'; ctx.fillStyle = '#fbbf24'; ctx.textAlign = 'left';
+            ctx.fillText('伺服閉迴路控制流程（Closed-Loop Feedback）：', padL + 16, 290);
+            ctx.font = '12px ui-monospace, monospace'; ctx.fillStyle = '#e2e8f0';
+            ctx.fillText('目標角度 (' + state.servoTarget + '°) − 編碼器回報 (' + Math.round(state.servoCurrent) + '°) = 誤差 (' + err.toFixed(0) + '°)', padL + 16, 326);
+            ctx.font = '12px sans-serif'; ctx.fillStyle = '#94a3b8';
+            ctx.fillText('• 誤差 > 0 → 驅動正轉追上 ｜ 誤差 < 0 → 反轉修正 ｜ 誤差 = 0 → 鎖死定位', padL + 16, 362);
+            ctx.fillText('• 應用：工業機器手臂、CNC 加工機、無人機雲台與航模舵機', padL + 16, 386);
+          }
         }
       }
 
@@ -1825,6 +2042,7 @@
         else if (state.unit === 'mot_dc') renderDcMotor();
         else if (state.unit === 'mot_scim') renderSquirrelCage();
         else if (state.unit === 'mot_sync') renderSyncMotor();
+        else if (state.unit === 'mot_special') renderSpecialMotor();
       }
 
       // =====================================================================
@@ -1857,6 +2075,17 @@
           // Squirrel-cage rotor lags behind rotating field by slip!
           const slip = state.scimZeroSlipDemo ? 0 : state.scimLoad;
           state.scimRotorDeg = (state.scimRotorDeg + dDeg * (1 - slip)) % 360000;
+
+          // Special motors stepping & closed-loop servo smoothing
+          if (state.unit === 'mot_special') {
+            if (state.specType === 'stepper' && state.stepAuto) {
+              state.stepTimer += dt * state.speed;
+              if (state.stepTimer >= 0.45) { state.stepTimer = 0; state.stepIndex++; }
+            }
+          }
+        }
+        if (state.unit === 'mot_special' && state.specType === 'servo') {
+          state.servoCurrent += (state.servoTarget - state.servoCurrent) * Math.min(1, dt * 7);
         }
 
         if (state.unit !== 'summary') renderCurrentUnit();
