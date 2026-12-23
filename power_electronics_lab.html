@@ -178,6 +178,19 @@
     .stage-half { width: 100%; aspect-ratio: 16 / 5.4; min-height: 168px; }
     .stage-loss { width: 100%; aspect-ratio: 16 / 9.4; min-height: 225px; }
     canvas { display: block; width: 100%; height: 100%; }
+
+    /* Seamless Unified Platform Embed Mode */
+    body.embed-mode .lab-header nav,
+    body.embed-mode .lab-header > div > div:first-child > div:first-child {
+      display: none !important;
+    }
+    body.embed-mode .lab-header > div {
+      padding-top: 8px;
+      padding-bottom: 8px;
+    }
+    body.embed-mode .lab-header > div > div:first-child {
+      justify-content: flex-end;
+    }
   </style>
 </head>
 <body>
@@ -3058,12 +3071,36 @@
 
       window.addEventListener('resize', renderActiveTab);
 
+      function switchTab(target) {
+        if (!document.getElementById(target)) return;
+        state.activeTab = target;
+        document.querySelectorAll('.tab-pill').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-tab') === target);
+        });
+        document.querySelectorAll('.tab-section').forEach(function (sec) {
+          sec.classList.toggle('active', sec.id === target);
+        });
+        renderActiveTab();
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('embed') === '1') {
+        document.body.classList.add('embed-mode');
+      }
+      window.addEventListener('message', function (ev) {
+        if (!ev.data || typeof ev.data !== 'object') return;
+        if (ev.data.type === 'selectTab' && ev.data.tab) {
+          switchTab(ev.data.tab);
+        }
+      });
+
       updateTab0UI();
       updateTab1UI();
       updateTab2UI();
       updateTab3UI();
       updateTab4UI();
       setVfdFreq(60);
+      if (params.get('tab')) switchTab(params.get('tab'));
       requestAnimationFrame(loop);
     })();
   </script>

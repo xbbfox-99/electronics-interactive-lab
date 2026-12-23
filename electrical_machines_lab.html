@@ -186,6 +186,22 @@
     canvas { display: block; width: 100%; height: 100%; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Seamless Unified Platform Embed Mode */
+    body.embed-mode aside,
+    body.embed-mode .top-bar .lg\:hidden,
+    body.embed-mode .top-bar > div > div:first-child,
+    body.embed-mode #themeBtn {
+      display: none !important;
+    }
+    body.embed-mode .top-bar > div {
+      justify-content: flex-end;
+      padding-top: 8px;
+      padding-bottom: 8px;
+    }
+    body.embed-mode main {
+      grid-column: 1 / -1 !important;
+    }
   </style>
 </head>
 <body>
@@ -1874,7 +1890,29 @@
         if (state.unit !== 'summary') renderCurrentUnit();
       });
 
-      selectUnit('gen_ac');
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('embed') === '1') {
+        document.body.classList.add('embed-mode');
+      }
+      if (params.get('theme') === 'dark') {
+        state.darkMode = true;
+        document.getElementById('appRoot').classList.add('dark-mode');
+        document.getElementById('themeBtn').textContent = '☀ 淺色';
+      }
+
+      window.addEventListener('message', function (ev) {
+        if (!ev.data || typeof ev.data !== 'object') return;
+        if (ev.data.type === 'selectUnit' && ev.data.unit) {
+          selectUnit(ev.data.unit);
+        } else if (ev.data.type === 'setTheme') {
+          state.darkMode = !!ev.data.dark;
+          document.getElementById('appRoot').classList.toggle('dark-mode', state.darkMode);
+          document.getElementById('themeBtn').textContent = state.darkMode ? '☀ 淺色' : '🌙 深色';
+          if (state.unit !== 'summary') renderCurrentUnit();
+        }
+      });
+
+      selectUnit(params.get('unit') || 'gen_ac');
       requestAnimationFrame(loop);
     })();
   </script>
