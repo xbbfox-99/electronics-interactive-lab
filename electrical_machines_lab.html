@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>發電機與電動機原理互動圖鑑｜高中物理・電工機械全收錄</title>
+  <title>發電機與電動機立體互動圖鑑｜從國小生到高中都看得懂</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='24' height='24' rx='6' fill='%23eff6ff' stroke='none'/%3E%3Ccircle cx='12' cy='12' r='7'/%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E" />
-  <meta name="description" content="整理高中物理與高職電工機械課本中所有經典發電機與電動機原理：交流發電機、直流發電機、三相發電機、直流有刷馬達、鼠籠式感應馬達與永磁同步無刷馬達的互動動畫與公式對照。" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     * { box-sizing: border-box; }
@@ -16,36 +15,33 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Theme variables scoped to .app-root (default: crisp Brilliant-style light textbook theme) */
     .app-root {
       --bg-page: #f5f7fb;
       --bg-header: rgba(255, 255, 255, 0.92);
       --bg-card: #ffffff;
       --bg-inset: #f8fafc;
-      --bg-canvas: #ffffff;
-      --bg-scope: #0f172a;
+      --bg-canvas: linear-gradient(180deg, #fafcff 0%, #eef2f8 100%);
+      --bg-scope: #0b1120;
       --border-soft: #e2e8f0;
       --border-strong: #cbd5e1;
       --text-main: #0f172a;
       --text-sub: #475569;
       --text-muted: #64748b;
       --pill-bg: #f1f5f9;
-      --pill-active-bg: #0f172a;
+      --pill-active-bg: #2563eb;
       --pill-active-text: #ffffff;
-      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.05);
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 28px rgba(15, 23, 42, 0.06);
       min-height: 100vh;
       background: var(--bg-page);
       color: var(--text-main);
-      transition: background-color 0.2s ease, color 0.2s ease;
     }
-
     .app-root.dark-mode {
       --bg-page: #0b0e14;
       --bg-header: rgba(15, 19, 28, 0.92);
       --bg-card: #131823;
       --bg-inset: #0e121b;
-      --bg-canvas: #0d111a;
-      --bg-scope: #080b11;
+      --bg-canvas: radial-gradient(circle at 50% 35%, #161f32 0%, #0b0f18 100%);
+      --bg-scope: #070b12;
       --border-soft: rgba(255, 255, 255, 0.08);
       --border-strong: rgba(255, 255, 255, 0.16);
       --text-main: #f1f5f9;
@@ -54,135 +50,64 @@
       --pill-bg: #1c2333;
       --pill-active-bg: #38bdf8;
       --pill-active-text: #08101c;
-      --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --shadow-card: 0 14px 36px rgba(0, 0, 0, 0.38);
     }
 
-    .top-bar {
-      background: var(--bg-header);
-      border-bottom: 1px solid var(--border-soft);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-    }
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-soft);
-      border-radius: 16px;
-      box-shadow: var(--shadow-card);
-    }
-    .inset-box {
-      background: var(--bg-inset);
-      border: 1px solid var(--border-soft);
-      border-radius: 12px;
-    }
-    .canvas-box {
-      background: var(--bg-canvas);
-      border: 1px solid var(--border-soft);
-      border-radius: 12px;
-      overflow: hidden;
-      position: relative;
-    }
-    .scope-box {
-      background: var(--bg-scope);
-      border: 1px solid var(--border-soft);
-      border-radius: 12px;
-      overflow: hidden;
-      position: relative;
-    }
+    .top-bar { background: var(--bg-header); border-bottom: 1px solid var(--border-soft); backdrop-filter: blur(12px); }
+    .card { background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 16px; box-shadow: var(--shadow-card); }
+    .inset-box { background: var(--bg-inset); border: 1px solid var(--border-soft); border-radius: 12px; }
+    .canvas-box { background: var(--bg-canvas); border: 1px solid var(--border-soft); border-radius: 12px; overflow: hidden; box-shadow: inset 0 2px 12px rgba(15, 23, 42, 0.05); }
+    .app-root.dark-mode .canvas-box { box-shadow: inset 0 2px 24px rgba(0, 0, 0, 0.55); }
+    .scope-box { background: var(--bg-scope); border: 1px solid var(--border-soft); border-radius: 12px; overflow: hidden; }
 
-    /* Category & Machine Nav Buttons */
     .cat-btn {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      width: 100%;
-      text-align: left;
-      padding: 9px 12px;
-      border-radius: 11px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--text-sub);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
+      display: flex; align-items: center; gap: 8px; width: 100%; text-align: left;
+      padding: 9px 12px; border-radius: 11px; border: 1px solid transparent;
+      background: transparent; color: var(--text-sub); font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s ease;
     }
-    .cat-btn:hover {
-      background: var(--pill-bg);
-      color: var(--text-main);
-    }
-    .cat-btn.active {
-      background: var(--pill-active-bg);
-      color: var(--pill-active-text);
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
-    }
-    .cat-btn .sub-tag {
-      font-size: 11px;
-      font-weight: 500;
-      opacity: 0.78;
-    }
+    .cat-btn:hover { background: var(--pill-bg); color: var(--text-main); }
+    .cat-btn.active { background: var(--pill-active-bg); color: var(--pill-active-text); }
+    .cat-btn .sub-tag { font-size: 11px; font-weight: 500; opacity: 0.8; }
 
     .btn {
-      background: var(--pill-bg);
-      border: 1px solid var(--border-soft);
-      color: var(--text-main);
-      border-radius: 9px;
-      padding: 6px 12px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.14s ease;
-      white-space: nowrap;
+      background: var(--pill-bg); border: 1px solid var(--border-soft); color: var(--text-main);
+      border-radius: 9px; padding: 6px 12px; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: all 0.14s ease; white-space: nowrap;
     }
-    .btn:hover { border-color: var(--border-strong); filter: brightness(0.97); }
-    .btn.primary {
-      background: #2563eb;
-      border-color: #2563eb;
-      color: #ffffff;
-    }
-    .btn.primary:hover { background: #1d4ed8; }
-    .btn.amber {
-      background: rgba(245, 158, 11, 0.15);
-      border-color: rgba(245, 158, 11, 0.45);
-      color: #b45309;
-    }
+    .btn:hover { border-color: var(--border-strong); }
+    .btn.primary { background: #2563eb; border-color: #2563eb; color: #ffffff; }
+    .btn.amber { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.45); color: #b45309; }
     .app-root.dark-mode .btn.amber { color: #fcd34d; }
-    .btn.emerald {
-      background: rgba(16, 185, 129, 0.14);
-      border-color: rgba(16, 185, 129, 0.45);
-      color: #047857;
-    }
+    .btn.emerald { background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.45); color: #047857; }
     .app-root.dark-mode .btn.emerald { color: #6ee7b7; }
 
-    .mono {
-      font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-variant-numeric: tabular-nums;
+    .kid-callout {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.08) 0%, rgba(16, 185, 129, 0.08) 100%);
+      border: 1px solid rgba(37, 99, 235, 0.22);
+      border-radius: 12px;
+      padding: 10px 14px;
     }
+    .app-root.dark-mode .kid-callout {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.12) 0%, rgba(16, 185, 129, 0.10) 100%);
+      border-color: rgba(56, 189, 248, 0.28);
+    }
+
+    .mono { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
     .muted { color: var(--text-muted); }
     .subtext { color: var(--text-sub); }
 
     input[type="range"].clean-slider {
-      -webkit-appearance: none;
-      appearance: none;
-      height: 5px;
-      border-radius: 999px;
-      background: var(--border-strong);
-      outline: none;
-      cursor: pointer;
+      -webkit-appearance: none; appearance: none; height: 5px; border-radius: 999px;
+      background: var(--border-strong); outline: none; cursor: pointer;
     }
     input[type="range"].clean-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 15px;
-      height: 15px;
-      border-radius: 50%;
-      background: #2563eb;
-      border: 2px solid #ffffff;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
-      cursor: pointer;
+      -webkit-appearance: none; appearance: none; width: 15px; height: 15px; border-radius: 50%;
+      background: #2563eb; border: 2px solid #ffffff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28); cursor: pointer;
     }
 
-    .stage-anim { width: 100%; aspect-ratio: 16 / 10.6; min-height: 300px; }
-    .stage-scope { width: 100%; aspect-ratio: 16 / 10.6; min-height: 300px; }
+    .stage-anim { width: 100%; aspect-ratio: 16 / 10.8; min-height: 320px; }
+    .stage-scope { width: 100%; aspect-ratio: 16 / 10.8; min-height: 300px; }
     canvas { display: block; width: 100%; height: 100%; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -191,56 +116,38 @@
     body.embed-mode aside,
     body.embed-mode .top-bar .lg\:hidden,
     body.embed-mode .top-bar > div > div:first-child,
-    body.embed-mode #themeBtn {
-      display: none !important;
-    }
-    body.embed-mode .top-bar > div {
-      justify-content: flex-end;
-      padding-top: 8px;
-      padding-bottom: 8px;
-    }
-    body.embed-mode main {
-      grid-column: 1 / -1 !important;
-    }
+    body.embed-mode #themeBtn { display: none !important; }
+    body.embed-mode .top-bar > div { justify-content: flex-end; padding-top: 8px; padding-bottom: 8px; }
+    body.embed-mode main { grid-column: 1 / -1 !important; }
   </style>
 </head>
 <body>
   <div id="appRoot" class="app-root flex flex-col">
-    <!-- Top Bar -->
     <header class="top-bar sticky top-0 z-30">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="9"></circle>
-              <path d="M12 7v5l3 3"></path>
-            </svg>
-          </div>
+          <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 font-bold">⚡</div>
           <div class="min-w-0">
-            <h1 class="text-sm sm:text-base font-bold tracking-tight leading-tight truncate">發電機與電動機原理互動圖鑑</h1>
-            <p class="text-xs muted leading-tight mt-0.5 hidden sm:block">高中物理・電工機械全分類｜直流、交流、三相、鼠籠式感應與永磁同步</p>
+            <h1 class="text-sm sm:text-base font-bold tracking-tight leading-tight truncate">發電機與電動機立體互動圖鑑</h1>
+            <p class="text-xs muted leading-tight mt-0.5 hidden sm:block">3D 立體圖解・生活比喻・從國小生到高中都一看就懂</p>
           </div>
         </div>
-
         <div class="flex flex-wrap items-center gap-2">
           <button id="playPauseBtn" class="btn primary flex items-center gap-1.5">
-            <span id="playIcon">⏸</span>
-            <span id="playText">暫停</span>
+            <span id="playIcon">⏸</span><span id="playText">暫停</span>
           </button>
           <button id="stepBtn" class="btn flex items-center gap-1.5">
-            <span>⏭</span>
-            <span>單步 +15°</span>
+            <span>⏭</span><span>單步 +15°</span>
           </button>
           <div class="inset-box px-2.5 py-1 flex items-center gap-2">
             <span class="text-xs muted">速度</span>
             <input id="speedSlider" type="range" min="0.1" max="2.0" step="0.05" value="0.45" class="clean-slider w-16 sm:w-24" />
             <span id="speedReadout" class="mono text-xs font-semibold w-9 text-right">0.45x</span>
           </div>
-          <button id="themeBtn" class="btn" title="切換淺色課本模式或深色儀器模式">🌙 深色</button>
+          <button id="themeBtn" class="btn">🌙 深色</button>
         </div>
       </div>
 
-      <!-- Mobile Horizontal Category Bar (< lg) -->
       <div class="lg:hidden px-4 pb-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap">
         <button class="btn m-nav-btn primary" data-unit="gen_ac">① 交流發電機</button>
         <button class="btn m-nav-btn" data-unit="gen_dc">② 直流發電機</button>
@@ -248,276 +155,150 @@
         <button class="btn m-nav-btn" data-unit="mot_dc">④ 直流有刷馬達</button>
         <button class="btn m-nav-btn" data-unit="mot_scim">⑤ 鼠籠式感應馬達</button>
         <button class="btn m-nav-btn" data-unit="mot_sync">⑥ 永磁同步/無刷</button>
-        <button class="btn m-nav-btn" data-unit="summary">⑦ 課本總整理</button>
+        <button class="btn m-nav-btn" data-unit="mot_special">⑦ 步進與伺服</button>
+        <button class="btn m-nav-btn" data-unit="summary">⑧ 總整理</button>
       </div>
     </header>
 
-    <!-- Main Layout: Categorized Sidebar (Desktop) + Interactive Study Workspace -->
-    <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-
-      <!-- Left Categorized Sidebar (Desktop) -->
-      <aside class="hidden lg:flex lg:col-span-3 flex-col gap-4 sticky top-20">
-        <!-- Category 1: Generators -->
-        <div class="card p-3.5 space-y-1.5">
-          <div class="px-2 pb-1 flex items-center justify-between">
-            <span class="text-xs font-bold tracking-wide text-rose-600 dark:text-rose-400">一、發電機（機械能 → 電能）</span>
-          </div>
-          <div class="px-2 pb-1 text-xs muted">法拉第電磁感應・右手定則</div>
-          <button class="cat-btn active" data-unit="gen_ac" id="nav-gen_ac">
-            <span class="w-5 text-center mono">01</span>
-            <div class="min-w-0">
-              <div class="truncate">交流發電機 (AC)</div>
-              <div class="sub-tag truncate">雙滑環引出・正弦波</div>
-            </div>
-          </button>
-          <button class="cat-btn" data-unit="gen_dc" id="nav-gen_dc">
-            <span class="w-5 text-center mono">02</span>
-            <div class="min-w-0">
-              <div class="truncate">直流發電機 (DC)</div>
-              <div class="sub-tag truncate">半圓換向器・脈動直流</div>
-            </div>
-          </button>
-          <button class="cat-btn" data-unit="gen_3ph" id="nav-gen_3ph">
-            <span class="w-5 text-center mono">03</span>
-            <div class="min-w-0">
-              <div class="truncate">三相交流發電機</div>
-              <div class="sub-tag truncate">120° 三組定子・電廠主力</div>
-            </div>
-          </button>
+    <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <aside class="hidden lg:flex lg:col-span-3 flex-col gap-3 sticky top-20">
+        <div class="card p-3.5 space-y-1">
+          <div class="px-2 pb-1 text-xs font-bold text-rose-600">一、發電機（動起來 → 發出電）</div>
+          <button class="cat-btn active" data-unit="gen_ac"><span class="mono w-5">01</span><div class="min-w-0"><div class="truncate">交流發電機 (AC)</div><div class="sub-tag truncate">手搖發電・雙滑環點燈</div></div></button>
+          <button class="cat-btn" data-unit="gen_dc"><span class="mono w-5">02</span><div class="min-w-0"><div class="truncate">直流發電機 (DC)</div><div class="sub-tag truncate">半圓換向器・單向直流</div></div></button>
+          <button class="cat-btn" data-unit="gen_3ph"><span class="mono w-5">03</span><div class="min-w-0"><div class="truncate">三相發電機 (60Hz)</div><div class="sub-tag truncate">發電廠主力・三燈輪亮</div></div></button>
         </div>
-
-        <!-- Category 2: Motors -->
-        <div class="card p-3.5 space-y-1.5">
-          <div class="px-2 pb-1 flex items-center justify-between">
-            <span class="text-xs font-bold tracking-wide text-blue-600 dark:text-sky-400">二、電動機（電能 → 機械能）</span>
-          </div>
-          <div class="px-2 pb-1 text-xs muted">載流導線受磁力・左手定則</div>
-          <button class="cat-btn" data-unit="mot_dc" id="nav-mot_dc">
-            <span class="w-5 text-center mono">04</span>
-            <div class="min-w-0">
-              <div class="truncate">直流有刷電動機</div>
-              <div class="sub-tag truncate">換向器反轉電流・持續旋轉</div>
-            </div>
-          </button>
-          <button class="cat-btn" data-unit="mot_scim" id="nav-mot_scim">
-            <span class="w-5 text-center mono">05</span>
-            <div class="min-w-0">
-              <div class="truncate">鼠籠式感應電動機</div>
-              <div class="sub-tag truncate">旋轉磁場＋轉差率・工業之王</div>
-            </div>
-          </button>
-          <button class="cat-btn" data-unit="mot_sync" id="nav-mot_sync">
-            <span class="w-5 text-center mono">06</span>
-            <div class="min-w-0">
-              <div class="truncate">永磁同步 / 無刷馬達</div>
-              <div class="sub-tag truncate">磁極鎖定零轉差・電動車主力</div>
-            </div>
-          </button>
+        <div class="card p-3.5 space-y-1">
+          <div class="px-2 pb-1 text-xs font-bold text-blue-600">二、電動機（通入電 → 轉起來）</div>
+          <button class="cat-btn" data-unit="mot_dc"><span class="mono w-5">04</span><div class="min-w-0"><div class="truncate">直流有刷馬達</div><div class="sub-tag truncate">電池推風扇・左手定則</div></div></button>
+          <button class="cat-btn" data-unit="mot_scim"><span class="mono w-5">05</span><div class="min-w-0"><div class="truncate">鼠籠式感應馬達</div><div class="sub-tag truncate">立體倉鼠銅籠・隔空帶轉</div></div></button>
+          <button class="cat-btn" data-unit="mot_sync"><span class="mono w-5">06</span><div class="min-w-0"><div class="truncate">永磁同步 / 無刷馬達</div><div class="sub-tag truncate">磁鐵緊黏同步・電動車</div></div></button>
+          <button class="cat-btn" data-unit="mot_special"><span class="mono w-5">07</span><div class="min-w-0"><div class="truncate">步進與伺服馬達</div><div class="sub-tag truncate">齒輪一格格走・機器手臂</div></div></button>
         </div>
-
-        <!-- Category 3: Exam Summary -->
-        <div class="card p-3.5 space-y-1.5">
-          <div class="px-2 pb-1">
-            <span class="text-xs font-bold tracking-wide text-emerald-600 dark:text-emerald-400">三、高中必考總整理</span>
-          </div>
-          <button class="cat-btn" data-unit="summary" id="nav-summary">
-            <span class="w-5 text-center mono">07</span>
-            <div class="min-w-0">
-              <div class="truncate">分類對照表與必考公式</div>
-              <div class="sub-tag truncate">左右手定則・轉速・轉差率</div>
-            </div>
-          </button>
+        <div class="card p-3.5 space-y-1">
+          <button class="cat-btn" data-unit="summary"><span class="mono w-5">08</span><div class="min-w-0"><div class="truncate">分類對照表與必考公式</div><div class="sub-tag truncate">左右手定則・公式小抄</div></div></button>
         </div>
       </aside>
 
-      <!-- Right Interactive Study Workspace -->
       <main class="lg:col-span-9 space-y-4 min-w-0">
-
-        <!-- Interactive Simulation View (Units 01..06) -->
+        <!-- Simulation View -->
         <div id="simView" class="space-y-4">
-          <!-- Unit Header + Dynamic Controls -->
-          <div class="card p-4 sm:p-5 space-y-3.5">
+          <div class="card p-4 sm:p-5 space-y-3">
             <div class="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <div class="flex items-center gap-2">
-                  <span id="unitCatBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700">發電機｜右手定則</span>
-                  <span id="unitFormulaTag" class="mono text-xs muted">E = N·B·A·ω·sin(θ)</span>
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span id="unitCatBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700">發電機</span>
+                  <span id="unitFormulaTag" class="mono text-xs muted">高中小抄：E = N·B·A·ω·sin(θ)</span>
                 </div>
-                <h2 id="unitTitle" class="text-lg sm:text-xl font-bold tracking-tight mt-1.5">01｜交流發電機（單相雙滑環）</h2>
-                <p id="unitSubtitle" class="text-xs sm:text-sm subtext mt-1">外力帶動線圈在電磁鐵磁場中旋轉，透過兩圈獨立銅滑環與碳電刷將正負交替的感應電流導出。</p>
+                <h2 id="unitTitle" class="text-lg sm:text-xl font-bold tracking-tight mt-1.5">01｜交流發電機</h2>
               </div>
               <div class="inset-box px-3 py-1.5 text-right shrink-0">
-                <div class="text-xs muted">轉子角度 θ</div>
+                <div class="text-xs muted">目前轉角</div>
                 <div id="angleReadout" class="mono text-sm font-bold text-blue-600">90°</div>
               </div>
             </div>
 
-            <!-- Unit-Specific Controls Container -->
-            <div id="unitControls" class="pt-3 border-t border-[var(--border-soft)] flex flex-wrap items-center gap-3 text-xs">
-              <!-- Populated dynamically per unit -->
+            <!-- Kid-Friendly 1-Sentence Plain Analogy Callout -->
+            <div class="kid-callout flex items-start gap-2.5">
+              <span class="text-base leading-none mt-0.5">💡</span>
+              <div class="text-xs sm:text-sm leading-relaxed">
+                <span class="font-bold text-blue-700 dark:text-sky-300">一句話秒懂：</span>
+                <span id="kidAnalogy" class="font-medium">就像騎腳踏車踩發電燈！手搖得越快、磁鐵越強，銅線切過磁力風越用力，燈泡就越亮！</span>
+              </div>
             </div>
+
+            <div id="unitControls" class="pt-2.5 border-t border-[var(--border-soft)] flex flex-wrap items-center gap-2.5 text-xs"></div>
           </div>
 
-          <!-- Dual Stage: Left Physical Animation + Right Oscilloscope / Telemetry -->
           <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
-            <!-- Left: Main Physics Canvas -->
             <div class="xl:col-span-7 card p-4 flex flex-col gap-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <span id="animTitle" class="text-xs font-bold subtext">物理結構與磁場切割模擬</span>
-                <span id="liveStatusPill" class="mono text-xs px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold whitespace-nowrap">垂直切割峰值</span>
+                <span id="animTitle" class="text-xs font-bold subtext">3D 立體結構互動模擬</span>
+                <span id="liveStatusPill" class="mono text-xs px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold whitespace-nowrap">全力發電中</span>
               </div>
               <div class="canvas-box stage-anim">
                 <canvas id="mainCanvas"></canvas>
               </div>
-              <!-- 3 Live Telemetry Metrics -->
-              <div id="metricsGrid" class="grid grid-cols-3 gap-2.5 text-xs">
+              <div class="grid grid-cols-3 gap-2.5 text-xs">
                 <div class="inset-box px-3 py-2">
-                  <div id="m1Label" class="muted">切割效率</div>
-                  <div id="m1Val" class="mono text-sm font-bold mt-0.5">100%</div>
+                  <div id="m1Label" class="muted">指標 1</div>
+                  <div id="m1Val" class="mono text-sm font-bold mt-0.5">—</div>
                 </div>
                 <div class="inset-box px-3 py-2">
-                  <div id="m2Label" class="muted">瞬時電壓</div>
-                  <div id="m2Val" class="mono text-sm font-bold mt-0.5 text-emerald-600">+12.0 V</div>
+                  <div id="m2Label" class="muted">指標 2</div>
+                  <div id="m2Val" class="mono text-sm font-bold mt-0.5 text-emerald-600">—</div>
                 </div>
                 <div class="inset-box px-3 py-2">
-                  <div id="m3Label" class="muted">輸出狀態</div>
-                  <div id="m3Val" class="mono text-sm font-bold mt-0.5 text-blue-600 whitespace-nowrap">正半週</div>
+                  <div id="m3Label" class="muted">指標 3</div>
+                  <div id="m3Val" class="mono text-sm font-bold mt-0.5 text-blue-600 whitespace-nowrap">—</div>
                 </div>
               </div>
             </div>
 
-            <!-- Right: Oscilloscope + Textbook Key Points -->
             <div class="xl:col-span-5 card p-4 flex flex-col gap-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <span id="scopeTitle" class="text-xs font-bold subtext">即時波形示波器</span>
-                <span id="scopeTag" class="mono text-xs muted whitespace-nowrap">CH1 / CH2</span>
+                <span id="scopeTitle" class="text-xs font-bold subtext">即時波形儀表</span>
+                <span id="scopeTag" class="mono text-xs muted whitespace-nowrap">LIVE</span>
               </div>
               <div class="scope-box stage-scope">
                 <canvas id="scopeCanvas"></canvas>
               </div>
               <div class="inset-box p-3.5 space-y-2 text-xs leading-relaxed">
-                <div class="font-bold text-sm">課本重點與原理拆解</div>
+                <div class="font-bold text-sm">為什麼會這樣？（兩步看懂）</div>
                 <div id="unitExplanation" class="subtext space-y-1.5"></div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Summary & Exam Reference View (Unit 07) -->
+        <!-- Summary View -->
         <div id="summaryView" class="hidden space-y-5">
-          <!-- Left-Hand vs Right-Hand Rule Cards -->
           <div class="card p-5 space-y-4">
             <div>
-              <h2 class="text-lg font-bold tracking-tight">高中物理 &amp; 電工機械：發電機 vs 電動機必考總整理</h2>
-              <p class="text-xs sm:text-sm subtext mt-1">一句口訣永不搞混：<strong class="text-rose-600">「右發電、左電動」</strong>——發電機用右手定則找感應電流，電動機用左手定則找導線受力方向。</p>
+              <h2 class="text-lg font-bold tracking-tight">發電機 vs 電動機：超好記總整理</h2>
+              <p class="text-xs sm:text-sm subtext mt-1">一句口訣永不搞混：<strong class="text-rose-600">「右發電、左電動」</strong>——手搖發電看右手，通電轉風扇看左手。</p>
             </div>
-
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div class="inset-box p-4 space-y-2">
-                <div class="flex items-center justify-between">
-                  <span class="text-sm font-bold text-rose-600">✋ 佛萊明右手定則（發電機）</span>
-                  <span class="mono text-xs muted">機械能 → 電能</span>
-                </div>
-                <p class="text-xs subtext leading-relaxed">伸出<strong>右手</strong>，拇指、食指、中指兩兩垂直：</p>
+                <div class="flex items-center justify-between"><span class="text-sm font-bold text-rose-600">✋ 右手定則（發電機）</span><span class="mono text-xs muted">動起來 → 發出電</span></div>
                 <ul class="text-xs subtext list-disc pl-4 space-y-1">
-                  <li><strong>拇指</strong>：外力帶動導線的運動方向（<span class="mono font-bold">v</span>）</li>
-                  <li><strong>食指</strong>：磁場方向（N → S，<span class="mono font-bold">B</span>）</li>
-                  <li><strong>中指</strong>：感應出來的電流方向（<span class="mono font-bold">I</span>）</li>
+                  <li><strong>拇指</strong>：銅線移動方向（<span class="mono font-bold">v</span>）</li>
+                  <li><strong>食指</strong>：磁鐵方向（N → S，<span class="mono font-bold">B</span>）</li>
+                  <li><strong>中指</strong>：推出來的電流方向（<span class="mono font-bold">I</span>）</li>
                 </ul>
-                <div class="pt-1 mono text-xs font-semibold text-rose-600">公式：E = −N·(dΦ/dt) = N·B·A·ω·sin(θ)</div>
+                <div class="pt-1 mono text-xs font-semibold text-rose-600">高中公式：E = −N·(dΦ/dt) = N·B·A·ω·sin(θ)</div>
               </div>
-
               <div class="inset-box p-4 space-y-2">
-                <div class="flex items-center justify-between">
-                  <span class="text-sm font-bold text-blue-600">🤚 佛萊明左手定則（電動機）</span>
-                  <span class="mono text-xs muted">電能 → 機械能</span>
-                </div>
-                <p class="text-xs subtext leading-relaxed">伸出<strong>左手</strong>，拇指、食指、中指兩兩垂直：</p>
+                <div class="flex items-center justify-between"><span class="text-sm font-bold text-blue-600">🤚 左手定則（電動機）</span><span class="mono text-xs muted">通入電 → 轉起來</span></div>
                 <ul class="text-xs subtext list-disc pl-4 space-y-1">
-                  <li><strong>食指</strong>：磁場方向（N → S，<span class="mono font-bold">B</span>）</li>
-                  <li><strong>中指</strong>：外接電源通入的電流方向（<span class="mono font-bold">I</span>）</li>
-                  <li><strong>拇指</strong>：導線受到的磁力方向（<span class="mono font-bold">F</span>，推動轉動）</li>
+                  <li><strong>食指</strong>：磁鐵方向（N → S，<span class="mono font-bold">B</span>）</li>
+                  <li><strong>中指</strong>：電池送入的電流方向（<span class="mono font-bold">I</span>）</li>
+                  <li><strong>拇指</strong>：銅線被推的方向（<span class="mono font-bold">F</span>）</li>
                 </ul>
-                <div class="pt-1 mono text-xs font-semibold text-blue-600">公式：F = I·L·B·sin(θ)，同步轉速 Ns = 120·f / P</div>
+                <div class="pt-1 mono text-xs font-semibold text-blue-600">高中公式：F = I·L·B·sin(θ)，同步轉速 Ns = 120·f / P</div>
               </div>
             </div>
           </div>
 
-          <!-- Full 6-Machine Comparison Table -->
           <div class="card p-5 space-y-3">
-            <h3 class="text-base font-bold">六大經典電機完整分類對照表</h3>
+            <h3 class="text-base font-bold">七大經典電機一次比清楚</h3>
             <div class="overflow-x-auto">
-              <table class="w-full text-xs border-collapse min-w-[700px]">
+              <table class="w-full text-xs border-collapse min-w-[680px]">
                 <thead>
                   <tr class="border-b border-[var(--border-strong)] muted text-left">
-                    <th class="py-2.5 px-3">類別</th>
-                    <th class="py-2.5 px-3">電機名稱</th>
-                    <th class="py-2.5 px-3">關鍵構造</th>
-                    <th class="py-2.5 px-3">核心物理原理</th>
-                    <th class="py-2.5 px-3">常見生活與工業應用</th>
+                    <th class="py-2.5 px-3">類別</th><th class="py-2.5 px-3">名稱</th><th class="py-2.5 px-3">生活比喻</th><th class="py-2.5 px-3">常見應用</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-[var(--border-soft)] subtext">
-                  <tr>
-                    <td class="py-2.5 px-3 font-bold text-rose-600">發電機</td>
-                    <td class="py-2.5 px-3 font-semibold text-[var(--text-main)]">交流發電機 (AC)</td>
-                    <td class="py-2.5 px-3">兩圈獨立<strong>銅滑環</strong>＋電刷</td>
-                    <td class="py-2.5 px-3">線圈旋轉切割磁力線，每半圈電流自動反轉，輸出正弦波。</td>
-                    <td class="py-2.5 px-3">小型發電機、腳踏車磨電燈、高中物理基本模型。</td>
-                  </tr>
-                  <tr>
-                    <td class="py-2.5 px-3 font-bold text-rose-600">發電機</td>
-                    <td class="py-2.5 px-3 font-semibold text-[var(--text-main)]">直流發電機 (DC)</td>
-                    <td class="py-2.5 px-3">對切<strong>半圓換向器</strong>＋電刷</td>
-                    <td class="py-2.5 px-3">每半圈由換向器機械翻正極性，外部輸出同向脈動直流。</td>
-                    <td class="py-2.5 px-3">舊式電鍍電源、測速發電機 (Tachometer)。</td>
-                  </tr>
-                  <tr>
-                    <td class="py-2.5 px-3 font-bold text-rose-600">發電機</td>
-                    <td class="py-2.5 px-3 font-semibold text-[var(--text-main)]">三相交流發電機</td>
-                    <td class="py-2.5 px-3">旋轉磁場轉子＋<strong>120° 三組定子線圈</strong></td>
-                    <td class="py-2.5 px-3">旋轉磁極依序掃過 U/V/W 線圈，發出相位差 120° 的穩定三相電。</td>
-                    <td class="py-2.5 px-3">火力、水力、核能、風力發電廠、汽車發電機。</td>
-                  </tr>
-                  <tr>
-                    <td class="py-2.5 px-3 font-bold text-blue-600">電動機</td>
-                    <td class="py-2.5 px-3 font-semibold text-[var(--text-main)]">直流有刷電動機</td>
-                    <td class="py-2.5 px-3">永久磁鐵/激磁定子＋<strong>半圓換向器</strong></td>
-                    <td class="py-2.5 px-3">每轉半圈自動反轉線圈電流，使左右受力始終維持同方向轉矩。</td>
-                    <td class="py-2.5 px-3">玩具四驅車、傳統電鑽、汽車雨刷與電動窗。</td>
-                  </tr>
-                  <tr>
-                    <td class="py-2.5 px-3 font-bold text-blue-600">電動機</td>
-                    <td class="py-2.5 px-3 font-semibold text-[var(--text-main)]">鼠籠式感應電動機</td>
-                    <td class="py-2.5 px-3">三相定子＋<strong>鋁/銅條鼠籠轉子（無電刷）</strong></td>
-                    <td class="py-2.5 px-3">定子旋轉磁場切割鼠籠感應出電流，受力追著磁場轉；必有<strong>轉差率 s &gt; 0</strong>。</td>
-                    <td class="py-2.5 px-3">工廠風機/水泵、電梯、傳統冷氣與洗衣機（佔全球工業馬達 80%+）。</td>
-                  </tr>
-                  <tr>
-                    <td class="py-2.5 px-3 font-bold text-blue-600">電動機</td>
-                    <td class="py-2.5 px-3 font-semibold text-[var(--text-main)]">永磁同步 / 無刷馬達</td>
-                    <td class="py-2.5 px-3">三相電子換向定子＋<strong>強力永磁轉子</strong></td>
-                    <td class="py-2.5 px-3">永磁轉子直接被旋轉磁場異性相吸鎖住，<strong>零轉差（Nr = Ns）</strong>、效率極高。</td>
-                    <td class="py-2.5 px-3">電動車主驅馬達、無人機、變頻冷氣壓縮機、高速吹風機。</td>
-                  </tr>
+                  <tr><td class="py-2.5 px-3 font-bold text-rose-600">發電機</td><td class="py-2.5 px-3 font-semibold text-[var(--text-main)]">交流發電機 (AC)</td><td class="py-2.5 px-3">兩條獨立軌道（雙滑環），電流來回擺盪點亮燈泡。</td><td class="py-2.5 px-3">腳踏車發電燈、小型發電機。</td></tr>
+                  <tr><td class="py-2.5 px-3 font-bold text-rose-600">發電機</td><td class="py-2.5 px-3 font-semibold text-[var(--text-main)]">直流發電機 (DC)</td><td class="py-2.5 px-3">對切半圓銅環每半圈幫忙「翻面」，讓電流永遠同方向。</td><td class="py-2.5 px-3">電鍍電源、轉速感測器。</td></tr>
+                  <tr><td class="py-2.5 px-3 font-bold text-rose-600">發電機</td><td class="py-2.5 px-3 font-semibold text-[var(--text-main)]">三相發電機 (60Hz)</td><td class="py-2.5 px-3">中間磁鐵轉一圈，依序把紅、綠、藍三盞燈輪流點亮。</td><td class="py-2.5 px-3">水力/火力/風力發電廠。</td></tr>
+                  <tr><td class="py-2.5 px-3 font-bold text-blue-600">電動機</td><td class="py-2.5 px-3 font-semibold text-[var(--text-main)]">直流有刷馬達</td><td class="py-2.5 px-3">電池通電後左邊往上推、右邊往下推，像轉方向盤一樣轉風扇。</td><td class="py-2.5 px-3">玩具四驅車、手持電風扇、電鑽。</td></tr>
+                  <tr><td class="py-2.5 px-3 font-bold text-blue-600">電動機</td><td class="py-2.5 px-3 font-semibold text-[var(--text-main)]">鼠籠式感應馬達</td><td class="py-2.5 px-3">外面磁鐵圈先轉，隔空拉著裡面的「倉鼠銅籠」追著跑！</td><td class="py-2.5 px-3">電風扇、抽水馬達、工廠輸送帶。</td></tr>
+                  <tr><td class="py-2.5 px-3 font-bold text-blue-600">電動機</td><td class="py-2.5 px-3 font-semibold text-[var(--text-main)]">永磁同步 / 無刷馬達</td><td class="py-2.5 px-3">裡面直接放超強磁鐵，被外面磁場 N 吸 S 緊緊黏著完全同步轉。</td><td class="py-2.5 px-3">電動車、無人機、高階吹風機。</td></tr>
+                  <tr><td class="py-2.5 px-3 font-bold text-indigo-600">特殊馬達</td><td class="py-2.5 px-3 font-semibold text-[var(--text-main)]">步進與伺服馬達</td><td class="py-2.5 px-3">步進像走階梯一格一格走；伺服像有眼睛的機器手臂精準停在指定角度。</td><td class="py-2.5 px-3">3D 列印機、機器手臂、相機雲台。</td></tr>
                 </tbody>
               </table>
-            </div>
-          </div>
-
-          <!-- High-Frequency Exam Traps -->
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-            <div class="card p-4 space-y-1.5">
-              <div class="font-bold text-amber-600">💡 考點 1：為什麼鼠籠馬達不能轉到同步轉速？</div>
-              <p class="subtext leading-relaxed">如果鼠籠轉子轉速 <span class="mono font-semibold">N<sub>r</sub></span> 等於旋轉磁場 <span class="mono font-semibold">N<sub>s</sub></span>，兩者就「相對靜止」，磁力線不再切割銅條 → 感應電流歸零 → 磁力轉矩瞬間消失！因此鼠籠式又叫「<strong>非同步馬達</strong>」，一定要靠轉差率 <span class="mono font-semibold">s = (N<sub>s</sub> − N<sub>r</sub>) / N<sub>s</sub></span> 才能發力。</p>
-            </div>
-            <div class="card p-4 space-y-1.5">
-              <div class="font-bold text-rose-600">💡 考點 2：滑環 vs 換向器怎麼分辨？</div>
-              <p class="subtext leading-relaxed"><strong>雙滑環</strong>是兩個完整圓環（各自永遠連著線圈的同一端），所以輸出是<strong>交流電</strong>；<strong>換向器</strong>是一個對切開的半圓銅環，每轉 180° 就互換正負接點，用來做<strong>直流發電機</strong>或<strong>直流馬達</strong>。</p>
-            </div>
-            <div class="card p-4 space-y-1.5">
-              <div class="font-bold text-blue-600">💡 考點 3：發電機跟馬達其實是同一台機器？</div>
-              <p class="subtext leading-relaxed">沒錯！物理上完全可逆：給直流馬達通電它會轉；反過來用手去轉它的軸，兩端就會發出直流電！這就是電動車「<strong>動能回收煞車（Regenerative Braking）</strong>」的原理——鬆開油門時馬達立刻變成發電機幫電池充電。</p>
             </div>
           </div>
         </div>
@@ -529,11 +310,8 @@
     (function () {
       'use strict';
 
-      // =====================================================================
-      // 1. STATE & UNIT METADATA
-      // =====================================================================
       const state = {
-        unit: 'gen_ac', // gen_ac | gen_dc | gen_3ph | mot_dc | mot_scim | mot_sync | summary
+        unit: 'gen_ac',
         darkMode: false,
         playing: true,
         speed: 0.45,
@@ -541,161 +319,139 @@
         particleT: 0,
         lastTs: 0,
 
-        // Generator params
         fieldB: 1.0,
         genRpm: 60,
-
-        // DC Motor params
-        dcPolarity: 1, // +1 normal, -1 reversed
+        dcPolarity: 1,
         dcVolt: 12,
-
-        // Squirrel-Cage Induction Motor params
         scimFreq: 60,
-        scimLoad: 0.06, // slip ratio 0.02..0.15
+        scimLoad: 0.08,
         scimZeroSlipDemo: false,
         scimRotorDeg: 0,
-
-        // Synchronous / BLDC Motor params
         syncFreq: 60,
         syncPoles: 2,
-
-        // Special Motors: Stepper & Servo
-        specType: 'stepper', // 'stepper' | 'servo'
-        stepIndex: 0,        // integer step count (30 deg per step for visual clarity)
+        specType: 'stepper',
+        stepIndex: 0,
         stepAuto: true,
         stepTimer: 0,
-        servoTarget: 90,     // 0..180 deg
+        servoTarget: 90,
         servoCurrent: 90
       };
 
       const UNIT_META = {
         gen_ac: {
-          cat: '發電機｜右手定則',
-          catCls: 'bg-rose-100 text-rose-700',
-          formula: 'E = N·B·A·ω·sin(θ)',
-          title: '01｜交流發電機（單相雙滑環）',
-          subtitle: '外力帶動銅線圈在電磁鐵磁場中旋轉，透過兩圈獨立「銅滑環」與「碳電刷」把正負交替的交流電導出來點亮燈泡。',
-          animTitle: '2.5D 電磁鐵磁場切割 → 雙滑環與電刷 → 燈泡負載',
-          scopeTitle: '法拉第定律示波器（磁通量 Φ vs 交流感應電壓 E）',
-          scopeTag: 'AC 正弦波',
+          cat: '發電機｜右手定則', catCls: 'bg-rose-100 text-rose-700',
+          formula: '高中小抄：E = N·B·A·ω·sin(θ)',
+          title: '01｜交流發電機（手搖發電點燈泡）',
+          analogy: '就像搖動手搖發電手電筒！把手轉得越快、磁鐵越強，銅線切過藍色「磁力風」越用力，發光電子球就衝出去點亮燈泡！',
+          animTitle: '3D 手搖發電機：磁鐵 → 旋轉銅線圈 → 雙滑環 → 發光燈泡',
+          scopeTitle: '即時發電波形（每轉半圈電流方向來回擺盪）', scopeTag: 'AC 交流電',
           explain: [
-            '<strong>① 切割磁力線：</strong>線圈在 <strong>90° / 270°</strong> 時移動方向 v 與磁力線垂直，切割效率 100%，電壓達正負峰值；在 <strong>0° / 180°</strong> 平行擦過時為 0V。',
-            '<strong>② 雙滑環不絞線：</strong>橘色 A 邊永遠連著滑環 1、藍色 B 邊永遠連著滑環 2。每轉半圈 A/B 上下互換，電流方向自動反轉，發出標準交流正弦波。'
+            '<strong>① 什麼時候燈泡最亮？</strong>當橘色線圈轉到「最上方 90°」或「最下方 270°」時，是正對著垂直切斷磁力線，發電最強、燈泡最亮！',
+            '<strong>② 為什麼叫「交流電」？</strong>線圈每轉半圈，橘色邊和藍色邊上下交換位置，電子流動方向就跟著反過來，像盪鞦韆一樣一來一回。'
           ]
         },
         gen_dc: {
-          cat: '發電機｜右手定則',
-          catCls: 'bg-rose-100 text-rose-700',
-          formula: 'V_out = |N·B·A·ω·sin(θ)|',
-          title: '02｜直流發電機（半圓換向器）',
-          subtitle: '結構與交流發電機幾乎完全相同，只把雙滑環換成對切的「半圓換向器」，在每半圈電流反轉的瞬間機械翻正！',
-          animTitle: '2.5D 電磁鐵磁場切割 → 半圓換向器翻正 → 直流燈泡',
-          scopeTitle: '示波器（線圈內部 AC vs 換向器外部脈動 DC）',
-          scopeTag: '脈動直流 DC',
+          cat: '發電機｜右手定則', catCls: 'bg-rose-100 text-rose-700',
+          formula: '高中小抄：V_out = |N·B·A·ω·sin(θ)|',
+          title: '02｜直流發電機（半圓換向器翻正）',
+          analogy: '跟交流發電機長得幾乎一樣，只在中間換成「切開的兩片半圓銅片」——每當電子快要倒退嚕的時候，它就自動換邊接線，讓燈泡的電流永遠同方向！',
+          animTitle: '3D 直流發電機：半圓換向器自動翻正 → 永遠同方向點燈',
+          scopeTitle: '即時發電波形（負半週被半圓銅片全部翻正！）', scopeTag: 'DC 直流電',
           explain: [
-            '<strong>① 線圈裡面其實仍是交流：</strong>只要線圈旋轉，A/B 邊切割磁力線產生的內部電流一樣會每半圈反轉。',
-            '<strong>② 換向器神救援：</strong>半圓銅片隨軸一起轉，剛好在 0° / 180° 過零點交換接觸左右電刷，讓外部電路收到的電流<strong>永遠同一方向</strong>（脈動直流）。'
+            '<strong>① 半圓換向器像立交橋：</strong>當線圈轉過 180° 準備反轉電流時，兩片半圓銅片也剛好交換碰到上下電刷，把反過來的電流又翻成正向。',
+            '<strong>② 看看右邊的綠色波形：</strong>原本會掉到 0V 以下的波谷，全部被翻成一個接一個朝上的拱門，這就是「脈動直流電」。'
           ]
         },
         gen_3ph: {
-          cat: '發電機｜現代電廠主力',
-          catCls: 'bg-rose-100 text-rose-700',
-          formula: 'U, V(−120°), W(−240°) ｜ 台灣標準 60Hz',
-          title: '03｜三相交流發電機（同步發電機）',
-          subtitle: '真實發電廠的做法：把「電磁鐵」放中間旋轉，外面固定三組互差 120° 的定子線圈（U/V/W），精準維持台灣電網穩定的 60Hz 三相交流電！',
-          animTitle: '中央旋轉電磁鐵轉子 → 依序掃過 U / V / W 三組定子線圈',
-          scopeTitle: '三相交流示波器（U 紅 / V 綠 / W 藍，相位互差 120°）',
-          scopeTag: '3-Phase 60Hz',
+          cat: '發電機｜發電廠主力', catCls: 'bg-rose-100 text-rose-700',
+          formula: '高中小抄：三相相位差 120°・台灣標準 60Hz',
+          title: '03｜三相交流發電機（發電廠怎麼供電給整個城市）',
+          analogy: '把超強大磁鐵放中間像陀螺一樣旋轉，外面圍一圈「紅、綠、藍」三組線圈，磁鐵轉一圈就依序把三盞燈輪流點亮，供電超平穩不閃爍！',
+          animTitle: '3D 發電廠渦輪磁鐵轉子 → 依序點亮 紅(U) / 綠(V) / 藍(W) 三盞燈',
+          scopeTitle: '三組線圈輪流發電波形（互差 120° 接力不停歇）', scopeTag: '3-Phase 60Hz',
           explain: [
-            '<strong>① 為什麼轉磁鐵、不轉線圈？</strong>電廠輸出電流高達上萬安培，把發電線圈固定在外殼（定子），就能直接用粗銅排引出高壓電，徹底避免電刷燒毀。',
-            '<strong>② 三相的威力：</strong>三組線圈空間互差 120°，任何瞬間三相加總功率幾乎恆定不抖動，且只要三條電線就能高效輸送龐大電力。'
+            '<strong>① 為什麼發電廠要轉磁鐵、不轉線圈？</strong>電廠發出來的電太大了，把發電線圈固定在外殼上，就能直接接粗電纜送電，不怕磨壞電刷。',
+            '<strong>② 三人接力不中斷：</strong>單相發電在 0° 時會瞬間沒電，但三相像三個跑者接力，紅燈暗下來時綠燈剛好最亮，讓整座城市的電力永遠平穩！'
           ]
         },
         mot_dc: {
-          cat: '電動機｜左手定則',
-          catCls: 'bg-blue-100 text-blue-700',
-          formula: 'F = I·L·B（力矩 τ = N·I·A·B·sinθ）',
-          title: '04｜直流有刷電動機（DC Motor）',
-          subtitle: '電池通入直流電到線圈，靠佛萊明左手定則產生一上一下的磁力偶矩；每轉半圈靠半圓換向器自動反轉電流，讓馬達轉個不停！',
-          animTitle: '直流電源 → 電刷與換向器 → 左手定則磁力 F 推動旋轉',
-          scopeTitle: '電動機轉矩波形與換向器切換時序',
-          scopeTag: '單向連續轉矩',
+          cat: '電動機｜左手定則', catCls: 'bg-blue-100 text-blue-700',
+          formula: '高中小抄：F = I·L·B（左手定則推力）',
+          title: '04｜直流有刷馬達（電池怎麼讓電風扇轉起來）',
+          analogy: '想像雙手握住方向盤：電池通電後，磁場會把「左邊銅線往上推、右邊銅線往下推」，一上一下就把電風扇葉片推著轉起來了！',
+          animTitle: '3D 直流電池 → 磁力一上一下推動銅線 → 帶動風扇旋轉',
+          scopeTitle: '馬達旋轉推力波形（半圓換向器讓推力永遠同方向）', scopeTag: '通電就轉',
           explain: [
-            '<strong>① 左手定則推轉：</strong>在 N 極旁電流射入（⊗）受力向上、在 S 極旁電流射出（⊙）受力向下，形成順時針力偶矩推動線圈轉動。',
-            '<strong>② 換向器防卡死：</strong>若沒有換向器，線圈轉過垂直面後受力方向會相反，只會來回擺動停住。半圓換向器在 0°/180° 瞬間反轉電流，讓轉矩永遠同向！'
+            '<strong>① 為什麼不會轉半圈就卡住？</strong>靠中間的半圓換向器，每轉半圈自動幫銅線反轉電流，讓「轉到左邊的那條線永遠被往上推」，風扇就能一直轉！',
+            '<strong>② 試試按下「反轉電池正負極」：</strong>電池正負極一反接，上下推力立刻互換方向，電風扇馬上反過來轉！'
           ]
         },
         mot_scim: {
-          cat: '電動機｜工業界之王',
-          catCls: 'bg-blue-100 text-blue-700',
-          formula: 'Ns = 120f/P，轉差率 s = (Ns − Nr)/Ns',
-          title: '05｜三相鼠籠式感應電動機（非同步馬達）',
-          subtitle: '完全沒有電刷、轉子也不用接任何電線！靠定子三相「旋轉磁場」切割鋁條鼠籠，感應出電流並產生磁力，拉著鼠籠一路追著磁場轉！',
-          animTitle: '定子旋轉磁場 (Ns) → 切割鼠籠導條感應電流 → 拉動轉子 (Nr)',
-          scopeTitle: '三相定子驅動電流與轉速 / 轉差率即時監測',
-          scopeTag: '必有轉差率 s > 0',
+          cat: '電動機｜工業與家電主力', catCls: 'bg-blue-100 text-blue-700',
+          formula: '高中小抄：Ns = 120f/P，轉差率 s = (Ns−Nr)/Ns',
+          title: '05｜鼠籠式感應馬達（隔空帶動倉鼠銅籠！）',
+          analogy: '完全不用接電線到轉子上！外面線圈先造出一個「旋轉中的磁鐵圈」，隔著空氣拉著裡面長得像「倉鼠滾輪」的銅籠一路追著跑！',
+          animTitle: '3D 旋轉磁場外圈 → 隔空感應電流 → 拉動立體倉鼠銅籠旋轉',
+          scopeTitle: '磁場跑速 (Ns) vs 銅籠跑速 (Nr) 追逐儀表', scopeTag: '永遠慢一點點',
           explain: [
-            '<strong>① 兩次電磁現象合體：</strong>第一步「法拉第電磁感應」（旋轉磁場切割鼠籠銅條生電），第二步「左手定則」（感應電流受磁力帶動鼠籠轉動）。',
-            '<strong>② 關鍵考點「轉差率 s」：</strong>試著按下「假設同步 (Nr = Ns)」按鈕！當轉子追上磁場一樣快時，沒有相對切割就沒有感應電流，轉矩瞬間歸零——所以它永遠略慢於磁場！'
+            '<strong>① 為什麼裡面像倉鼠籠？</strong>把銅條排成一圈再把兩端焊起來，不用碳刷也不怕磨損，超便宜又超耐用，工廠裡 80% 的馬達都是它！',
+            '<strong>② 試著按「實驗：假設銅籠追上磁場」：</strong>如果銅籠跑得跟外面磁場一樣快，兩者相對靜止就切不到磁力線，推力立刻歸零——所以它永遠會慢一點點（轉差率）！'
           ]
         },
         mot_sync: {
-          cat: '電動機｜電動車與高效率主力',
-          catCls: 'bg-blue-100 text-blue-700',
-          formula: 'Nr = Ns = 120·f / P（轉差率 s = 0）',
-          title: '06｜永磁同步 / 無刷電動機（PMSM / BLDC）',
-          subtitle: '定子靠電子逆變器通入三相交流電建立「旋轉磁場」，中央轉子本身就是強力永久磁鐵，異性相吸緊緊鎖住磁場、完全同步零滑差旋轉！',
-          animTitle: '三相定子旋轉磁場 (N/S) ↔ 異性相吸緊鎖永磁轉子 (Nr = Ns)',
-          scopeTitle: '定子三相電子換向波形與同步轉速鎖定監測',
-          scopeTag: '零轉差同步鎖定',
+          cat: '電動機｜電動車與無人機主力', catCls: 'bg-blue-100 text-blue-700',
+          formula: '高中小抄：Nr = Ns = 120f / P（零轉差）',
+          title: '06｜永磁同步 / 無刷馬達（磁鐵緊緊黏著一起轉）',
+          analogy: '把裡面的倉鼠籠直接換成「一塊超強永久磁鐵」！外面的旋轉磁場用 N 極緊緊吸住裡面的 S 極，像磁鐵牽引一樣完全同步、一步都不落後！',
+          animTitle: '3D 三相定子磁極 ↔ 異性相吸緊鎖中央永磁轉子（電動車驅動）',
+          scopeTitle: '變頻三相驅動波形與精準同步轉速計算', scopeTag: '0% 滑差最高效',
           explain: [
-            '<strong>① 沒有感應損耗：</strong>轉子本身就是永久磁鐵，不需要像鼠籠馬達靠轉差來感應電流，因此轉子幾乎不發熱、效率高達 95%+。',
-            '<strong>② 精準控速：</strong>只要改變定子交流電頻率 f（例如變頻器或電動車逆變器），轉速就嚴格照 <strong>Ns = 120f / P</strong> 精準跟隨，完全不滑差！'
+            '<strong>① 為什麼電動車和無人機都愛用它？</strong>因為轉子本身就是強磁鐵，不用靠「落後切割」來發力，幾乎不浪費電發熱，效率超過 95%！',
+            '<strong>② 頻率控制車速：</strong>只要變頻器把外面磁場轉快一點（調高 Hz），裡面磁鐵就緊緊黏著立刻加速，超級聽話！'
           ]
         },
         mot_special: {
-          cat: '特殊電機｜精準角度定位',
-          catCls: 'bg-indigo-100 text-indigo-700',
-          formula: '步進：脈衝數＝角度 ｜ 伺服：PWM 脈寬＝目標角度',
-          title: '07｜特殊電機：步進馬達與伺服馬達（印表機・機器手臂）',
-          subtitle: '一般馬達只管一直轉，但印表機與機器手臂需要「精準停在指定角度」！比較開迴路的步進馬達與閉迴路回饋的伺服馬達。',
-          animTitle: '立體精準角度控制：步進齒輪脈衝步進 vs 伺服閉迴路手臂',
-          scopeTitle: '控制脈衝時序示波器（步進四相脈衝 / 伺服 PWM 1~2ms）',
-          scopeTag: '精準定位',
+          cat: '特殊電機｜精準角度定位', catCls: 'bg-indigo-100 text-indigo-700',
+          formula: '步進：脈衝數＝格數 ｜ 伺服：PWM 1~2ms＝角度',
+          title: '07｜步進馬達與伺服馬達（3D 列印機與機器手臂）',
+          analogy: '普通馬達只會一直轉圈圈；但「步進馬達」像走樓梯一樣送一個訊號就精準走一格，「伺服馬達」像長了眼睛的機器手臂，叫它停幾度就精準停幾度！',
+          animTitle: '3D 金屬齒輪步進馬達 vs 閉迴路機器手臂夾爪',
+          scopeTitle: '數位控制脈衝波形（步進四相脈衝 / 伺服 PWM 寬度）', scopeTag: '精準停在指定角',
           explain: [
-            '<strong>① 步進馬達（Stepper）：</strong>定子線圈 A→B→C→D 依序通電，每送一個數位脈衝，齒輪轉子就精準跳一格固定步進角（常見 1.8°/步，本模擬放大為 30° 方便觀察），廣泛用於 3D 列印機與掃描器。',
-            '<strong>② 伺服馬達（Servo）：</strong>內建角度感測器（電位器／編碼器）隨時回報目前角度，與目標 PWM 脈寬（1.0ms＝0°、1.5ms＝90°、2.0ms＝180°）比對誤差並自動修正，常用於機器手臂與航模舵機！'
+            '<strong>① 步進馬達（走樓梯）：</strong>外面 A→B→C→D 四塊磁鐵輪流吸住金屬齒輪，按一下「+1 步」就乖乖往前跳一格，3D 列印機就是靠它精準移動噴頭！',
+            '<strong>② 伺服馬達（長眼睛的手臂）：</strong>裡面藏著角度感測器隨時偷看手臂現在幾度，沒對準目標就自動加速追過去、對準就立刻煞車鎖死！'
           ]
         }
       };
 
-      // =====================================================================
-      // 2. CANVAS HELPERS
-      // =====================================================================
       function isDark() { return state.darkMode; }
 
-      function prepCanvas(canvas, logicalW, logicalH) {
+      function prepCanvas(canvas, lw, lh) {
         if (!canvas) return null;
         const rect = canvas.getBoundingClientRect();
         if (rect.width < 10 || rect.height < 10) return null;
         const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-        const tw = Math.round(rect.width * dpr);
-        const th = Math.round(rect.height * dpr);
-        if (canvas.width !== tw || canvas.height !== th) {
-          canvas.width = tw;
-          canvas.height = th;
-        }
+        const tw = Math.round(rect.width * dpr), th = Math.round(rect.height * dpr);
+        if (canvas.width !== tw || canvas.height !== th) { canvas.width = tw; canvas.height = th; }
         const ctx = canvas.getContext('2d');
-        ctx.setTransform(tw / logicalW, 0, 0, th / logicalH, 0, 0);
-        ctx.clearRect(0, 0, logicalW, logicalH);
-        return { ctx, w: logicalW, h: logicalH };
+        ctx.setTransform(tw / lw, 0, 0, th / lh, 0, 0);
+        ctx.clearRect(0, 0, lw, lh);
+        return { ctx, w: lw, h: lh };
+      }
+
+      function drawBackdrop(ctx, w, h) {
+        ctx.save();
+        ctx.strokeStyle = isDark() ? 'rgba(148,163,184,0.05)' : 'rgba(15,23,42,0.04)';
+        ctx.lineWidth = 1;
+        for (let x = 22; x < w; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+        for (let y = 22; y < h; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+        ctx.restore();
       }
 
       function drawRoundRect(ctx, x, y, w, h, r) {
         const rad = Math.min(r, w / 2, h / 2);
         ctx.beginPath();
-        ctx.moveTo(x + rad, y);
-        ctx.lineTo(x + w - rad, y);
+        ctx.moveTo(x + rad, y); ctx.lineTo(x + w - rad, y);
         ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
         ctx.lineTo(x + w, y + h - rad);
         ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
@@ -706,65 +462,50 @@
         ctx.closePath();
       }
 
-      function drawArrow(ctx, x1, y1, x2, y2, color, headLen, lineWidth) {
-        const ang = Math.atan2(y2 - y1, x2 - x1);
-        const hl = headLen || 9;
-        ctx.save();
-        ctx.strokeStyle = color;
-        ctx.fillStyle = color;
-        ctx.lineWidth = lineWidth || 2.5;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(x1, y1);
-        ctx.lineTo(x2, y2);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(x2, y2);
-        ctx.lineTo(x2 - hl * Math.cos(ang - Math.PI / 6), y2 - hl * Math.sin(ang - Math.PI / 6));
-        ctx.lineTo(x2 - hl * Math.cos(ang + Math.PI / 6), y2 - hl * Math.sin(ang + Math.PI / 6));
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
+      function drawArrow(ctx, x1, y1, x2, y2, color, hl, lw) {
+        const ang = Math.atan2(y2 - y1, x2 - x1), h = hl || 10;
+        ctx.save(); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw || 3; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - h * Math.cos(ang - Math.PI / 6), y2 - h * Math.sin(ang - Math.PI / 6));
+        ctx.lineTo(x2 - h * Math.cos(ang + Math.PI / 6), y2 - h * Math.sin(ang + Math.PI / 6));
+        ctx.closePath(); ctx.fill(); ctx.restore();
       }
 
-      function drawWire(ctx, pts, active, color, width) {
-        if (pts.length < 2) return;
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(pts[0][0], pts[0][1]);
+      function drawWire(ctx, pts, active, col, lw) {
+        ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1] + 2);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1] + 2);
+        ctx.strokeStyle = isDark() ? 'rgba(0,0,0,0.45)' : 'rgba(15,23,42,0.08)';
+        ctx.lineWidth = (lw || 3.4) + 1.5; ctx.stroke();
+
+        ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
         for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.lineWidth = width || (active ? 3.0 : 2.2);
-        ctx.strokeStyle = active ? color : (isDark() ? '#334155' : '#cbd5e1');
-        ctx.stroke();
-        ctx.restore();
+        ctx.strokeStyle = active ? col : (isDark() ? '#334155' : '#cbd5e1');
+        ctx.lineWidth = lw || 3.4; ctx.stroke(); ctx.restore();
       }
 
-      function drawParticles(ctx, pts, offset, spacing, color, reverse, radius) {
-        if (pts.length < 2) return;
-        const segs = [];
-        let total = 0;
+      function drawParticles(ctx, pts, offset, spacing, color, reverse, r) {
+        const segs = []; let total = 0;
         for (let i = 0; i < pts.length - 1; i++) {
-          const dx = pts[i + 1][0] - pts[i][0], dy = pts[i + 1][1] - pts[i][1];
-          const len = Math.hypot(dx, dy);
-          if (len > 0.001) { segs.push({ x1: pts[i][0], y1: pts[i][1], dx, dy, len, start: total }); total += len; }
+          const dx = pts[i + 1][0] - pts[i][0], dy = pts[i + 1][1] - pts[i][1], len = Math.hypot(dx, dy);
+          if (len > 0.01) { segs.push({ x1: pts[i][0], y1: pts[i][1], dx, dy, len, start: total }); total += len; }
         }
         if (total < 1) return;
-        const step = spacing || 26;
-        const rawOff = ((offset * 90) % step + step) % step;
-        const startD = reverse ? (step - rawOff) % step : rawOff;
+        const step = spacing || 26, raw = ((offset * 90) % step + step) % step;
+        const startD = reverse ? (step - raw) % step : raw;
         ctx.save();
-        ctx.fillStyle = color;
         for (let d = startD; d < total; d += step) {
           const dist = reverse ? (total - d) : d;
           for (let s = 0; s < segs.length; s++) {
-            const seg = segs[s];
-            if (dist >= seg.start && dist <= seg.start + seg.len) {
-              const t = (dist - seg.start) / seg.len;
-              ctx.beginPath();
-              ctx.arc(seg.x1 + seg.dx * t, seg.y1 + seg.dy * t, radius || 3.4, 0, Math.PI * 2);
-              ctx.fill();
+            const g = segs[s];
+            if (dist >= g.start && dist <= g.start + g.len) {
+              const frac = (dist - g.start) / g.len;
+              const px = g.x1 + g.dx * frac, py = g.y1 + g.dy * frac;
+              ctx.beginPath(); ctx.arc(px, py, r || 4.2, 0, Math.PI * 2);
+              ctx.fillStyle = color; ctx.fill();
+              ctx.beginPath(); ctx.arc(px - 1.2, py - 1.2, 1.4, 0, Math.PI * 2);
+              ctx.fillStyle = '#ffffff'; ctx.fill();
               break;
             }
           }
@@ -773,1147 +514,796 @@
       }
 
       function drawScopeGrid(ctx, x, y, w, h, cols, rows) {
-        ctx.save();
-        drawRoundRect(ctx, x, y, w, h, 8);
-        ctx.fillStyle = '#0a0f1a';
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(255,255,255,0.10)';
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
-
-        ctx.strokeStyle = 'rgba(148,163,184,0.14)';
-        ctx.lineWidth = 1;
-        for (let c = 1; c < cols; c++) {
-          const gx = x + (w * c) / cols;
-          ctx.beginPath(); ctx.moveTo(gx, y); ctx.lineTo(gx, y + h); ctx.stroke();
-        }
-        for (let r = 1; r < rows; r++) {
-          const gy = y + (h * r) / rows;
-          ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x + w, gy); ctx.stroke();
-        }
-        ctx.strokeStyle = 'rgba(148,163,184,0.38)';
-        ctx.setLineDash([4, 4]);
-        ctx.beginPath(); ctx.moveTo(x, y + h / 2); ctx.lineTo(x + w, y + h / 2); ctx.stroke();
-        ctx.setLineDash([]);
+        ctx.save(); drawRoundRect(ctx, x, y, w, h, 8);
+        ctx.fillStyle = '#070b12'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.10)'; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.strokeStyle = 'rgba(148,163,184,0.13)'; ctx.lineWidth = 1;
+        for (let c = 1; c < cols; c++) { const gx = x + (w * c) / cols; ctx.beginPath(); ctx.moveTo(gx, y); ctx.lineTo(gx, y + h); ctx.stroke(); }
+        for (let r = 1; r < rows; r++) { const gy = y + (h * r) / rows; ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x + w, gy); ctx.stroke(); }
+        ctx.strokeStyle = 'rgba(148,163,184,0.35)'; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(x, y + h / 2); ctx.lineTo(x + w, y + h / 2); ctx.stroke(); ctx.setLineDash([]);
         ctx.restore();
       }
 
-      function drawMagnetBlock(ctx, x, y, w, h, poleChar, isNorth, showCoils, B) {
+      // 3D Curved Beveled Magnet Pole with Realistic Specular Highlight & Optional Copper Coils
+      function draw3DMagnet(ctx, x, y, w, h, poleChar, isNorth, showCoils) {
         ctx.save();
+        // Drop shadow
+        ctx.fillStyle = isDark() ? 'rgba(0,0,0,0.55)' : 'rgba(15,23,42,0.18)';
+        drawRoundRect(ctx, x + 4, y + 7, w, h, 14); ctx.fill();
+
+        // 3D metallic curved gradient
         const g = ctx.createLinearGradient(x, y, x + w, y + h);
-        if (isNorth) { g.addColorStop(0, '#be123c'); g.addColorStop(0.5, '#e11d48'); g.addColorStop(1, '#9f1239'); }
-        else { g.addColorStop(0, '#1d4ed8'); g.addColorStop(0.5, '#2563eb'); g.addColorStop(1, '#1e3a8a'); }
-        drawRoundRect(ctx, x, y, w, h, 10);
-        ctx.fillStyle = g;
-        ctx.fill();
-        ctx.strokeStyle = isNorth ? '#fb7185' : '#60a5fa';
-        ctx.lineWidth = 1.4;
-        ctx.stroke();
+        if (isNorth) { g.addColorStop(0, '#fb7185'); g.addColorStop(0.28, '#e11d48'); g.addColorStop(1, '#881337'); }
+        else { g.addColorStop(0, '#60a5fa'); g.addColorStop(0.28, '#2563eb'); g.addColorStop(1, '#1e3a8a'); }
+        drawRoundRect(ctx, x, y, w, h, 14); ctx.fillStyle = g; ctx.fill();
+
+        // Top gloss highlight
+        drawRoundRect(ctx, x + 4, y + 4, w - 8, 18, 8);
+        ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fill();
 
         if (showCoils) {
           for (let i = 0; i < 6; i++) {
-            const wy = y + 18 + i * 24;
-            ctx.strokeStyle = '#f59e0b';
-            ctx.lineWidth = 4;
-            ctx.lineCap = 'round';
+            const wy = y + 20 + i * 24;
+            ctx.strokeStyle = '#d97706'; ctx.lineWidth = 5; ctx.lineCap = 'round';
             ctx.beginPath(); ctx.moveTo(x - 4, wy); ctx.lineTo(x + w + 4, wy + 7); ctx.stroke();
+            ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.moveTo(x - 2, wy - 1); ctx.lineTo(x + w + 2, wy + 6); ctx.stroke();
           }
-          ctx.font = 'bold 10px sans-serif';
-          ctx.fillStyle = isDark() ? '#fcd34d' : '#b45309';
-          ctx.textAlign = 'center';
-          ctx.fillText('電磁鐵 (' + B.toFixed(1) + 'T)', x + w / 2, y + h + 16);
         }
 
-        drawRoundRect(ctx, x + w / 2 - 15, y + h / 2 - 15, 30, 30, 7);
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
-        ctx.fill();
-        ctx.font = 'bold 18px ui-monospace, monospace';
-        ctx.fillStyle = '#ffffff';
-        ctx.textAlign = 'center';
-        ctx.fillText(poleChar, x + w / 2, y + h / 2 + 6);
+        // Recessed Metallic Pole Plate
+        drawRoundRect(ctx, x + w / 2 - 17, y + h / 2 - 17, 34, 34, 9);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.72)'; ctx.fill();
+        ctx.font = 'bold 20px ui-monospace, monospace'; ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center';
+        ctx.fillText(poleChar, x + w / 2, y + h / 2 + 7);
         ctx.restore();
       }
 
-      function drawConductorNode(ctx, x, y, label, col, sym, cx, cy) {
+      // 3D Metallic Stator Housing with Bolts & Gloss
+      function draw3DStatorRing(ctx, cx, cy, rOut, rIn) {
         ctx.save();
-        ctx.beginPath();
-        ctx.arc(x, y, 11, 0, Math.PI * 2);
-        ctx.fillStyle = isDark() ? '#0d111a' : '#ffffff';
-        ctx.fill();
-        ctx.strokeStyle = col;
-        ctx.lineWidth = 2.8;
-        ctx.stroke();
+        // Outer drop shadow
+        ctx.beginPath(); ctx.arc(cx + 4, cy + 7, rOut, 0, Math.PI * 2);
+        ctx.fillStyle = isDark() ? 'rgba(0,0,0,0.55)' : 'rgba(15,23,42,0.16)'; ctx.fill();
 
-        const ink = isDark() ? '#ffffff' : '#0f172a';
-        if (sym === 'dot') {
-          ctx.beginPath(); ctx.arc(x, y, 3.8, 0, Math.PI * 2); ctx.fillStyle = ink; ctx.fill();
-        } else if (sym === 'cross') {
-          ctx.strokeStyle = ink; ctx.lineWidth = 2.2;
-          ctx.beginPath(); ctx.moveTo(x - 4, y - 4); ctx.lineTo(x + 4, y + 4); ctx.moveTo(x + 4, y - 4); ctx.lineTo(x - 4, y + 4); ctx.stroke();
+        // Brushed aluminum metallic bezel
+        const g = ctx.createLinearGradient(cx - rOut, cy - rOut, cx + rOut, cy + rOut);
+        if (isDark()) { g.addColorStop(0, '#334155'); g.addColorStop(0.5, '#1e293b'); g.addColorStop(1, '#0f172a'); }
+        else { g.addColorStop(0, '#f1f5f9'); g.addColorStop(0.5, '#cbd5e1'); g.addColorStop(1, '#94a3b8'); }
+        ctx.beginPath(); ctx.arc(cx, cy, rOut, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
+        ctx.strokeStyle = isDark() ? '#475569' : '#64748b'; ctx.lineWidth = 2; ctx.stroke();
+
+        // 4 Corner mounting bolts
+        for (let i = 0; i < 4; i++) {
+          const a = Math.PI / 4 + (i * Math.PI) / 2;
+          const bx = cx + Math.cos(a) * (rOut - 9), by = cy + Math.sin(a) * (rOut - 9);
+          ctx.beginPath(); ctx.arc(bx, by, 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = isDark() ? '#64748b' : '#475569'; ctx.fill();
         }
 
-        const dx = x - cx, dy = y - cy;
-        const len = Math.hypot(dx, dy) || 1;
-        ctx.font = 'bold 12px ui-monospace, monospace';
-        ctx.fillStyle = col;
-        ctx.textAlign = 'center';
-        ctx.fillText(label, x + (dx / len) * 21, y + (dy / len) * 21 + 4);
+        // Inner chamber cutout
+        ctx.beginPath(); ctx.arc(cx, cy, rIn, 0, Math.PI * 2);
+        ctx.fillStyle = isDark() ? '#0b0f18' : '#ffffff'; ctx.fill();
+        ctx.strokeStyle = isDark() ? '#334155' : '#94a3b8'; ctx.lineWidth = 1.8; ctx.stroke();
         ctx.restore();
       }
 
-      function drawLightBulb(ctx, x, y, brightness, labelText) {
+      // 3D Warm Glowing Light Bulb with Sunburst Rays
+      function draw3DBulb(ctx, x, y, bright, label) {
         ctx.save();
-        if (brightness > 0.03) {
-          const halo = ctx.createRadialGradient(x, y - 4, 4, x, y - 4, 48);
-          halo.addColorStop(0, 'rgba(250, 204, 21, ' + (0.75 * brightness) + ')');
-          halo.addColorStop(0.55, 'rgba(245, 158, 11, ' + (0.28 * brightness) + ')');
+        if (bright > 0.04) {
+          const halo = ctx.createRadialGradient(x, y - 6, 4, x, y - 6, 56);
+          halo.addColorStop(0, 'rgba(253, 224, 71, ' + (0.85 * bright) + ')');
+          halo.addColorStop(0.5, 'rgba(245, 158, 11, ' + (0.35 * bright) + ')');
           halo.addColorStop(1, 'rgba(245, 158, 11, 0)');
-          ctx.fillStyle = halo;
-          ctx.beginPath(); ctx.arc(x, y - 4, 48, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(x, y - 6, 56, 0, Math.PI * 2); ctx.fill();
+
+          // Cute sunburst light rays when bright!
+          if (bright > 0.25) {
+            ctx.strokeStyle = 'rgba(250, 204, 21, ' + (0.75 * bright) + ')'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+            for (let r = 0; r < 8; r++) {
+              const a = (r * Math.PI) / 4;
+              ctx.beginPath();
+              ctx.moveTo(x + Math.cos(a) * 28, y - 6 + Math.sin(a) * 28);
+              ctx.lineTo(x + Math.cos(a) * (34 + bright * 10), y - 6 + Math.sin(a) * (34 + bright * 10));
+              ctx.stroke();
+            }
+          }
         }
-        ctx.beginPath(); ctx.arc(x, y - 6, 21, 0, Math.PI * 2);
-        ctx.fillStyle = brightness > 0.04
-          ? 'rgba(254, 240, 138, ' + (0.22 + 0.65 * brightness) + ')'
-          : (isDark() ? '#1e293b' : '#f1f5f9');
-        ctx.fill();
-        ctx.strokeStyle = brightness > 0.15 ? '#eab308' : '#94a3b8';
-        ctx.lineWidth = 2;
-        ctx.stroke();
+        // Glass globe with specular dot
+        const bg = ctx.createRadialGradient(x - 7, y - 13, 3, x, y - 6, 24);
+        if (bright > 0.05) { bg.addColorStop(0, '#ffffff'); bg.addColorStop(0.4, '#fef08a'); bg.addColorStop(1, '#f59e0b'); }
+        else { bg.addColorStop(0, isDark() ? '#475569' : '#ffffff'); bg.addColorStop(1, isDark() ? '#1e293b' : '#cbd5e1'); }
+        ctx.beginPath(); ctx.arc(x, y - 6, 22, 0, Math.PI * 2); ctx.fillStyle = bg; ctx.fill();
+        ctx.strokeStyle = bright > 0.15 ? '#eab308' : '#94a3b8'; ctx.lineWidth = 1.8; ctx.stroke();
 
+        // Filament
         ctx.beginPath();
-        ctx.moveTo(x - 7, y + 12); ctx.lineTo(x - 5, y - 4); ctx.lineTo(x - 2, y - 10);
-        ctx.lineTo(x + 2, y - 4); ctx.lineTo(x + 5, y - 10); ctx.lineTo(x + 7, y + 12);
-        ctx.strokeStyle = brightness > 0.1 ? '#d97706' : '#94a3b8';
-        ctx.lineWidth = 2.2;
-        ctx.stroke();
+        ctx.moveTo(x - 6, y + 14); ctx.lineTo(x - 4, y - 4); ctx.lineTo(x, y - 10); ctx.lineTo(x + 4, y - 4); ctx.lineTo(x + 6, y + 14);
+        ctx.strokeStyle = bright > 0.1 ? '#b45309' : '#64748b'; ctx.lineWidth = 2; ctx.stroke();
 
-        drawRoundRect(ctx, x - 11, y + 14, 22, 15, 4);
-        ctx.fillStyle = '#64748b'; ctx.fill();
+        // Metallic screw cap
+        const capG = ctx.createLinearGradient(x - 11, 0, x + 11, 0);
+        capG.addColorStop(0, '#475569'); capG.addColorStop(0.5, '#cbd5e1'); capG.addColorStop(1, '#334155');
+        drawRoundRect(ctx, x - 11, y + 14, 22, 16, 4); ctx.fillStyle = capG; ctx.fill();
 
         ctx.font = 'bold 12px ui-monospace, monospace';
-        ctx.fillStyle = isDark() ? '#fde047' : '#b45309';
+        ctx.fillStyle = bright > 0.15 ? (isDark() ? '#fde047' : '#b45309') : (isDark() ? '#94a3b8' : '#475569');
         ctx.textAlign = 'center';
-        ctx.fillText(labelText, x, y + 48);
+        ctx.fillText(label, x, y + 60);
         ctx.restore();
       }
 
-      // =====================================================================
-      // 3. RENDERERS FOR ALL 6 MACHINES
-      // =====================================================================
+      // 3D AA Battery with Metallic Cap & +/- Labels
+      function draw3DBattery(ctx, x, y, pol, volts) {
+        ctx.save();
+        ctx.fillStyle = isDark() ? 'rgba(0,0,0,0.45)' : 'rgba(15,23,42,0.16)';
+        drawRoundRect(ctx, x - 20, y - 34, 44, 74, 8); ctx.fill();
 
-      // --- UNITS 01 & 02: SINGLE-PHASE AC / DC GENERATOR ---
+        // Top positive nub
+        drawRoundRect(ctx, x - 8, y - 43, 16, 10, 3);
+        ctx.fillStyle = '#cbd5e1'; ctx.fill();
+
+        // Cylindrical 3D body
+        const g = ctx.createLinearGradient(x - 22, 0, x + 22, 0);
+        g.addColorStop(0, '#1e293b'); g.addColorStop(0.35, '#475569'); g.addColorStop(1, '#0f172a');
+        drawRoundRect(ctx, x - 22, y - 36, 44, 72, 8); ctx.fillStyle = g; ctx.fill();
+
+        // Colored top band (Gold/Red for positive side)
+        const topBand = pol > 0 ? '#ea580c' : '#2563eb';
+        drawRoundRect(ctx, x - 22, y - 36, 44, 24, 6); ctx.fillStyle = topBand; ctx.fill();
+
+        ctx.font = 'bold 15px ui-monospace, monospace'; ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center';
+        ctx.fillText(pol > 0 ? '+' : '−', x, y - 19);
+        ctx.fillText(pol > 0 ? '−' : '+', x, y + 26);
+        ctx.font = 'bold 11px ui-monospace, monospace'; ctx.fillStyle = '#fde047';
+        ctx.fillText(volts + 'V', x, y + 4);
+        ctx.restore();
+      }
+
+      // Cute 3D Fan Blades on Motor Shaft
+      function drawFanBlades(ctx, cx, cy, angle, r) {
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(angle);
+        for (let i = 0; i < 4; i++) {
+          ctx.rotate(Math.PI / 2);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(r * 0.6, -r * 0.42, r, -r * 0.1);
+          ctx.quadraticCurveTo(r * 0.7, r * 0.25, 0, 0);
+          ctx.fillStyle = i === 0 ? 'rgba(245, 158, 11, 0.75)' : 'rgba(56, 189, 248, 0.55)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 1; ctx.stroke();
+        }
+        ctx.beginPath(); ctx.arc(0, 0, 9, 0, Math.PI * 2); ctx.fillStyle = '#f8fafc'; ctx.fill();
+        ctx.restore();
+      }
+
+      function setMetrics(l1, v1, l2, v2, l3, v3) {
+        document.getElementById('m1Label').textContent = l1; document.getElementById('m1Val').textContent = v1;
+        document.getElementById('m2Label').textContent = l2; document.getElementById('m2Val').textContent = v2;
+        document.getElementById('m3Label').textContent = l3; document.getElementById('m3Val').textContent = v3;
+      }
+
+      // =====================================================================
+      // UNITS 01 & 02: 3D HAND-CRANK AC / DC GENERATOR
+      // =====================================================================
       function renderSingleGen(isDc) {
         const deg = ((state.phaseDeg % 360) + 360) % 360;
         const rad = (deg * Math.PI) / 180;
-        const B = state.fieldB;
-        const rpmScale = state.genRpm / 60;
-        const flux = B * Math.cos(rad);
+        const B = state.fieldB, rpmScale = state.genRpm / 60;
         const rawEmf = 12.0 * B * rpmScale * Math.sin(rad);
         const outVolt = isDc ? Math.abs(rawEmf) : rawEmf;
         const cutEff = Math.round(Math.abs(Math.sin(rad)) * 100);
         const powerW = (outVolt * outVolt) / 10;
 
-        // Telemetry
-        setMetrics(
-          '切割效率 |sin θ|', cutEff + '%',
-          '瞬時輸出電壓', (outVolt >= 0 ? '+' : '') + outVolt.toFixed(1) + ' V',
-          '燈泡發電功率', powerW.toFixed(1) + ' W'
-        );
-        const pill = document.getElementById('liveStatusPill');
-        if (state.genRpm === 0) pill.textContent = '靜止 (0 RPM)｜未切割磁力線';
-        else if (cutEff >= 80) pill.textContent = Math.sin(rad) >= 0 ? '⚡ 垂直切割峰值 (正向最大)' : (isDc ? '⚡ 換向器翻正峰值 (+)' : '⚡ 垂直切割峰值 (反向最大)');
-        else if (cutEff <= 20) pill.textContent = '平行擦過磁力線｜過零點 0V';
-        else pill.textContent = '斜向切割磁力線中';
+        setMetrics('切斷磁力風效率', cutEff + '%', '發出電壓', (outVolt >= 0 ? '+' : '') + outVolt.toFixed(1) + ' V', '燈泡亮度功率', powerW.toFixed(1) + ' W');
+        document.getElementById('liveStatusPill').textContent = state.genRpm === 0
+          ? '手停住了 (0 RPM)：沒有發電'
+          : (cutEff >= 80 ? '⚡ 垂直用力切過磁力風 → 燈泡最亮！' : (cutEff <= 20 ? '平行滑過磁力風 → 瞬間沒電 (0V)' : '斜斜切過磁力風 → 發電中'));
 
-        // Main Canvas
-        const cObj = prepCanvas(document.getElementById('mainCanvas'), 660, 440);
+        const cObj = prepCanvas(document.getElementById('mainCanvas'), 660, 445);
         if (cObj) {
-          const { ctx } = cObj;
-          const cx = 216, cy = 190;
-          const txtSub = isDark() ? '#94a3b8' : '#64748b';
+          const { ctx, w, h } = cObj;
+          drawBackdrop(ctx, w, h);
+          const cx = 216, cy = 195;
 
-          ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = txtSub; ctx.textAlign = 'center';
-          ctx.fillText('① 直流激磁電磁鐵 (N → S)', cx, 24);
-          ctx.fillText(isDc ? '② 半圓換向器＋電刷' : '② 雙滑環＋碳電刷', 474, 24);
-          ctx.fillText('③ 燈泡負載', 588, 24);
-
-          // B-Field lines
-          const lines = Math.max(3, Math.round(3 + B * 4.5));
+          // Animated Magnetic Wind Ribbons (N -> S)
+          const lines = Math.max(3, Math.round(3 + B * 4));
           for (let i = 0; i < lines; i++) {
-            const frac = lines === 1 ? 0.5 : i / (lines - 1);
-            const ly = (cy - 68) + frac * 136;
-            const bow = (frac - 0.5) * 14;
+            const ly = cy - 68 + (i / (lines - 1)) * 136;
             ctx.save();
-            ctx.beginPath(); ctx.moveTo(96, ly); ctx.quadraticCurveTo(cx, ly + bow, 336, ly);
-            ctx.strokeStyle = isDark() ? 'rgba(56,189,248,' + (0.2 + B * 0.18) + ')' : 'rgba(37,99,235,' + (0.22 + B * 0.18) + ')';
-            ctx.lineWidth = 1.4; ctx.setLineDash([6, 5]); ctx.stroke(); ctx.setLineDash([]);
-            const mx = cx - 40 + (i % 2) * 80, my = ly + bow * 0.7;
-            ctx.fillStyle = isDark() ? '#7dd3fc' : '#2563eb';
-            ctx.beginPath(); ctx.moveTo(mx + 5, my); ctx.lineTo(mx - 3, my - 3.5); ctx.lineTo(mx - 3, my + 3.5); ctx.closePath(); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(96, ly); ctx.lineTo(336, ly);
+            ctx.strokeStyle = isDark() ? 'rgba(56,189,248,' + (0.2 + B * 0.16) + ')' : 'rgba(37,99,235,' + (0.2 + B * 0.18) + ')';
+            ctx.lineWidth = 2; ctx.setLineDash([8, 6]);
+            ctx.lineDashOffset = -state.particleT * 28; ctx.stroke(); ctx.setLineDash([]);
             ctx.restore();
           }
 
-          drawMagnetBlock(ctx, 28, cy - 82, 68, 164, 'N', true, true, B);
-          drawMagnetBlock(ctx, 336, cy - 82, 68, 164, 'S', false, true, B);
+          draw3DMagnet(ctx, 28, cy - 82, 68, 164, 'N', true, true);
+          draw3DMagnet(ctx, 336, cy - 82, 68, 164, 'S', false, true);
 
-          // 2.5D Rotating Coil
+          // 3D Rotating Copper Coil with Specular Highlight
           const R = 70;
           const ax = cx + R * Math.cos(rad), ay = cy - R * Math.sin(rad);
           const bx = cx - R * Math.cos(rad), by = cy + R * Math.sin(rad);
-          const dx3 = 26, dy3 = -17;
-
-          ctx.save();
-          ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2);
-          ctx.strokeStyle = isDark() ? 'rgba(255,255,255,0.10)' : 'rgba(15,23,42,0.10)';
-          ctx.setLineDash([4, 4]); ctx.lineWidth = 1.2; ctx.stroke(); ctx.setLineDash([]);
-
-          ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
-          ctx.beginPath(); ctx.moveTo(ax + dx3, ay + dy3); ctx.lineTo(bx + dx3, by + dy3); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(cx, cy); ctx.lineTo(bx, by); ctx.stroke();
-
-          ctx.strokeStyle = '#ea580c'; ctx.lineWidth = 7;
-          ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax + dx3, ay + dy3); ctx.stroke();
-
-          ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 7;
-          ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + dx3, by + dy3); ctx.stroke();
-
-          if (state.genRpm > 0) {
-            const vx = -Math.sin(rad) * 34, vy = -Math.cos(rad) * 34;
-            drawArrow(ctx, ax, ay, ax + vx, ay + vy, '#d97706', 7, 2.3);
-            ctx.font = 'bold 11px ui-monospace, monospace'; ctx.fillStyle = '#d97706'; ctx.textAlign = 'center';
-            ctx.fillText('v', ax + vx * 1.28, ay + vy * 1.28 + 3);
-          }
-
-          const iSign = Math.sin(rad);
-          drawConductorNode(ctx, ax, ay, 'A', '#ea580c', Math.abs(iSign) > 0.15 && state.genRpm > 0 ? (iSign > 0 ? 'dot' : 'cross') : 'none', cx, cy);
-          drawConductorNode(ctx, bx, by, 'B', '#0284c7', Math.abs(iSign) > 0.15 && state.genRpm > 0 ? (iSign > 0 ? 'cross' : 'dot') : 'none', cx, cy);
-
-          ctx.beginPath(); ctx.arc(cx, cy, 7.5, 0, Math.PI * 2);
-          ctx.fillStyle = '#64748b'; ctx.fill();
-          ctx.restore();
-
-          // Slip Rings or Commutator
-          const ringX = 472, ringY1 = 152, ringY2 = 228;
-          ctx.save(); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2; ctx.setLineDash([3, 3]);
-          ctx.beginPath(); ctx.moveTo(cx + 8, cy); ctx.lineTo(ringX - 20, cy); ctx.stroke(); ctx.restore();
-
-          if (!isDc) {
-            // Dual Slip Rings
-            [[ringY1, '#ea580c', '滑環 1 (A)'], [ringY2, '#0284c7', '滑環 2 (B)']].forEach(function (r) {
-              ctx.save();
-              ctx.beginPath(); ctx.ellipse(ringX, r[0], 13, 21, 0, 0, Math.PI * 2);
-              ctx.fillStyle = 'rgba(245,158,11,0.12)'; ctx.fill();
-              ctx.strokeStyle = r[1]; ctx.lineWidth = 3.2; ctx.stroke();
-              ctx.font = 'bold 10px sans-serif'; ctx.fillStyle = txtSub; ctx.textAlign = 'center';
-              ctx.fillText(r[2], ringX, r[0] + 33);
-              ctx.restore();
-            });
-          } else {
-            // Split-Ring Commutator
-            ctx.save(); ctx.translate(ringX, cy); ctx.rotate(rad); ctx.lineWidth = 5.5;
-            ctx.strokeStyle = '#ea580c'; ctx.beginPath(); ctx.arc(0, 0, 22, 0.22, Math.PI - 0.22); ctx.stroke();
-            ctx.strokeStyle = '#0284c7'; ctx.beginPath(); ctx.arc(0, 0, 22, Math.PI + 0.22, Math.PI * 2 - 0.22); ctx.stroke();
-            ctx.restore();
-            ctx.font = 'bold 10px sans-serif'; ctx.fillStyle = txtSub; ctx.textAlign = 'center';
-            ctx.fillText('半圓換向器', ringX, cy + 48);
-          }
-
-          const bTopY = isDc ? cy - 28 : ringY1;
-          const bBotY = isDc ? cy + 28 : ringY2;
-          ctx.fillStyle = '#475569';
-          drawRoundRect(ctx, ringX + 16, bTopY - 7, 15, 14, 3); ctx.fill();
-          drawRoundRect(ctx, ringX + 16, bBotY - 7, 15, 14, 3); ctx.fill();
-
-          // External Load Loop
-          const bulbX = 588, bulbY = 190;
-          const active = Math.abs(outVolt) > 0.5;
-          const wCol = outVolt >= 0 ? '#10b981' : '#0284c7';
-          const topLoop = [[ringX + 31, bTopY], [bulbX, bTopY], [bulbX, bulbY - 32]];
-          const botLoop = [[bulbX, bulbY + 32], [bulbX, bBotY], [ringX + 31, bBotY]];
-          drawWire(ctx, topLoop, active, wCol, 2.8);
-          drawWire(ctx, botLoop, active, wCol, 2.8);
-          if (active) {
-            const pSpd = state.particleT * Math.max(0.3, Math.abs(outVolt) / 10);
-            drawParticles(ctx, topLoop, pSpd, 22, wCol, outVolt < 0, 3.3);
-            drawParticles(ctx, botLoop, pSpd, 22, wCol, outVolt < 0, 3.3);
-          }
-          drawLightBulb(ctx, bulbX, bulbY, Math.min(1, powerW / 18), (outVolt >= 0 ? '+' : '') + outVolt.toFixed(1) + 'V');
-
-          // Legend Footer
-          drawRoundRect(ctx, 24, 360, 612, 58, 10);
-          ctx.fillStyle = isDark() ? 'rgba(255,255,255,0.04)' : '#f8fafc';
-          ctx.fill();
-          ctx.strokeStyle = isDark() ? 'rgba(255,255,255,0.08)' : '#e2e8f0';
-          ctx.lineWidth = 1; ctx.stroke();
-          ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left';
-          ctx.fillStyle = '#ea580c'; ctx.fillText('● A 邊 (橘) / B 邊 (藍)：旋轉銅導線', 40, 383);
-          ctx.fillStyle = isDark() ? '#e2e8f0' : '#0f172a'; ctx.fillText('⊙ 電流射出螢幕   ⊗ 電流射入螢幕', 385, 383);
-          ctx.fillStyle = txtSub;
-          ctx.fillText(isDc
-            ? '換向器在 0° / 180° 切換接點 → 外部電流永遠同向流出 → 脈動直流電 (DC)'
-            : '90° / 270° 垂直切割磁力線效率 100% → 燈泡最亮；每轉半圈電流反轉 → 交流電 (AC)', 40, 404);
-        }
-
-        // Scope Canvas
-        const sObj = prepCanvas(document.getElementById('scopeCanvas'), 560, 440);
-        if (sObj) {
-          const { ctx } = sObj;
-          const padL = 50, padR = 16, plotW = 560 - padL - padR;
-          const y1 = 38, h1 = 164, y2 = 244, h2 = 164;
-          drawScopeGrid(ctx, padL, y1, plotW, h1, 8, 4);
-          drawScopeGrid(ctx, padL, y2, plotW, h2, 8, 4);
-
-          ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
-          ctx.fillStyle = '#38bdf8'; ctx.fillText(isDc ? 'CH1｜線圈內部交流感應電壓 (AC)' : 'CH1｜穿過線圈的磁通量 Φ = B·A·cos(θ)', padL, 24);
-          ctx.fillStyle = '#10b981'; ctx.fillText(isDc ? 'CH2｜換向器外部輸出電壓 (脈動 DC)' : 'CH2｜雙滑環輸出交流電壓 E = −N·dΦ/dt', padL, 230);
-
-          ctx.font = '10px ui-monospace, monospace'; ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'right';
-          ctx.fillText(isDc ? '+24V' : '+Φ', padL - 6, y1 + 18);
-          ctx.fillText('0', padL - 6, y1 + h1 / 2 + 4);
-          ctx.fillText(isDc ? '-24V' : '-Φ', padL - 6, y1 + h1 - 10);
-          ctx.fillText('+24V', padL - 6, y2 + 18); ctx.fillText('0V', padL - 6, y2 + h2 / 2 + 4); ctx.fillText('-24V', padL - 6, y2 + h2 - 10);
-
-          const samples = 360, maxV = 24;
-          ctx.save();
-          ctx.beginPath();
-          for (let i = 0; i <= samples; i++) {
-            const d = (i / samples) * 720;
-            const px = padL + (i / samples) * plotW;
-            const val1 = isDc
-              ? Math.max(-maxV, Math.min(maxV, 12.0 * B * rpmScale * Math.sin((d * Math.PI) / 180))) / maxV
-              : (B / 1.6) * Math.cos((d * Math.PI) / 180);
-            const py = y1 + h1 / 2 - val1 * (h1 * 0.42);
-            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-          }
-          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.4; ctx.stroke();
-
-          ctx.beginPath();
-          for (let i = 0; i <= samples; i++) {
-            const d = (i / samples) * 720;
-            const e = 12.0 * B * rpmScale * Math.sin((d * Math.PI) / 180);
-            const v = Math.max(-maxV, Math.min(maxV, isDc ? Math.abs(e) : e));
-            const px = padL + (i / samples) * plotW;
-            const py = y2 + h2 / 2 - (v / maxV) * (h2 * 0.42);
-            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-          }
-          ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.8; ctx.stroke();
-
-          const curX = padL + ((((state.phaseDeg % 720) + 720) % 720) / 720) * plotW;
-          ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.4;
-          ctx.beginPath(); ctx.moveTo(curX, y1); ctx.lineTo(curX, y1 + h1); ctx.moveTo(curX, y2); ctx.lineTo(curX, y2 + h2); ctx.stroke();
-          ctx.restore();
-        }
-      }
-
-      // --- UNIT 03: 3-PHASE AC GENERATOR ---
-      function renderThreePhaseGen() {
-        const deg = ((state.phaseDeg % 360) + 360) % 360;
-        const rad = (deg * Math.PI) / 180;
-        const B = state.fieldB;
-        const vU = 220 * B * Math.sin(rad);
-        const vV = 220 * B * Math.sin(rad - (2 * Math.PI) / 3);
-        const vW = 220 * B * Math.sin(rad - (4 * Math.PI) / 3);
-
-        setMetrics(
-          'U 相 (0°)', (vU >= 0 ? '+' : '') + Math.round(vU) + ' V',
-          'V 相 (−120°)', (vV >= 0 ? '+' : '') + Math.round(vV) + ' V',
-          'W 相 (−240°)', (vW >= 0 ? '+' : '') + Math.round(vW) + ' V'
-        );
-        document.getElementById('liveStatusPill').textContent = '三相總和恆定：Vu + Vv + Vw = 0V';
-
-        const cObj = prepCanvas(document.getElementById('mainCanvas'), 660, 440);
-        if (cObj) {
-          const { ctx } = cObj;
-          const cx = 330, cy = 220, Rstator = 152, Rcoil = 128;
-
-          // Stator Iron Ring
-          ctx.save();
-          ctx.beginPath(); ctx.arc(cx, cy, Rstator + 18, 0, Math.PI * 2);
-          ctx.fillStyle = isDark() ? '#171f2e' : '#e2e8f0'; ctx.fill();
-          ctx.strokeStyle = isDark() ? '#334155' : '#94a3b8'; ctx.lineWidth = 2; ctx.stroke();
-
-          ctx.beginPath(); ctx.arc(cx, cy, Rstator - 26, 0, Math.PI * 2);
-          ctx.fillStyle = isDark() ? '#0d111a' : '#ffffff'; ctx.fill();
-          ctx.strokeStyle = isDark() ? '#283347' : '#cbd5e1'; ctx.lineWidth = 1.6; ctx.stroke();
-          ctx.restore();
-
-          // 3 Stator Coil Pairs spaced 120 deg apart (U: Red, V: Emerald, W: Blue)
-          const phases = [
-            { name: 'U', ang: 0, val: vU / 220, col: '#ef4444' },
-            { name: 'V', ang: (2 * Math.PI) / 3, val: vV / 220, col: '#10b981' },
-            { name: 'W', ang: (4 * Math.PI) / 3, val: vW / 220, col: '#3b82f6' }
-          ];
-
-          for (let i = 0; i < 3; i++) {
-            const p = phases[i];
-            const intensity = Math.min(1, Math.abs(p.val));
-            // Pair of poles at ang - pi/2 and ang + pi/2
-            const a1 = p.ang - Math.PI / 2;
-            const a2 = a1 + Math.PI;
-            [[a1, p.name + '+'], [a2, p.name + '−']].forEach(function (pair) {
-              const px = cx + Math.cos(pair[0]) * Rcoil;
-              const py = cy + Math.sin(pair[0]) * Rcoil;
-              ctx.save();
-              ctx.beginPath(); ctx.arc(px, py, 20, 0, Math.PI * 2);
-              ctx.fillStyle = intensity > 0.25 ? p.col : (isDark() ? '#1e293b' : '#f1f5f9');
-              ctx.globalAlpha = intensity > 0.25 ? (0.35 + 0.65 * intensity) : 1;
-              ctx.fill();
-              ctx.globalAlpha = 1;
-              ctx.strokeStyle = p.col; ctx.lineWidth = 2.6; ctx.stroke();
-              ctx.font = 'bold 12px ui-monospace, monospace';
-              ctx.fillStyle = intensity > 0.45 ? '#ffffff' : p.col;
-              ctx.textAlign = 'center';
-              ctx.fillText(pair[1], px, py + 4);
-              ctx.restore();
-            });
-          }
-
-          // Rotating Electromagnet Rotor in Center
-          ctx.save();
-          ctx.translate(cx, cy);
-          ctx.rotate(rad - Math.PI / 2);
-
-          // Magnetic field halo around rotor
-          ctx.strokeStyle = isDark() ? 'rgba(56,189,248,0.30)' : 'rgba(37,99,235,0.22)';
-          ctx.lineWidth = 1.6; ctx.setLineDash([5, 5]);
-          ctx.beginPath(); ctx.ellipse(0, 0, 92, 54, 0, 0, Math.PI * 2); ctx.stroke();
-          ctx.setLineDash([]);
-
-          // Rotor Bar: Top Half N (Red), Bottom Half S (Blue)
-          drawRoundRect(ctx, -26, -78, 52, 78, 12);
-          ctx.fillStyle = '#e11d48'; ctx.fill();
-          drawRoundRect(ctx, -26, 0, 52, 78, 12);
-          ctx.fillStyle = '#2563eb'; ctx.fill();
-
-          // Excitation windings around rotor center
-          ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3.5;
-          for (let y = -20; y <= 20; y += 10) {
-            ctx.beginPath(); ctx.moveTo(-29, y); ctx.lineTo(29, y + 3); ctx.stroke();
-          }
-
-          ctx.font = 'bold 18px ui-monospace, monospace'; ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center';
-          ctx.fillText('N', 0, -42);
-          ctx.fillText('S', 0, 54);
-          ctx.restore();
-
-          // Center caption
-          ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = isDark() ? '#94a3b8' : '#475569'; ctx.textAlign = 'center';
-          ctx.fillText('旋轉電磁鐵掃過 U → V → W，發電線圈固定於外殼（定子）不需大電流電刷', cx, 422);
-        }
-
-        // Right 3-Phase Oscilloscope
-        const sObj = prepCanvas(document.getElementById('scopeCanvas'), 560, 440);
-        if (sObj) {
-          const { ctx } = sObj;
-          const padL = 48, padR = 16, padT = 36, padB = 34, gw = 560 - padL - padR, gh = 440 - padT - padB;
-          drawScopeGrid(ctx, padL, padT, gw, gh, 8, 4);
-          ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
-          ctx.fillStyle = '#ef4444'; ctx.fillText('■ U 相 (0°)', padL, 22);
-          ctx.fillStyle = '#10b981'; ctx.fillText('■ V 相 (−120°)', padL + 110, 22);
-          ctx.fillStyle = '#3b82f6'; ctx.fillText('■ W 相 (−240°)', padL + 245, 22);
-
-          const midY = padT + gh / 2, amp = gh * 0.39 * Math.min(1, B / 1.2);
-          const cols = ['#ef4444', '#10b981', '#3b82f6'];
-          const shifts = [0, 120, 240];
-          for (let c = 0; c < 3; c++) {
-            ctx.save(); ctx.beginPath();
-            for (let i = 0; i <= 360; i++) {
-              const d = i * 2;
-              const px = padL + (i / 360) * gw;
-              const py = midY - Math.sin(((d - shifts[c]) * Math.PI) / 180) * amp;
-              if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-            }
-            ctx.strokeStyle = cols[c]; ctx.lineWidth = 2.6; ctx.stroke(); ctx.restore();
-          }
-
-          const curX = padL + ((((state.phaseDeg % 720) + 720) % 720) / 720) * gw;
-          ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.4;
-          ctx.beginPath(); ctx.moveTo(curX, padT); ctx.lineTo(curX, padT + gh); ctx.stroke(); ctx.restore();
-        }
-      }
-
-      // --- UNIT 04: DC BRUSHED MOTOR ---
-      function renderDcMotor() {
-        const deg = ((state.phaseDeg % 360) + 360) % 360;
-        const rad = (deg * Math.PI) / 180;
-        const pol = state.dcPolarity;
-        const vScale = state.dcVolt / 12;
-        const torque = Math.abs(Math.sin(rad)) * vScale;
-        const rpm = Math.round(state.dcVolt * 120);
-
-        setMetrics(
-          '輸入直流電壓', (pol > 0 ? '+' : '−') + state.dcVolt + ' V',
-          '瞬時旋轉力矩', Math.round(torque * 100) + '%',
-          '旋轉方向 / 轉速', (pol > 0 ? '↻ 順時針 ' : '↺ 逆時針 ') + rpm + ' RPM'
-        );
-        document.getElementById('liveStatusPill').textContent = Math.abs(Math.sin(rad)) < 0.16
-          ? '⚡ 過換向點：半圓換向器反轉線圈電流！'
-          : (pol > 0 ? '左手定則推力：左邊向上 ↑、右邊向下 ↓' : '極性反接推力：左邊向下 ↓、右邊向上 ↑');
-
-        const cObj = prepCanvas(document.getElementById('mainCanvas'), 660, 440);
-        if (cObj) {
-          const { ctx } = cObj;
-          const cx = 228, cy = 195;
-          const txtSub = isDark() ? '#94a3b8' : '#64748b';
-
-          ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = txtSub; ctx.textAlign = 'center';
-          ctx.fillText('① 固定磁場＋載流線圈 (左手定則受力 F)', cx, 24);
-          ctx.fillText('② 半圓換向器', 474, 24);
-          ctx.fillText('③ 直流電池', 586, 24);
-
-          // B-Field lines N -> S
-          for (let i = 0; i < 6; i++) {
-            const ly = cy - 65 + i * 26;
-            ctx.save();
-            ctx.beginPath(); ctx.moveTo(96, ly); ctx.lineTo(356, ly);
-            ctx.strokeStyle = isDark() ? 'rgba(56,189,248,0.22)' : 'rgba(37,99,235,0.18)';
-            ctx.lineWidth = 1.3; ctx.setLineDash([6, 5]); ctx.stroke(); ctx.restore();
-          }
-          drawMagnetBlock(ctx, 28, cy - 80, 68, 160, 'N', true, false, 1.0);
-          drawMagnetBlock(ctx, 356, cy - 80, 68, 160, 'S', false, false, 1.0);
-
-          // Rotating Coil
-          const R = 72;
-          // Note: motor spins clockwise when pol > 0
-          const spinRad = pol > 0 ? -rad : rad;
-          const ax = cx + R * Math.cos(spinRad), ay = cy - R * Math.sin(spinRad);
-          const bx = cx - R * Math.cos(spinRad), by = cy + R * Math.sin(spinRad);
+          const dx3 = 26, dy3 = -18;
 
           ctx.save();
           ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2);
           ctx.strokeStyle = isDark() ? 'rgba(255,255,255,0.1)' : 'rgba(15,23,42,0.1)';
           ctx.setLineDash([4, 4]); ctx.stroke(); ctx.setLineDash([]);
 
-          ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 4;
-          ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+          // Back copper bar + arms
+          ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 4.5; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(ax + dx3, ay + dy3); ctx.lineTo(bx + dx3, by + dy3); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(cx, cy); ctx.lineTo(bx, by); ctx.stroke();
 
-          // Commutator rule: whichever side is on the LEFT (x < cx) always receives the same current direction!
-          const aOnLeft = ax < cx;
-          const leftSym = pol > 0 ? 'cross' : 'dot';
-          const rightSym = pol > 0 ? 'dot' : 'cross';
-          drawConductorNode(ctx, ax, ay, 'A', '#ea580c', aOnLeft ? leftSym : rightSym, cx, cy);
-          drawConductorNode(ctx, bx, by, 'B', '#0284c7', aOnLeft ? rightSym : leftSym, cx, cy);
+          // Side A (Glowing 3D Copper Bar)
+          ctx.strokeStyle = '#ea580c'; ctx.lineWidth = 9;
+          ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax + dx3, ay + dy3); ctx.stroke();
+          ctx.strokeStyle = '#fed7aa'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(ax, ay - 2); ctx.lineTo(ax + dx3, ay + dy3 - 2); ctx.stroke();
 
-          // Force Arrows F (Left-Hand Rule! Left side pushed UP, Right side pushed DOWN for CW)
-          const fLen = 40 * vScale;
-          const leftDir = pol > 0 ? -1 : 1; // -1 is UP on canvas
-          drawArrow(ctx, ax, ay, ax, ay + (aOnLeft ? leftDir : -leftDir) * fLen, '#10b981', 8, 3);
-          drawArrow(ctx, bx, by, bx, by + (aOnLeft ? -leftDir : leftDir) * fLen, '#10b981', 8, 3);
-          ctx.font = 'bold 12px ui-monospace, monospace'; ctx.fillStyle = '#10b981'; ctx.textAlign = 'center';
-          ctx.fillText('F', ax + 16, ay + (aOnLeft ? leftDir : -leftDir) * fLen);
-          ctx.fillText('F', bx + 16, by + (aOnLeft ? -leftDir : leftDir) * fLen);
+          // Side B (Glowing 3D Blue Bar)
+          ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 9;
+          ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + dx3, by + dy3); ctx.stroke();
+          ctx.strokeStyle = '#bae6fd'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(bx, by - 2); ctx.lineTo(bx + dx3, by + dy3 - 2); ctx.stroke();
 
-          ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2); ctx.fillStyle = '#64748b'; ctx.fill();
+          // Cute Hand-Crank Knob on Center Shaft!
+          const crankX = cx - 22 * Math.cos(rad), crankY = cy + 22 * Math.sin(rad);
+          ctx.strokeStyle = '#475569'; ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(crankX, crankY); ctx.stroke();
+          ctx.beginPath(); ctx.arc(crankX, crankY, 8, 0, Math.PI * 2); ctx.fillStyle = '#f59e0b'; ctx.fill();
+          ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2); ctx.fillStyle = '#cbd5e1'; ctx.fill();
+
+          // Big Clear Motion Arrow on Side A
+          if (state.genRpm > 0) {
+            const vx = -Math.sin(rad) * 34, vy = -Math.cos(rad) * 34;
+            drawArrow(ctx, ax, ay, ax + vx, ay + vy, '#d97706', 8, 2.8);
+          }
           ctx.restore();
 
-          // Split-Ring Commutator & Battery
-          const ringX = 474;
-          ctx.save(); ctx.translate(ringX, cy); ctx.rotate(-spinRad); ctx.lineWidth = 5.5;
-          ctx.strokeStyle = '#ea580c'; ctx.beginPath(); ctx.arc(0, 0, 22, 0.22, Math.PI - 0.22); ctx.stroke();
-          ctx.strokeStyle = '#0284c7'; ctx.beginPath(); ctx.arc(0, 0, 22, Math.PI + 0.22, Math.PI * 2 - 0.22); ctx.stroke();
-          ctx.restore();
+          // Slip Rings or Split-Ring Commutator
+          const ringX = 478, ringY1 = 152, ringY2 = 238;
+          if (!isDc) {
+            [[ringY1, '#ea580c', '銅滑環 1'], [ringY2, '#0284c7', '銅滑環 2']].forEach(function (r) {
+              ctx.save();
+              ctx.beginPath(); ctx.ellipse(ringX, r[0], 14, 22, 0, 0, Math.PI * 2);
+              ctx.fillStyle = 'rgba(245,158,11,0.15)'; ctx.fill();
+              ctx.strokeStyle = r[1]; ctx.lineWidth = 4; ctx.stroke();
+              ctx.font = 'bold 10px sans-serif'; ctx.fillStyle = isDark() ? '#94a3b8' : '#475569'; ctx.textAlign = 'center';
+              ctx.fillText(r[2], ringX, r[0] + 34); ctx.restore();
+            });
+          } else {
+            ctx.save(); ctx.translate(ringX, cy); ctx.rotate(rad); ctx.lineWidth = 6;
+            ctx.strokeStyle = '#ea580c'; ctx.beginPath(); ctx.arc(0, 0, 23, 0.24, Math.PI - 0.24); ctx.stroke();
+            ctx.strokeStyle = '#0284c7'; ctx.beginPath(); ctx.arc(0, 0, 23, Math.PI + 0.24, Math.PI * 2 - 0.24); ctx.stroke();
+            ctx.restore();
+            ctx.font = 'bold 10px sans-serif'; ctx.fillStyle = isDark() ? '#94a3b8' : '#475569'; ctx.textAlign = 'center';
+            ctx.fillText('半圓換向器', ringX, cy + 48);
+          }
 
-          // Brushes & Battery
-          const bTopY = cy - 28, bBotY = cy + 28, batX = 586;
-          ctx.fillStyle = '#475569';
+          const bTopY = isDc ? cy - 28 : ringY1, bBotY = isDc ? cy + 28 : ringY2;
+          ctx.fillStyle = '#334155';
           drawRoundRect(ctx, ringX + 16, bTopY - 7, 15, 14, 3); ctx.fill();
           drawRoundRect(ctx, ringX + 16, bBotY - 7, 15, 14, 3); ctx.fill();
 
-          const wCol = pol > 0 ? '#10b981' : '#f59e0b';
-          const topW = [[batX, cy - 16], [batX, bTopY], [ringX + 31, bTopY]];
-          const botW = [[ringX + 31, bBotY], [batX, bBotY], [batX, cy + 16]];
-          drawWire(ctx, topW, true, wCol, 2.8);
-          drawWire(ctx, botW, true, wCol, 2.8);
-          drawParticles(ctx, topW, state.particleT * vScale, 22, wCol, pol < 0, 3.2);
-          drawParticles(ctx, botW, state.particleT * vScale, 22, wCol, pol < 0, 3.2);
+          const bulbX = 590, bulbY = 195;
+          const active = Math.abs(outVolt) > 0.5, wCol = outVolt >= 0 ? '#10b981' : '#0284c7';
+          const topL = [[ringX + 31, bTopY], [bulbX, bTopY], [bulbX, bulbY - 32]];
+          const botL = [[bulbX, bulbY + 32], [bulbX, bBotY], [ringX + 31, bBotY]];
+          drawWire(ctx, topL, active, wCol); drawWire(ctx, botL, active, wCol);
+          if (active) {
+            const ps = state.particleT * Math.max(0.35, Math.abs(outVolt) / 9);
+            drawParticles(ctx, topL, ps, 24, '#fbbf24', outVolt < 0, 4.2);
+            drawParticles(ctx, botL, ps, 24, '#fbbf24', outVolt < 0, 4.2);
+          }
+          draw3DBulb(ctx, bulbX, bulbY, Math.min(1, powerW / 16), (outVolt >= 0 ? '+' : '') + outVolt.toFixed(1) + 'V');
 
-          // Battery Symbol
-          ctx.save();
-          ctx.strokeStyle = pol > 0 ? '#ef4444' : '#64748b'; ctx.lineWidth = 4;
-          ctx.beginPath(); ctx.moveTo(batX - 20, cy - 10); ctx.lineTo(batX + 20, cy - 10); ctx.stroke();
-          ctx.strokeStyle = pol < 0 ? '#ef4444' : '#64748b'; ctx.lineWidth = 5;
-          ctx.beginPath(); ctx.moveTo(batX - 11, cy + 10); ctx.lineTo(batX + 11, cy + 10); ctx.stroke();
-          ctx.font = 'bold 13px ui-monospace, monospace'; ctx.textAlign = 'center';
-          ctx.fillStyle = '#ef4444'; ctx.fillText(pol > 0 ? '+' : '−', batX + 28, cy - 6);
-          ctx.fillStyle = '#64748b'; ctx.fillText(pol > 0 ? '−' : '+', batX + 28, cy + 15);
-          ctx.fillStyle = txtSub; ctx.font = 'bold 11px sans-serif'; ctx.fillText(state.dcVolt + 'V 電池', batX, cy + 56);
-          ctx.restore();
-
-          // Legend
-          drawRoundRect(ctx, 24, 360, 612, 58, 10);
-          ctx.fillStyle = isDark() ? 'rgba(255,255,255,0.04)' : '#f8fafc'; ctx.fill();
+          drawRoundRect(ctx, 24, 372, 612, 50, 10);
+          ctx.fillStyle = isDark() ? 'rgba(255,255,255,0.04)' : '#ffffff'; ctx.fill();
           ctx.strokeStyle = isDark() ? 'rgba(255,255,255,0.08)' : '#e2e8f0'; ctx.stroke();
-          ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left';
-          ctx.fillStyle = '#10b981'; ctx.fillText('綠色箭頭 F：佛萊明左手定則磁力', 40, 383);
-          ctx.fillStyle = txtSub;
-          ctx.fillText('關鍵：無論 A 或 B 轉到左邊，換向器都讓「左邊電流方向固定」，確保轉矩永遠同一方向！', 40, 404);
+          ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = isDark() ? '#cbd5e1' : '#334155'; ctx.textAlign = 'center';
+          ctx.fillText(isDc
+            ? '發光的黃色電子球永遠沿同一方向衝進燈泡 → 這就是直流發電機！'
+            : '發光的黃色電子球每半圈就會掉頭來回跑 → 這就是交流發電機！', 330, 401);
         }
 
-        // Scope: Unidirectional Pulsating Torque
-        const sObj = prepCanvas(document.getElementById('scopeCanvas'), 560, 440);
+        const sObj = prepCanvas(document.getElementById('scopeCanvas'), 560, 445);
         if (sObj) {
           const { ctx } = sObj;
-          const padL = 50, padR = 16, plotW = 560 - padL - padR, y1 = 38, h1 = 164, y2 = 244, h2 = 164;
-          drawScopeGrid(ctx, padL, y1, plotW, h1, 8, 4);
-          drawScopeGrid(ctx, padL, y2, plotW, h2, 8, 4);
+          const padL = 50, padR = 16, gw = 560 - padL - padR, y1 = 38, h1 = 164, y2 = 246, h2 = 164;
+          drawScopeGrid(ctx, padL, y1, gw, h1, 8, 4); drawScopeGrid(ctx, padL, y2, gw, h2, 8, 4);
           ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
-          ctx.fillStyle = '#f59e0b'; ctx.fillText('CH1｜線圈 A 邊的電流方向（換向器每 180° 自動反轉）', padL, 24);
-          ctx.fillStyle = '#10b981'; ctx.fillText('CH2｜馬達輸出轉矩 τ（永遠維持同方向，持續旋轉！）', padL, 230);
+          ctx.fillStyle = '#38bdf8'; ctx.fillText(isDc ? '線圈裡原本的交流電 (來回跑)' : '穿過線圈的磁力線數量 Φ', padL, 24);
+          ctx.fillStyle = '#10b981'; ctx.fillText(isDc ? '換向器翻正後的直流電 (永遠正向！)' : '送去燈泡的交流電壓 E (高點最亮！)', padL, 232);
 
+          const maxV = 24;
           ctx.save(); ctx.beginPath();
-          for (let i = 0; i <= 360; i++) {
-            const d = i * 2;
-            const sq = Math.sin((d * Math.PI) / 180) >= 0 ? 1 : -1;
-            const px = padL + (i / 360) * plotW, py = y1 + h1 / 2 - sq * pol * (h1 * 0.36);
+          for (let i = 0; i <= 240; i++) {
+            const d = (i / 240) * 720, px = padL + (i / 240) * gw;
+            const v1 = isDc ? (12 * B * rpmScale * Math.sin((d * Math.PI) / 180)) / maxV : (B / 1.6) * Math.cos((d * Math.PI) / 180);
+            const py = y1 + h1 / 2 - Math.max(-1, Math.min(1, v1)) * (h1 * 0.42);
             if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
           }
-          ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.4; ctx.stroke();
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.4; ctx.stroke();
 
           ctx.beginPath();
-          for (let i = 0; i <= 360; i++) {
-            const d = i * 2;
-            const tq = Math.abs(Math.sin((d * Math.PI) / 180)) * vScale;
-            const px = padL + (i / 360) * plotW, py = y2 + h2 - 22 - tq * (h2 - 44);
+          for (let i = 0; i <= 240; i++) {
+            const d = (i / 240) * 720, e = 12 * B * rpmScale * Math.sin((d * Math.PI) / 180);
+            const v2 = Math.max(-maxV, Math.min(maxV, isDc ? Math.abs(e) : e));
+            const px = padL + (i / 240) * gw, py = y2 + h2 / 2 - (v2 / maxV) * (h2 * 0.42);
             if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
           }
-          ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.8; ctx.stroke();
-
-          const curX = padL + ((((state.phaseDeg % 720) + 720) % 720) / 720) * plotW;
-          ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.4;
+          ctx.strokeStyle = '#10b981'; ctx.lineWidth = 3; ctx.stroke();
+          const curX = padL + ((((state.phaseDeg % 720) + 720) % 720) / 720) * gw;
+          ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.setLineDash([3, 3]);
           ctx.beginPath(); ctx.moveTo(curX, y1); ctx.lineTo(curX, y1 + h1); ctx.moveTo(curX, y2); ctx.lineTo(curX, y2 + h2); ctx.stroke();
           ctx.restore();
         }
       }
 
-      // --- UNIT 05: 3-PHASE SQUIRREL-CAGE INDUCTION MOTOR ---
-      function renderSquirrelCage() {
-        const f = state.scimFreq;
-        const Ns = Math.round((120 * f) / 2); // 2-pole rotating field
-        const slip = state.scimZeroSlipDemo ? 0 : state.scimLoad;
-        const Nr = Math.round(Ns * (1 - slip));
-        const fieldRad = ((state.phaseDeg % 360) * Math.PI) / 180;
-        const rotorRad = ((state.scimRotorDeg % 360) * Math.PI) / 180;
+      // =====================================================================
+      // UNIT 03: 3D 3-PHASE POWER PLANT GENERATOR + 3 COLORED BULBS
+      // =====================================================================
+      function renderThreePhaseGen() {
+        const deg = ((state.phaseDeg % 360) + 360) % 360, rad = (deg * Math.PI) / 180, B = state.fieldB;
+        const vU = 220 * B * Math.sin(rad), vV = 220 * B * Math.sin(rad - (2 * Math.PI) / 3), vW = 220 * B * Math.sin(rad - (4 * Math.PI) / 3);
+        setMetrics('紅燈 U 相', Math.round(vU) + ' V', '綠燈 V 相', Math.round(vV) + ' V', '藍燈 W 相', Math.round(vW) + ' V');
+        document.getElementById('liveStatusPill').textContent = '三盞燈接力輪流亮 → 城市供電超平穩！';
 
-        setMetrics(
-          '旋轉磁場轉速 Ns', Ns + ' RPM',
-          '鼠籠轉子轉速 Nr', Nr + ' RPM',
-          '轉差率 s = (Ns−Nr)/Ns', (slip * 100).toFixed(1) + '%'
-        );
-        document.getElementById('liveStatusPill').textContent = state.scimZeroSlipDemo
-          ? '⚠ 假設零轉差 (Nr = Ns)：無相對切割 → 感應電流 0A → 零轉矩！'
-          : '旋轉磁場領先切割鼠籠 → 感應渦流受磁力拉著轉！';
-
-        const cObj = prepCanvas(document.getElementById('mainCanvas'), 660, 440);
+        const cObj = prepCanvas(document.getElementById('mainCanvas'), 660, 445);
         if (cObj) {
-          const { ctx } = cObj;
-          const cx = 330, cy = 205, Rstator = 154, Rcage = 88;
+          const { ctx, w, h } = cObj;
+          drawBackdrop(ctx, w, h);
+          const cx = 240, cy = 210;
+          draw3DStatorRing(ctx, cx, cy, 162, 114);
 
-          // Stator outer frame
-          ctx.save();
-          ctx.beginPath(); ctx.arc(cx, cy, Rstator + 18, 0, Math.PI * 2);
-          ctx.fillStyle = isDark() ? '#171f2e' : '#e2e8f0'; ctx.fill();
-          ctx.strokeStyle = isDark() ? '#334155' : '#94a3b8'; ctx.lineWidth = 2; ctx.stroke();
-
-          ctx.beginPath(); ctx.arc(cx, cy, Rstator - 26, 0, Math.PI * 2);
-          ctx.fillStyle = isDark() ? '#0d111a' : '#ffffff'; ctx.fill();
-          ctx.restore();
-
-          // 3-Phase Stator Windings (U/V/W) pulsing with 3-phase AC
-          const phCols = ['#ef4444', '#10b981', '#3b82f6'];
-          const phNames = ['U', 'V', 'W'];
-          for (let k = 0; k < 3; k++) {
-            const ang = (k * 2 * Math.PI) / 3 - Math.PI / 2;
-            const iVal = Math.sin(fieldRad - (k * 2 * Math.PI) / 3);
-            [[ang, phNames[k]], [ang + Math.PI, phNames[k] + "'"]].forEach(function (pair, idx) {
-              const px = cx + Math.cos(pair[0]) * (Rstator - 4);
-              const py = cy + Math.sin(pair[0]) * (Rstator - 4);
+          const phases = [
+            { name: 'U', ang: 0, val: vU / 220, col: '#ef4444' },
+            { name: 'V', ang: (2 * Math.PI) / 3, val: vV / 220, col: '#10b981' },
+            { name: 'W', ang: (4 * Math.PI) / 3, val: vW / 220, col: '#3b82f6' }
+          ];
+          for (let i = 0; i < 3; i++) {
+            const p = phases[i], bright = Math.min(1, Math.abs(p.val));
+            const a1 = p.ang - Math.PI / 2, a2 = a1 + Math.PI;
+            [a1, a2].forEach(function (a, k) {
+              const px = cx + Math.cos(a) * 136, py = cy + Math.sin(a) * 136;
               ctx.save();
-              ctx.beginPath(); ctx.arc(px, py, 16, 0, Math.PI * 2);
-              const active = (idx === 0 ? iVal : -iVal) > 0.1;
-              ctx.fillStyle = active ? phCols[k] : (isDark() ? '#1e293b' : '#f1f5f9');
-              ctx.fill();
-              ctx.strokeStyle = phCols[k]; ctx.lineWidth = 2.2; ctx.stroke();
-              ctx.font = 'bold 11px ui-monospace, monospace';
-              ctx.fillStyle = active ? '#ffffff' : phCols[k];
-              ctx.textAlign = 'center';
-              ctx.fillText(pair[1], px, py + 4);
+              ctx.beginPath(); ctx.arc(px, py, 20, 0, Math.PI * 2);
+              ctx.fillStyle = bright > 0.2 ? p.col : (isDark() ? '#1e293b' : '#ffffff'); ctx.fill();
+              ctx.strokeStyle = p.col; ctx.lineWidth = 3; ctx.stroke();
+              ctx.font = 'bold 12px ui-monospace, monospace'; ctx.fillStyle = bright > 0.2 ? '#ffffff' : p.col;
+              ctx.textAlign = 'center'; ctx.fillText(p.name + (k === 0 ? '+' : '−'), px, py + 4);
               ctx.restore();
             });
+            // Right-side 3 House Light Bulbs connected to U, V, W!
+            const by = 96 + i * 114;
+            drawWire(ctx, [[402, by], [520, by]], bright > 0.15, p.col, 3);
+            draw3DBulb(ctx, 560, by, bright, p.name + ' 相燈泡');
           }
 
-          // Rotating Magnetic Field Halo (Red N-side, Blue S-side)
-          ctx.save();
-          ctx.translate(cx, cy);
-          ctx.rotate(fieldRad);
-          const haloG = ctx.createLinearGradient(-115, 0, 115, 0);
-          haloG.addColorStop(0, 'rgba(225, 29, 72, 0.24)');
-          haloG.addColorStop(0.5, 'rgba(148, 163, 184, 0.04)');
-          haloG.addColorStop(1, 'rgba(37, 99, 235, 0.24)');
-          ctx.beginPath(); ctx.arc(0, 0, 118, 0, Math.PI * 2);
-          ctx.fillStyle = haloG; ctx.fill();
-
-          // Rotating Field Arrow B_rot
-          drawArrow(ctx, -98, 0, 98, 0, isDark() ? 'rgba(251,191,36,0.75)' : 'rgba(217,119,6,0.72)', 10, 2.4);
-          ctx.font = 'bold 13px ui-monospace, monospace';
-          ctx.fillStyle = '#e11d48'; ctx.textAlign = 'center'; ctx.fillText('N磁場', -96, -12);
-          ctx.fillStyle = '#2563eb'; ctx.fillText('S磁場', 96, -12);
+          // 3D Rotating Electromagnet Rotor
+          ctx.save(); ctx.translate(cx, cy); ctx.rotate(rad - Math.PI / 2);
+          ctx.fillStyle = isDark() ? 'rgba(0,0,0,0.45)' : 'rgba(15,23,42,0.18)';
+          drawRoundRect(ctx, -26, -78, 56, 160, 14); ctx.fill();
+          const rg = ctx.createLinearGradient(-28, -80, 28, 0); rg.addColorStop(0, '#fb7185'); rg.addColorStop(1, '#be123c');
+          drawRoundRect(ctx, -28, -80, 56, 80, 14); ctx.fillStyle = rg; ctx.fill();
+          const bg = ctx.createLinearGradient(-28, 0, 28, 80); bg.addColorStop(0, '#60a5fa'); bg.addColorStop(1, '#1d4ed8');
+          drawRoundRect(ctx, -28, 0, 56, 80, 14); ctx.fillStyle = bg; ctx.fill();
+          ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 4;
+          for (let y = -18; y <= 18; y += 9) { ctx.beginPath(); ctx.moveTo(-31, y); ctx.lineTo(31, y + 3); ctx.stroke(); }
+          ctx.font = 'bold 20px ui-monospace, monospace'; ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center';
+          ctx.fillText('N', 0, -40); ctx.fillText('S', 0, 56);
           ctx.restore();
-
-          // Squirrel-Cage Rotor (End Ring + 8 Shorted Copper Bars)
-          ctx.save();
-          ctx.beginPath(); ctx.arc(cx, cy, Rcage, 0, Math.PI * 2);
-          ctx.fillStyle = isDark() ? 'rgba(30,41,59,0.72)' : 'rgba(241,245,249,0.88)';
-          ctx.fill();
-          ctx.strokeStyle = '#d97706'; ctx.lineWidth = 4.5; ctx.stroke();
-
-          // 8 Rotor Bars around the cage
-          const bars = 8;
-          for (let b = 0; b < bars; b++) {
-            const ba = rotorRad + (b * 2 * Math.PI) / bars;
-            const bx = cx + Math.cos(ba) * (Rcage - 12);
-            const by = cy + Math.sin(ba) * (Rcage - 12);
-
-            // Induced current proportional to slip * cos(angle relative to B-field)
-            const relAng = ba - fieldRad;
-            const induced = state.scimZeroSlipDemo ? 0 : Math.cos(relAng) * (slip / 0.08);
-            const absI = Math.min(1, Math.abs(induced));
-
-            ctx.beginPath(); ctx.arc(bx, by, 9.5, 0, Math.PI * 2);
-            ctx.fillStyle = absI > 0.15 ? (induced > 0 ? '#f59e0b' : '#0ea5e9') : (isDark() ? '#334155' : '#cbd5e1');
-            ctx.fill();
-            ctx.strokeStyle = '#b45309'; ctx.lineWidth = 1.6; ctx.stroke();
-
-            if (absI > 0.18) {
-              ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.8;
-              if (induced > 0) {
-                ctx.beginPath(); ctx.arc(bx, by, 3, 0, Math.PI * 2); ctx.fill();
-              } else {
-                ctx.beginPath(); ctx.moveTo(bx - 3.5, by - 3.5); ctx.lineTo(bx + 3.5, by + 3.5);
-                ctx.moveTo(bx + 3.5, by - 3.5); ctx.lineTo(bx - 3.5, by + 3.5); ctx.stroke();
-              }
-              // Tangential Lorentz Force Arrow pulling the cage in field rotation direction!
-              const tx = -Math.sin(ba) * (18 * absI);
-              const ty = Math.cos(ba) * (18 * absI);
-              drawArrow(ctx, bx, by, bx + tx, by + ty, '#10b981', 6, 2);
-            }
-          }
-
-          // Center Shaft
-          ctx.beginPath(); ctx.arc(cx, cy, 18, 0, Math.PI * 2);
-          ctx.fillStyle = isDark() ? '#0f172a' : '#e2e8f0'; ctx.fill();
-          ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2; ctx.stroke();
-          ctx.font = 'bold 10px sans-serif'; ctx.fillStyle = isDark() ? '#e2e8f0' : '#0f172a'; ctx.textAlign = 'center';
-          ctx.fillText('鼠籠', cx, cy + 3.5);
-          ctx.restore();
-
-          // Bottom Caption
-          drawRoundRect(ctx, 24, 386, 612, 42, 10);
-          ctx.fillStyle = isDark() ? 'rgba(255,255,255,0.04)' : '#f8fafc'; ctx.fill();
-          ctx.strokeStyle = isDark() ? 'rgba(255,255,255,0.08)' : '#e2e8f0'; ctx.stroke();
-          ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
-          ctx.fillStyle = state.scimZeroSlipDemo ? '#ef4444' : (isDark() ? '#cbd5e1' : '#334155');
-          ctx.fillText(state.scimZeroSlipDemo
-            ? '⚠ 當鼠籠轉速 = 磁場轉速 (s=0%)，導條不再切割磁力線 → 感應電流消失、綠箭頭推力歸零！'
-            : '綠色切線箭頭＝感應電流受磁力推著鼠籠旋轉（轉子無電刷、無外接電線，極耐用！）', cx, 411);
         }
 
-        // Scope: 3-Phase Input + Speed Comparison Bar
-        const sObj = prepCanvas(document.getElementById('scopeCanvas'), 560, 440);
+        const sObj = prepCanvas(document.getElementById('scopeCanvas'), 560, 445);
         if (sObj) {
           const { ctx } = sObj;
-          const padL = 48, padR = 16, gw = 560 - padL - padR;
-          const y1 = 36, h1 = 178;
-          drawScopeGrid(ctx, padL, y1, gw, h1, 8, 4);
+          const padL = 48, padR = 16, padT = 38, gw = 560 - padL - padR, gh = 360;
+          drawScopeGrid(ctx, padL, padT, gw, gh, 8, 4);
           ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
-          ctx.fillStyle = '#f8fafc'; ctx.fillText('定子三相交流驅動電流（產生同步旋轉磁場 Ns）', padL, 22);
-
+          ctx.fillStyle = '#ef4444'; ctx.fillText('■ 紅燈 U (0°)', padL, 24);
+          ctx.fillStyle = '#10b981'; ctx.fillText('■ 綠燈 V (−120°)', padL + 115, 24);
+          ctx.fillStyle = '#3b82f6'; ctx.fillText('■ 藍燈 W (−240°)', padL + 250, 24);
           const cols = ['#ef4444', '#10b981', '#3b82f6'], shifts = [0, 120, 240];
           for (let c = 0; c < 3; c++) {
             ctx.save(); ctx.beginPath();
-            for (let i = 0; i <= 360; i++) {
-              const px = padL + (i / 360) * gw;
-              const py = y1 + h1 / 2 - Math.sin(((i * 2 - shifts[c]) * Math.PI) / 180) * (h1 * 0.38);
+            for (let i = 0; i <= 240; i++) {
+              const px = padL + (i / 240) * gw, py = padT + gh / 2 - Math.sin((((i / 240) * 720 - shifts[c]) * Math.PI) / 180) * (gh * 0.38);
               if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
             }
-            ctx.strokeStyle = cols[c]; ctx.lineWidth = 2.2; ctx.stroke(); ctx.restore();
+            ctx.strokeStyle = cols[c]; ctx.lineWidth = 2.8; ctx.stroke(); ctx.restore();
           }
           const curX = padL + ((((state.phaseDeg % 720) + 720) % 720) / 720) * gw;
           ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.setLineDash([3, 3]);
-          ctx.beginPath(); ctx.moveTo(curX, y1); ctx.lineTo(curX, y1 + h1); ctx.stroke(); ctx.restore();
-
-          // Bottom Panel: Visual Ns vs Nr Speed & Slip Bar
-          const by = 248;
-          drawRoundRect(ctx, padL, by, gw, 162, 10);
-          ctx.fillStyle = '#0a0f1a'; ctx.fill();
-          ctx.strokeStyle = 'rgba(255,255,255,0.10)'; ctx.stroke();
-
-          ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#fbbf24'; ctx.textAlign = 'left';
-          ctx.fillText('同步轉速 Ns（旋轉磁場）：' + Ns + ' RPM', padL + 16, by + 32);
-          ctx.fillStyle = '#1e293b'; drawRoundRect(ctx, padL + 16, by + 42, gw - 32, 20, 6); ctx.fill();
-          ctx.fillStyle = '#f59e0b'; drawRoundRect(ctx, padL + 16, by + 42, (gw - 32) * (Ns / 5400), 20, 6); ctx.fill();
-
-          ctx.fillStyle = '#34d399';
-          ctx.fillText('鼠籠轉子轉速 Nr（實際輸出）：' + Nr + ' RPM', padL + 16, by + 94);
-          ctx.fillStyle = '#1e293b'; drawRoundRect(ctx, padL + 16, by + 104, gw - 32, 20, 6); ctx.fill();
-          ctx.fillStyle = '#10b981'; drawRoundRect(ctx, padL + 16, by + 104, (gw - 32) * (Nr / 5400), 20, 6); ctx.fill();
-
-          ctx.font = 'bold 12px ui-monospace, monospace';
-          ctx.fillStyle = state.scimZeroSlipDemo ? '#f87171' : '#7dd3fc';
-          ctx.fillText('目前轉差率 s = ' + (slip * 100).toFixed(1) + '%  ｜  相對切割速度 ΔN = ' + (Ns - Nr) + ' RPM', padL + 16, by + 148);
+          ctx.beginPath(); ctx.moveTo(curX, padT); ctx.lineTo(curX, padT + gh); ctx.stroke(); ctx.restore();
         }
       }
 
-      // --- UNIT 06: PERMANENT MAGNET SYNCHRONOUS / BLDC MOTOR ---
-      function renderSyncMotor() {
-        const f = state.syncFreq, P = state.syncPoles;
-        const Ns = Math.round((120 * f) / P);
-        const rad = ((state.phaseDeg % 360) * Math.PI) / 180;
+      // =====================================================================
+      // UNIT 04: 3D DC BRUSHED MOTOR WITH SPINNING FAN & BIG PUSH ARROWS
+      // =====================================================================
+      function renderDcMotor() {
+        const deg = ((state.phaseDeg % 360) + 360) % 360, rad = (deg * Math.PI) / 180;
+        const pol = state.dcPolarity, vScale = state.dcVolt / 12, rpm = Math.round(state.dcVolt * 120);
+        setMetrics('電池電力', (pol > 0 ? '+' : '−') + state.dcVolt + ' V', '風扇轉向', pol > 0 ? '↻ 順時針吹風' : '↺ 逆時針反轉', '目前轉速', rpm + ' RPM');
+        document.getElementById('liveStatusPill').textContent = pol > 0 ? '左邊銅線被往上推 ↑、右邊被往下推 ↓！' : '電池反接 → 推力方向反過來，風扇倒轉！';
 
-        setMetrics(
-          '同步轉速 Ns = 120f/P', Ns + ' RPM',
-          '永磁轉子轉速 Nr', Ns + ' RPM',
-          '轉差率 s', '0.0%（完全鎖定）'
-        );
-        document.getElementById('liveStatusPill').textContent = '磁極異性相吸鎖定：Nr = Ns（零轉差・高效率）';
-
-        const cObj = prepCanvas(document.getElementById('mainCanvas'), 660, 440);
+        const cObj = prepCanvas(document.getElementById('mainCanvas'), 660, 445);
         if (cObj) {
-          const { ctx } = cObj;
-          const cx = 330, cy = 205, Rstator = 152;
+          const { ctx, w, h } = cObj;
+          drawBackdrop(ctx, w, h);
+          const cx = 230, cy = 198;
 
-          // Stator Ring
+          for (let i = 0; i < 6; i++) {
+            const ly = cy - 65 + i * 26;
+            ctx.save(); ctx.beginPath(); ctx.moveTo(106, ly); ctx.lineTo(354, ly);
+            ctx.strokeStyle = isDark() ? 'rgba(56,189,248,0.22)' : 'rgba(37,99,235,0.18)';
+            ctx.lineWidth = 1.6; ctx.setLineDash([6, 5]); ctx.stroke(); ctx.restore();
+          }
+          draw3DMagnet(ctx, 34, cy - 80, 72, 160, 'N', true, false);
+          draw3DMagnet(ctx, 354, cy - 80, 72, 160, 'S', false, false);
+
+          const R = 72, spinRad = pol > 0 ? -rad : rad;
+          const ax = cx + R * Math.cos(spinRad), ay = cy - R * Math.sin(spinRad);
+          const bx = cx - R * Math.cos(spinRad), by = cy + R * Math.sin(spinRad);
+
+          // Spinning Fan Blades behind coil so kids immediately see "this spins a fan!"
+          drawFanBlades(ctx, cx, cy, -spinRad, 58);
+
+          // Coil Arms + End Caps
           ctx.save();
-          ctx.beginPath(); ctx.arc(cx, cy, Rstator + 18, 0, Math.PI * 2);
-          ctx.fillStyle = isDark() ? '#171f2e' : '#e2e8f0'; ctx.fill();
-          ctx.strokeStyle = isDark() ? '#334155' : '#94a3b8'; ctx.lineWidth = 2; ctx.stroke();
-          ctx.beginPath(); ctx.arc(cx, cy, Rstator - 26, 0, Math.PI * 2);
-          ctx.fillStyle = isDark() ? '#0d111a' : '#ffffff'; ctx.fill();
+          ctx.strokeStyle = '#64748b'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+          ctx.beginPath(); ctx.arc(ax, ay, 12, 0, Math.PI * 2); ctx.fillStyle = '#ea580c'; ctx.fill();
+          ctx.beginPath(); ctx.arc(bx, by, 12, 0, Math.PI * 2); ctx.fillStyle = '#0284c7'; ctx.fill();
+
+          // Big Bold Kid-Friendly Push Arrows ("往上推！" / "往下推！")
+          const aOnLeft = ax < cx, fLen = 46 * vScale, leftDir = pol > 0 ? -1 : 1;
+          const aDir = aOnLeft ? leftDir : -leftDir;
+          const bDir = aOnLeft ? -leftDir : leftDir;
+          drawArrow(ctx, ax, ay, ax, ay + aDir * fLen, '#10b981', 10, 4);
+          drawArrow(ctx, bx, by, bx, by + bDir * fLen, '#10b981', 10, 4);
+
+          ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#10b981'; ctx.textAlign = 'center';
+          ctx.fillText(aDir < 0 ? '往上推！' : '往下推！', ax, ay + aDir * (fLen + 14));
+          ctx.fillText(bDir < 0 ? '往上推！' : '往下推！', bx, by + bDir * (fLen + 14));
           ctx.restore();
 
-          // 3-Phase Electronic Commutated Stator Coils
+          // Commutator + 3D AA Battery
+          const ringX = 482, batX = 588;
+          ctx.save(); ctx.translate(ringX, cy); ctx.rotate(-spinRad); ctx.lineWidth = 6;
+          ctx.strokeStyle = '#ea580c'; ctx.beginPath(); ctx.arc(0, 0, 22, 0.24, Math.PI - 0.24); ctx.stroke();
+          ctx.strokeStyle = '#0284c7'; ctx.beginPath(); ctx.arc(0, 0, 22, Math.PI + 0.24, Math.PI * 2 - 0.24); ctx.stroke();
+          ctx.restore();
+
+          const topW = [[batX, cy - 42], [batX, cy - 28], [ringX + 24, cy - 28]];
+          const botW = [[ringX + 24, cy + 28], [batX, cy + 28], [batX, cy + 36]];
+          const wCol = pol > 0 ? '#10b981' : '#f59e0b';
+          drawWire(ctx, topW, true, wCol); drawWire(ctx, botW, true, wCol);
+          drawParticles(ctx, topW, state.particleT * vScale, 24, '#fbbf24', pol < 0, 3.8);
+          draw3DBattery(ctx, batX, cy, pol, state.dcVolt);
+
+          drawRoundRect(ctx, 24, 372, 612, 50, 10);
+          ctx.fillStyle = isDark() ? 'rgba(255,255,255,0.04)' : '#ffffff'; ctx.fill();
+          ctx.strokeStyle = isDark() ? 'rgba(255,255,255,0.08)' : '#e2e8f0'; ctx.stroke();
+          ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = isDark() ? '#cbd5e1' : '#334155'; ctx.textAlign = 'center';
+          ctx.fillText('綠色大箭頭就像兩隻手一上一下轉方向盤，帶動中間的電風扇葉片呼呼轉！', 330, 401);
+        }
+
+        const sObj = prepCanvas(document.getElementById('scopeCanvas'), 560, 445);
+        if (sObj) {
+          const { ctx } = sObj;
+          const padL = 50, padR = 16, gw = 560 - padL - padR, y1 = 38, h1 = 164, y2 = 246, h2 = 164;
+          drawScopeGrid(ctx, padL, y1, gw, h1, 8, 4); drawScopeGrid(ctx, padL, y2, gw, h2, 8, 4);
+          ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+          ctx.fillStyle = '#f59e0b'; ctx.fillText('半圓換向器自動翻轉電流（每半圈切一次）', padL, 24);
+          ctx.fillStyle = '#10b981'; ctx.fillText('推著風扇轉的力量（永遠維持同一方向！）', padL, 232);
+          ctx.save(); ctx.beginPath();
+          for (let i = 0; i <= 240; i++) {
+            const sq = Math.sin(((i / 240) * 720 * Math.PI) / 180) >= 0 ? 1 : -1;
+            const px = padL + (i / 240) * gw, py = y1 + h1 / 2 - sq * pol * (h1 * 0.36);
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.6; ctx.stroke();
+          ctx.beginPath();
+          for (let i = 0; i <= 240; i++) {
+            const tq = Math.abs(Math.sin(((i / 240) * 720 * Math.PI) / 180)) * vScale;
+            const px = padL + (i / 240) * gw, py = y2 + h2 - 22 - tq * (h2 - 44);
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.strokeStyle = '#10b981'; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
+        }
+      }
+
+      // =====================================================================
+      // UNIT 05: 3D SQUIRREL-CAGE INDUCTION MOTOR ("HAMSTER WHEEL" CAGE!)
+      // =====================================================================
+      function renderSquirrelCage() {
+        const f = state.scimFreq, Ns = Math.round((120 * f) / 2);
+        const slip = state.scimZeroSlipDemo ? 0 : state.scimLoad, Nr = Math.round(Ns * (1 - slip));
+        const fieldRad = ((state.phaseDeg % 360) * Math.PI) / 180, rotorRad = ((state.scimRotorDeg % 360) * Math.PI) / 180;
+
+        setMetrics('外面旋轉磁場跑速 Ns', Ns + ' RPM', '裡面倉鼠銅籠跑速 Nr', Nr + ' RPM', '落後比例 (轉差率)', (slip * 100).toFixed(1) + '%');
+        document.getElementById('liveStatusPill').textContent = state.scimZeroSlipDemo
+          ? '⚠ 追上一樣快 (0%)：沒有拉扯力，銅籠沒力氣了！'
+          : '外面磁場先轉 → 隔空拉著裡面的「倉鼠銅籠」追著跑！';
+
+        const cObj = prepCanvas(document.getElementById('mainCanvas'), 660, 445);
+        if (cObj) {
+          const { ctx, w, h } = cObj;
+          drawBackdrop(ctx, w, h);
+          const cx = 330, cy = 200;
+          draw3DStatorRing(ctx, cx, cy, 174, 128);
+
+          // 3-Phase Outer Stator Coils
           const phCols = ['#ef4444', '#10b981', '#3b82f6'], phNames = ['U', 'V', 'W'];
           for (let k = 0; k < 3; k++) {
-            const ang = (k * 2 * Math.PI) / 3 - Math.PI / 2;
-            const iVal = Math.sin(rad - (k * 2 * Math.PI) / 3);
-            [[ang, phNames[k]], [ang + Math.PI, phNames[k] + "'"]].forEach(function (pair, idx) {
-              const px = cx + Math.cos(pair[0]) * (Rstator - 4);
-              const py = cy + Math.sin(pair[0]) * (Rstator - 4);
-              const on = (idx === 0 ? iVal : -iVal) > 0.1;
-              ctx.save();
-              ctx.beginPath(); ctx.arc(px, py, 16, 0, Math.PI * 2);
-              ctx.fillStyle = on ? phCols[k] : (isDark() ? '#1e293b' : '#f1f5f9'); ctx.fill();
-              ctx.strokeStyle = phCols[k]; ctx.lineWidth = 2.2; ctx.stroke();
-              ctx.font = 'bold 11px ui-monospace, monospace';
-              ctx.fillStyle = on ? '#ffffff' : phCols[k]; ctx.textAlign = 'center';
-              ctx.fillText(pair[1], px, py + 4);
-              ctx.restore();
+            const ang = (k * 2 * Math.PI) / 3 - Math.PI / 2, iVal = Math.sin(fieldRad - (k * 2 * Math.PI) / 3);
+            [[ang, phNames[k]], [ang + Math.PI, phNames[k]]].forEach(function (pair, idx) {
+              const px = cx + Math.cos(pair[0]) * 150, py = cy + Math.sin(pair[0]) * 150;
+              const active = (idx === 0 ? iVal : -iVal) > 0.1;
+              ctx.save(); ctx.beginPath(); ctx.arc(px, py, 16, 0, Math.PI * 2);
+              ctx.fillStyle = active ? phCols[k] : (isDark() ? '#1e293b' : '#ffffff'); ctx.fill();
+              ctx.strokeStyle = phCols[k]; ctx.lineWidth = 2.6; ctx.stroke();
+              ctx.font = 'bold 11px ui-monospace, monospace'; ctx.fillStyle = active ? '#ffffff' : phCols[k];
+              ctx.textAlign = 'center'; ctx.fillText(pair[1], px, py + 4); ctx.restore();
             });
           }
 
-          // Stator Rotating Field Poles (Outer N/S ring pulling Rotor S/N!)
-          ctx.save();
-          ctx.translate(cx, cy);
-          ctx.rotate(rad);
-
-          // Magnetic attraction arcs (Stator S pulls Rotor N, Stator N pulls Rotor S)
-          ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.4; ctx.setLineDash([4, 4]);
-          ctx.beginPath(); ctx.moveTo(-112, 0); ctx.lineTo(-74, 0); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(74, 0); ctx.lineTo(112, 0); ctx.stroke();
-          ctx.setLineDash([]);
-
-          // Stator Virtual Rotating Poles
+          // Rotating Outer Magnetic Field Ring (Red N / Blue S glowing arcs!)
+          ctx.save(); ctx.translate(cx, cy); ctx.rotate(fieldRad);
+          ctx.beginPath(); ctx.arc(0, 0, 118, -Math.PI * 0.35, Math.PI * 0.35);
+          ctx.strokeStyle = 'rgba(37, 99, 235, 0.55)'; ctx.lineWidth = 14; ctx.lineCap = 'round'; ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, 0, 118, Math.PI * 0.65, Math.PI * 1.35);
+          ctx.strokeStyle = 'rgba(225, 29, 72, 0.55)'; ctx.lineWidth = 14; ctx.lineCap = 'round'; ctx.stroke();
           ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
-          ctx.fillStyle = '#2563eb'; ctx.fillText('定子 S', -106, -12);
-          ctx.fillStyle = '#e11d48'; ctx.fillText('定子 N', 106, -12);
-
-          // Permanent Magnet Rotor (Locked in sync, slight load angle 8 deg behind)
-          ctx.rotate(-0.14);
-          drawRoundRect(ctx, -72, -26, 72, 52, 10);
-          ctx.fillStyle = '#e11d48'; ctx.fill();
-          drawRoundRect(ctx, 0, -26, 72, 52, 10);
-          ctx.fillStyle = '#2563eb'; ctx.fill();
-
-          ctx.font = 'bold 18px ui-monospace, monospace'; ctx.fillStyle = '#ffffff';
-          ctx.fillText('N', -36, 7);
-          ctx.fillText('S', 36, 7);
-          ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = isDark() ? '#fef08a' : '#0f172a';
-          ctx.fillText('永磁轉子', 0, -34);
+          ctx.fillStyle = '#e11d48'; ctx.fillText('旋轉 N', -102, 4);
+          ctx.fillStyle = '#2563eb'; ctx.fillText('旋轉 S', 102, 4);
           ctx.restore();
 
-          drawRoundRect(ctx, 24, 386, 612, 42, 10);
-          ctx.fillStyle = isDark() ? 'rgba(255,255,255,0.04)' : '#f8fafc'; ctx.fill();
+          // 3D Perspective Copper Squirrel-Cage ("Hamster Wheel"!)
+          ctx.save();
+          // Back Copper End-Ring (depth offset)
+          ctx.beginPath(); ctx.arc(cx + 12, cy - 10, 74, 0, Math.PI * 2);
+          ctx.strokeStyle = '#92400e'; ctx.lineWidth = 8; ctx.stroke();
+
+          // 8 3D Copper Bars connecting back ring to front ring
+          for (let b = 0; b < 8; b++) {
+            const ba = rotorRad + (b * 2 * Math.PI) / 8;
+            const fx = cx + Math.cos(ba) * 74, fy = cy + Math.sin(ba) * 74;
+            const bx = fx + 12, by = fy - 10;
+            const induced = state.scimZeroSlipDemo ? 0 : Math.cos(ba - fieldRad) * (slip / 0.08);
+            const absI = Math.min(1, Math.abs(induced));
+
+            // 3D Copper Bar
+            ctx.strokeStyle = absI > 0.2 ? '#fbbf24' : '#b45309'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(fx, fy); ctx.stroke();
+            ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(bx, by - 2); ctx.lineTo(fx, fy - 2); ctx.stroke();
+
+            // Green Pull Arrows pushing the cage around!
+            if (absI > 0.2) {
+              const tx = -Math.sin(ba) * (24 * absI), ty = Math.cos(ba) * (24 * absI);
+              drawArrow(ctx, fx, fy, fx + tx, fy + ty, '#10b981', 7, 2.8);
+            }
+          }
+
+          // Front Copper End-Ring with metallic specular sheen
+          const fg = ctx.createLinearGradient(cx - 74, cy - 74, cx + 74, cy + 74);
+          fg.addColorStop(0, '#fde68a'); fg.addColorStop(0.5, '#d97706'); fg.addColorStop(1, '#78350f');
+          ctx.beginPath(); ctx.arc(cx, cy, 74, 0, Math.PI * 2); ctx.strokeStyle = fg; ctx.lineWidth = 10; ctx.stroke();
+
+          // Center Metallic Hub
+          ctx.beginPath(); ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+          ctx.fillStyle = isDark() ? '#1e293b' : '#f1f5f9'; ctx.fill();
+          ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2; ctx.stroke();
+          ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = isDark() ? '#f8fafc' : '#0f172a'; ctx.textAlign = 'center';
+          ctx.fillText('倉鼠銅籠', cx, cy + 4);
+          ctx.restore();
+
+          drawRoundRect(ctx, 24, 384, 612, 46, 10);
+          ctx.fillStyle = isDark() ? 'rgba(255,255,255,0.04)' : '#ffffff'; ctx.fill();
           ctx.strokeStyle = isDark() ? 'rgba(255,255,255,0.08)' : '#e2e8f0'; ctx.stroke();
-          ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = isDark() ? '#cbd5e1' : '#334155'; ctx.textAlign = 'center';
-          ctx.fillText('定子旋轉磁場（S / N）像磁鐵牽引一樣緊緊吸住永磁轉子（N / S），無電刷、零轉差、效率最高！', cx, 411);
+          ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillStyle = state.scimZeroSlipDemo ? '#ef4444' : (isDark() ? '#cbd5e1' : '#334155');
+          ctx.fillText(state.scimZeroSlipDemo
+            ? '⚠ 追上一樣快了！沒有相對切割，綠色推力箭頭全部消失！'
+            : '看紅藍旋轉磁場在外面領跑，綠色箭頭就會隔空推著立體倉鼠銅籠一直轉！', 330, 411);
         }
 
-        // Right Scope: 3-Phase Inverter Waveforms + Speed Formula Card
-        const sObj = prepCanvas(document.getElementById('scopeCanvas'), 560, 440);
+        const sObj = prepCanvas(document.getElementById('scopeCanvas'), 560, 445);
         if (sObj) {
           const { ctx } = sObj;
-          const padL = 48, padR = 16, gw = 560 - padL - padR, y1 = 36, h1 = 186;
+          const padL = 48, padR = 16, gw = 560 - padL - padR, y1 = 36, h1 = 175;
           drawScopeGrid(ctx, padL, y1, gw, h1, 8, 4);
-          ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
-          ctx.fillStyle = '#f8fafc'; ctx.fillText('電子變頻器送入定子的三相電流（頻率 f = ' + f + ' Hz）', padL, 22);
-
+          ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#f8fafc'; ctx.textAlign = 'left';
+          ctx.fillText('外面三組線圈輪流通電（造出旋轉磁場！）', padL, 22);
           const cols = ['#ef4444', '#10b981', '#3b82f6'], shifts = [0, 120, 240];
-          const cycles = Math.max(1, (f / 60) * 2);
           for (let c = 0; c < 3; c++) {
             ctx.save(); ctx.beginPath();
-            for (let i = 0; i <= 360; i++) {
-              const px = padL + (i / 360) * gw;
-              const py = y1 + h1 / 2 - Math.sin((i / 360) * cycles * Math.PI * 2 - (shifts[c] * Math.PI) / 180 - rad) * (h1 * 0.38);
+            for (let i = 0; i <= 240; i++) {
+              const px = padL + (i / 240) * gw, py = y1 + h1 / 2 - Math.sin((((i / 240) * 720 - shifts[c]) * Math.PI) / 180) * (h1 * 0.38);
               if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
             }
             ctx.strokeStyle = cols[c]; ctx.lineWidth = 2.4; ctx.stroke(); ctx.restore();
           }
 
-          // Bottom Formula Breakdown Box
-          const by = 252;
-          drawRoundRect(ctx, padL, by, gw, 158, 10);
-          ctx.fillStyle = '#0a0f1a'; ctx.fill();
-          ctx.strokeStyle = 'rgba(255,255,255,0.10)'; ctx.stroke();
+          const by = 248;
+          drawRoundRect(ctx, padL, by, gw, 164, 10);
+          ctx.fillStyle = '#070b12'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.stroke();
+          ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#fbbf24'; ctx.textAlign = 'left';
+          ctx.fillText('🐇 外面旋轉磁場跑速 Ns：' + Ns + ' RPM', padL + 16, by + 34);
+          ctx.fillStyle = '#1e293b'; drawRoundRect(ctx, padL + 16, by + 44, gw - 32, 20, 6); ctx.fill();
+          ctx.fillStyle = '#f59e0b'; drawRoundRect(ctx, padL + 16, by + 44, (gw - 32) * (Ns / 5400), 20, 6); ctx.fill();
 
-          ctx.font = 'bold 13px sans-serif'; ctx.fillStyle = '#38bdf8'; ctx.textAlign = 'left';
-          ctx.fillText('同步轉速公式（高中 / 電工機械必考）：', padL + 16, by + 34);
-          ctx.font = 'bold 17px ui-monospace, monospace'; ctx.fillStyle = '#ffffff';
-          ctx.fillText('Ns = 120×f / P = 120×' + f + ' / ' + P + ' = ' + Ns + ' RPM', padL + 16, by + 74);
-          ctx.font = '12px sans-serif'; ctx.fillStyle = '#94a3b8';
-          ctx.fillText('• 頻率 f 越高 → 旋轉磁場越快 → 馬達越快', padL + 16, by + 110);
-          ctx.fillText('• 極數 P 越多（2 極 → 4 極）→ 轉速減半、扭力加倍', padL + 16, by + 136);
+          ctx.fillStyle = '#34d399'; ctx.fillText('🐢 裡面倉鼠銅籠跑速 Nr：' + Nr + ' RPM', padL + 16, by + 98);
+          ctx.fillStyle = '#1e293b'; drawRoundRect(ctx, padL + 16, by + 108, gw - 32, 20, 6); ctx.fill();
+          ctx.fillStyle = '#10b981'; drawRoundRect(ctx, padL + 16, by + 108, (gw - 32) * (Nr / 5400), 20, 6); ctx.fill();
+
+          ctx.font = 'bold 12px ui-monospace, monospace'; ctx.fillStyle = state.scimZeroSlipDemo ? '#f87171' : '#7dd3fc';
+          ctx.fillText('兩者速度差 = ' + (Ns - Nr) + ' RPM（轉差率 ' + (slip * 100).toFixed(1) + '%）', padL + 16, by + 150);
         }
       }
 
       // =====================================================================
-      // 4. UI BUILDER & UNIT SWITCHING
+      // UNIT 06: 3D PERMANENT MAGNET SYNCHRONOUS / BLDC MOTOR
       // =====================================================================
-      function setMetrics(l1, v1, l2, v2, l3, v3) {
-        document.getElementById('m1Label').textContent = l1;
-        document.getElementById('m1Val').textContent = v1;
-        document.getElementById('m2Label').textContent = l2;
-        document.getElementById('m2Val').textContent = v2;
-        document.getElementById('m3Label').textContent = l3;
-        document.getElementById('m3Val').textContent = v3;
-      }
+      function renderSyncMotor() {
+        const f = state.syncFreq, P = state.syncPoles, Ns = Math.round((120 * f) / P);
+        const rad = ((state.phaseDeg % 360) * Math.PI) / 180;
+        setMetrics('外面磁場轉速 Ns', Ns + ' RPM', '裡面磁鐵轉速 Nr', Ns + ' RPM', '落後比例 (轉差率)', '0%（緊緊黏著！）');
+        document.getElementById('liveStatusPill').textContent = '🧲 異性相吸緊鎖：外面轉多快，裡面磁鐵就轉多快！';
 
-      function buildUnitControls(unit) {
-        const wrap = document.getElementById('unitControls');
-        if (unit === 'gen_ac' || unit === 'gen_dc') {
-          wrap.innerHTML =
-            '<div class="inset-box px-3 py-1.5 flex items-center gap-2">' +
-              '<span class="muted">電磁鐵激磁 B</span>' +
-              '<input id="uFieldSlider" type="range" min="0.3" max="1.6" step="0.1" value="' + state.fieldB + '" class="clean-slider w-24" />' +
-              '<span id="uFieldVal" class="mono font-bold text-rose-600 w-10">' + state.fieldB.toFixed(1) + 'T</span>' +
-            '</div>' +
-            '<div class="inset-box px-3 py-1.5 flex items-center gap-2">' +
-              '<span class="muted">轉速 ω</span>' +
-              '<input id="uRpmSlider" type="range" min="0" max="140" step="10" value="' + state.genRpm + '" class="clean-slider w-24" />' +
-              '<span id="uRpmVal" class="mono font-bold text-blue-600 w-14">' + state.genRpm + ' RPM</span>' +
-            '</div>' +
-            '<div class="flex items-center gap-1">' +
-              '<button class="btn u-snap" data-deg="0">0° 零切</button>' +
-              '<button class="btn u-snap" data-deg="90">90° 最大</button>' +
-              '<button class="btn u-snap" data-deg="180">180° 零切</button>' +
-              '<button class="btn u-snap" data-deg="270">270° 反向</button>' +
-            '</div>';
-          document.getElementById('uFieldSlider').addEventListener('input', function (e) {
-            state.fieldB = parseFloat(e.target.value);
-            document.getElementById('uFieldVal').textContent = state.fieldB.toFixed(1) + 'T';
-          });
-          document.getElementById('uRpmSlider').addEventListener('input', function (e) {
-            state.genRpm = parseInt(e.target.value, 10);
-            document.getElementById('uRpmVal').textContent = state.genRpm + ' RPM';
-          });
-          wrap.querySelectorAll('.u-snap').forEach(function (b) {
-            b.addEventListener('click', function () {
-              setPlaying(false);
-              state.phaseDeg = parseInt(b.getAttribute('data-deg'), 10);
-              renderCurrentUnit();
+        const cObj = prepCanvas(document.getElementById('mainCanvas'), 660, 445);
+        if (cObj) {
+          const { ctx, w, h } = cObj;
+          drawBackdrop(ctx, w, h);
+          const cx = 330, cy = 200;
+          draw3DStatorRing(ctx, cx, cy, 172, 126);
+
+          const phCols = ['#ef4444', '#10b981', '#3b82f6'], phNames = ['U', 'V', 'W'];
+          for (let k = 0; k < 3; k++) {
+            const ang = (k * 2 * Math.PI) / 3 - Math.PI / 2, iVal = Math.sin(rad - (k * 2 * Math.PI) / 3);
+            [[ang, phNames[k]], [ang + Math.PI, phNames[k]]].forEach(function (pair, idx) {
+              const px = cx + Math.cos(pair[0]) * 148, py = cy + Math.sin(pair[0]) * 148;
+              const on = (idx === 0 ? iVal : -iVal) > 0.1;
+              ctx.save(); ctx.beginPath(); ctx.arc(px, py, 16, 0, Math.PI * 2);
+              ctx.fillStyle = on ? phCols[k] : (isDark() ? '#1e293b' : '#ffffff'); ctx.fill();
+              ctx.strokeStyle = phCols[k]; ctx.lineWidth = 2.6; ctx.stroke();
+              ctx.font = 'bold 11px ui-monospace, monospace'; ctx.fillStyle = on ? '#ffffff' : phCols[k];
+              ctx.textAlign = 'center'; ctx.fillText(pair[1], px, py + 4); ctx.restore();
             });
-          });
-        } else if (unit === 'gen_3ph') {
-          wrap.innerHTML =
-            '<div class="inset-box px-3 py-1.5 flex items-center gap-2">' +
-              '<span class="muted">轉子激磁強度 B</span>' +
-              '<input id="uFieldSlider" type="range" min="0.4" max="1.4" step="0.1" value="' + state.fieldB + '" class="clean-slider w-28" />' +
-              '<span id="uFieldVal" class="mono font-bold text-rose-600 w-10">' + state.fieldB.toFixed(1) + 'T</span>' +
-            '</div>' +
-            '<span class="muted">觀察：中央 N/S 磁鐵每轉一圈，依序讓紅 (U) → 綠 (V) → 藍 (W) 三組定子線圈達到電壓高峰。</span>';
-          document.getElementById('uFieldSlider').addEventListener('input', function (e) {
-            state.fieldB = parseFloat(e.target.value);
-            document.getElementById('uFieldVal').textContent = state.fieldB.toFixed(1) + 'T';
-          });
-        } else if (unit === 'mot_dc') {
-          wrap.innerHTML =
-            '<div class="inset-box px-3 py-1.5 flex items-center gap-2">' +
-              '<span class="muted">電池電壓</span>' +
-              '<input id="uDcVolt" type="range" min="3" max="24" step="1" value="' + state.dcVolt + '" class="clean-slider w-28" />' +
-              '<span id="uDcVoltVal" class="mono font-bold text-emerald-600 w-10">' + state.dcVolt + 'V</span>' +
-            '</div>' +
-            '<button id="uDcRevBtn" class="btn ' + (state.dcPolarity < 0 ? 'amber' : '') + '">⇄ 反轉電池正負極（觀察反轉）</button>';
-          document.getElementById('uDcVolt').addEventListener('input', function (e) {
-            state.dcVolt = parseInt(e.target.value, 10);
-            document.getElementById('uDcVoltVal').textContent = state.dcVolt + 'V';
-          });
-          document.getElementById('uDcRevBtn').addEventListener('click', function () {
-            state.dcPolarity *= -1;
-            this.classList.toggle('amber', state.dcPolarity < 0);
-          });
-        } else if (unit === 'mot_scim') {
-          wrap.innerHTML =
-            '<div class="inset-box px-3 py-1.5 flex items-center gap-2">' +
-              '<span class="muted">電源頻率 f</span>' +
-              '<input id="uScimFreq" type="range" min="20" max="90" step="5" value="' + state.scimFreq + '" class="clean-slider w-24" />' +
-              '<span id="uScimFreqVal" class="mono font-bold text-blue-600 w-12">' + state.scimFreq + ' Hz</span>' +
-            '</div>' +
-            '<div class="inset-box px-3 py-1.5 flex items-center gap-2">' +
-              '<span class="muted">負載阻力 (轉差率)</span>' +
-              '<input id="uScimLoad" type="range" min="2" max="15" step="1" value="' + Math.round(state.scimLoad * 100) + '" class="clean-slider w-24" />' +
-              '<span id="uScimLoadVal" class="mono font-bold text-amber-600 w-9">' + Math.round(state.scimLoad * 100) + '%</span>' +
-            '</div>' +
-            '<button id="uZeroSlipBtn" class="btn ' + (state.scimZeroSlipDemo ? 'amber' : '') + '">' +
-              (state.scimZeroSlipDemo ? '✔ 取消「假設同步」恢復運轉' : '🧪 實驗：假設轉子同步 (s=0%)') +
-            '</button>';
-          document.getElementById('uScimFreq').addEventListener('input', function (e) {
-            state.scimFreq = parseInt(e.target.value, 10);
-            document.getElementById('uScimFreqVal').textContent = state.scimFreq + ' Hz';
-          });
-          document.getElementById('uScimLoad').addEventListener('input', function (e) {
-            state.scimZeroSlipDemo = false;
-            state.scimLoad = parseInt(e.target.value, 10) / 100;
-            document.getElementById('uScimLoadVal').textContent = Math.round(state.scimLoad * 100) + '%';
-            buildUnitControls('mot_scim');
-          });
-          document.getElementById('uZeroSlipBtn').addEventListener('click', function () {
-            state.scimZeroSlipDemo = !state.scimZeroSlipDemo;
-            buildUnitControls('mot_scim');
-          });
-        } else if (unit === 'mot_sync') {
-          wrap.innerHTML =
-            '<div class="inset-box px-3 py-1.5 flex items-center gap-2">' +
-              '<span class="muted">變頻器頻率 f</span>' +
-              '<input id="uSyncFreq" type="range" min="15" max="90" step="5" value="' + state.syncFreq + '" class="clean-slider w-28" />' +
-              '<span id="uSyncFreqVal" class="mono font-bold text-blue-600 w-12">' + state.syncFreq + ' Hz</span>' +
-            '</div>' +
-            '<div class="flex items-center gap-1.5">' +
-              '<span class="muted">磁極數 P：</span>' +
-              '<button id="uPole2" class="btn ' + (state.syncPoles === 2 ? 'primary' : '') + '">2 極 (高速)</button>' +
-              '<button id="uPole4" class="btn ' + (state.syncPoles === 4 ? 'primary' : '') + '">4 極 (轉速減半)</button>' +
-            '</div>';
-          document.getElementById('uSyncFreq').addEventListener('input', function (e) {
-            state.syncFreq = parseInt(e.target.value, 10);
-            document.getElementById('uSyncFreqVal').textContent = state.syncFreq + ' Hz';
-          });
-          document.getElementById('uPole2').addEventListener('click', function () { state.syncPoles = 2; buildUnitControls('mot_sync'); });
-          document.getElementById('uPole4').addEventListener('click', function () { state.syncPoles = 4; buildUnitControls('mot_sync'); });
-        } else if (unit === 'mot_special') {
-          wrap.innerHTML =
-            '<button id="uSpecStep" class="btn ' + (state.specType === 'stepper' ? 'primary' : '') + '">1. 步進馬達（開迴路脈衝）</button>' +
-            '<button id="uSpecServo" class="btn ' + (state.specType === 'servo' ? 'primary' : '') + '">2. 伺服馬達（閉迴路手臂）</button>' +
-            (state.specType === 'stepper'
-              ? '<button id="uStepPrev" class="btn">↺ −1 步</button>' +
-                '<button id="uStepNext" class="btn emerald">↻ +1 步 (+30°)</button>' +
-                '<button id="uStepAuto" class="btn ' + (state.stepAuto ? 'amber' : '') + '">自動步進：' + (state.stepAuto ? '開' : '關') + '</button>'
-              : '<div class="inset-box px-3 py-1.5 flex items-center gap-2"><span class="muted">目標角度</span><input id="uServoAng" type="range" min="0" max="180" step="5" value="' + state.servoTarget + '" class="clean-slider w-32" /><span id="uServoVal" class="mono font-bold text-blue-600 w-10">' + state.servoTarget + '°</span></div>' +
-                '<button id="uSrv0" class="btn">0°</button><button id="uSrv90" class="btn">90°</button><button id="uSrv180" class="btn">180°</button>');
-          document.getElementById('uSpecStep').onclick = function () { state.specType = 'stepper'; buildUnitControls('mot_special'); };
-          document.getElementById('uSpecServo').onclick = function () { state.specType = 'servo'; buildUnitControls('mot_special'); };
-          if (state.specType === 'stepper') {
-            document.getElementById('uStepPrev').onclick = function () { state.stepAuto = false; state.stepIndex--; buildUnitControls('mot_special'); };
-            document.getElementById('uStepNext').onclick = function () { state.stepAuto = false; state.stepIndex++; buildUnitControls('mot_special'); };
-            document.getElementById('uStepAuto').onclick = function () { state.stepAuto = !state.stepAuto; buildUnitControls('mot_special'); };
-          } else {
-            document.getElementById('uServoAng').oninput = function (e) { state.servoTarget = +e.target.value; document.getElementById('uServoVal').textContent = state.servoTarget + '°'; };
-            document.getElementById('uSrv0').onclick = function () { state.servoTarget = 0; buildUnitControls('mot_special'); };
-            document.getElementById('uSrv90').onclick = function () { state.servoTarget = 90; buildUnitControls('mot_special'); };
-            document.getElementById('uSrv180').onclick = function () { state.servoTarget = 180; buildUnitControls('mot_special'); };
           }
+
+          // Visible Glowing Magnetic Attraction Beams ("N 吸 S!")
+          ctx.save(); ctx.translate(cx, cy); ctx.rotate(rad);
+          // Outer virtual S (left) & N (right) pulling inner N (left) & S (right)
+          ctx.strokeStyle = '#10b981'; ctx.lineWidth = 3.5; ctx.setLineDash([5, 4]);
+          ctx.beginPath(); ctx.moveTo(-116, 0); ctx.lineTo(-78, 0); ctx.moveTo(78, 0); ctx.lineTo(116, 0); ctx.stroke(); ctx.setLineDash([]);
+          ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillStyle = '#2563eb'; ctx.fillText('外 S 吸住→', -98, -14);
+          ctx.fillStyle = '#e11d48'; ctx.fillText('←吸住 外 N', 98, -14);
+
+          // 3D Permanent Magnet Rotor
+          ctx.rotate(-0.10);
+          ctx.fillStyle = isDark() ? 'rgba(0,0,0,0.45)' : 'rgba(15,23,42,0.18)';
+          drawRoundRect(ctx, -74, -26, 152, 58, 12); ctx.fill();
+          const rg = ctx.createLinearGradient(-76, -28, 0, 28); rg.addColorStop(0, '#fb7185'); rg.addColorStop(1, '#be123c');
+          drawRoundRect(ctx, -76, -28, 76, 56, 12); ctx.fillStyle = rg; ctx.fill();
+          const bg = ctx.createLinearGradient(0, -28, 76, 28); bg.addColorStop(0, '#60a5fa'); bg.addColorStop(1, '#1d4ed8');
+          drawRoundRect(ctx, 0, -28, 76, 56, 12); ctx.fillStyle = bg; ctx.fill();
+          ctx.font = 'bold 20px ui-monospace, monospace'; ctx.fillStyle = '#ffffff';
+          ctx.fillText('N', -38, 8); ctx.fillText('S', 38, 8);
+          ctx.restore();
+
+          drawRoundRect(ctx, 24, 384, 612, 46, 10);
+          ctx.fillStyle = isDark() ? 'rgba(255,255,255,0.04)' : '#ffffff'; ctx.fill();
+          ctx.strokeStyle = isDark() ? 'rgba(255,255,255,0.08)' : '#e2e8f0'; ctx.stroke();
+          ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = isDark() ? '#cbd5e1' : '#334155'; ctx.textAlign = 'center';
+          ctx.fillText('就像拿磁鐵隔著桌子拖動另一塊磁鐵：緊緊吸住同步轉，電動車最省電！', 330, 411);
+        }
+
+        const sObj = prepCanvas(document.getElementById('scopeCanvas'), 560, 445);
+        if (sObj) {
+          const { ctx } = sObj;
+          const padL = 48, padR = 16, gw = 560 - padL - padR, y1 = 36, h1 = 186;
+          drawScopeGrid(ctx, padL, y1, gw, h1, 8, 4);
+          ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#f8fafc'; ctx.textAlign = 'left';
+          ctx.fillText('變頻器送入的三相電流（頻率 f = ' + f + ' Hz）', padL, 22);
+          const cols = ['#ef4444', '#10b981', '#3b82f6'], shifts = [0, 120, 240], cycles = Math.max(1, (f / 60) * 2);
+          for (let c = 0; c < 3; c++) {
+            ctx.save(); ctx.beginPath();
+            for (let i = 0; i <= 240; i++) {
+              const px = padL + (i / 240) * gw, py = y1 + h1 / 2 - Math.sin((i / 240) * cycles * Math.PI * 2 - (shifts[c] * Math.PI) / 180 - rad) * (h1 * 0.38);
+              if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.strokeStyle = cols[c]; ctx.lineWidth = 2.4; ctx.stroke(); ctx.restore();
+          }
+          const by = 252;
+          drawRoundRect(ctx, padL, by, gw, 160, 10);
+          ctx.fillStyle = '#070b12'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.stroke();
+          ctx.font = 'bold 13px sans-serif'; ctx.fillStyle = '#38bdf8'; ctx.textAlign = 'left';
+          ctx.fillText('同步轉速公式小抄：', padL + 16, by + 34);
+          ctx.font = 'bold 17px ui-monospace, monospace'; ctx.fillStyle = '#ffffff';
+          ctx.fillText('Ns = 120×' + f + ' / ' + P + ' = ' + Ns + ' RPM', padL + 16, by + 74);
+          ctx.font = '12px sans-serif'; ctx.fillStyle = '#94a3b8';
+          ctx.fillText('• 頻率調高 → 像踩油門，車子馬上加速', padL + 16, by + 110);
+          ctx.fillText('• 磁極變多 (2→4極) → 轉速減半、但爬坡更有力！', padL + 16, by + 136);
         }
       }
 
+      // =====================================================================
+      // UNIT 07: 3D STEPPER GEAR & ROBOTIC ARM SERVO
+      // =====================================================================
       function renderSpecialMotor() {
         const isStep = state.specType === 'stepper';
-        const cObj = prepCanvas(document.getElementById('mainCanvas'), 660, 440);
-        const sObj = prepCanvas(document.getElementById('scopeCanvas'), 560, 440);
+        const cObj = prepCanvas(document.getElementById('mainCanvas'), 660, 445);
+        const sObj = prepCanvas(document.getElementById('scopeCanvas'), 560, 445);
 
         if (isStep) {
-          const activePhase = ((state.stepIndex % 4) + 4) % 4;
-          const phaseNames = ['A 相', 'B 相', 'C 相', 'D 相'];
+          const activePhase = ((state.stepIndex % 4) + 4) % 4, phaseNames = ['A 磁鐵', 'B 磁鐵', 'C 磁鐵', 'D 磁鐵'];
           const angleDeg = (((state.stepIndex * 30) % 360) + 360) % 360;
-          setMetrics('目前激磁線圈', phaseNames[activePhase], '累計步數 / 步距角', state.stepIndex + ' 步 (30°/步)', '轉子精準角度', angleDeg + '°');
-          document.getElementById('liveStatusPill').textContent = '每送 1 個數位脈衝 → 齒輪轉子精準前進 1 格！';
+          setMetrics('亮燈吸住的磁鐵', phaseNames[activePhase], '已走步數', state.stepIndex + ' 步 (每步 30°)', '目前角度', angleDeg + '°');
+          document.getElementById('liveStatusPill').textContent = '送 1 個脈衝 → 齒輪精準跳 1 格！';
 
           if (cObj) {
-            const { ctx } = cObj;
-            const cx = 330, cy = 205;
-            // Stator Outer Metallic Ring
-            ctx.save();
-            ctx.beginPath(); ctx.arc(cx, cy, 152, 0, Math.PI * 2);
-            ctx.fillStyle = isDark() ? '#171f2e' : '#e2e8f0'; ctx.fill();
-            ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2; ctx.stroke();
-            ctx.beginPath(); ctx.arc(cx, cy, 114, 0, Math.PI * 2);
-            ctx.fillStyle = isDark() ? '#0d111a' : '#ffffff'; ctx.fill();
+            const { ctx, w, h } = cObj;
+            drawBackdrop(ctx, w, h);
+            const cx = 330, cy = 200;
+            draw3DStatorRing(ctx, cx, cy, 166, 114);
 
-            // 4 Stator Poles (A top, B right, C bottom, D left)
-            const cols = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6'];
-            const labels = ['A', 'B', 'C', 'D'];
+            const cols = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6'], labels = ['A', 'B', 'C', 'D'];
             for (let p = 0; p < 4; p++) {
-              const ang = -Math.PI / 2 + (p * Math.PI) / 2;
-              const px = cx + Math.cos(ang) * 130, py = cy + Math.sin(ang) * 130;
-              const on = p === activePhase;
+              const ang = -Math.PI / 2 + (p * Math.PI) / 2, px = cx + Math.cos(ang) * 140, py = cy + Math.sin(ang) * 140, on = p === activePhase;
+              ctx.save();
+              if (on) { ctx.shadowColor = cols[p]; ctx.shadowBlur = 16; }
               ctx.beginPath(); ctx.arc(px, py, 22, 0, Math.PI * 2);
-              ctx.fillStyle = on ? cols[p] : (isDark() ? '#1e293b' : '#f8fafc'); ctx.fill();
-              ctx.strokeStyle = cols[p]; ctx.lineWidth = on ? 3 : 2; ctx.stroke();
-              ctx.font = 'bold 14px ui-monospace, monospace'; ctx.fillStyle = on ? '#ffffff' : cols[p];
-              ctx.textAlign = 'center'; ctx.fillText(labels[p], px, py + 5);
+              ctx.fillStyle = on ? cols[p] : (isDark() ? '#1e293b' : '#ffffff'); ctx.fill();
+              ctx.strokeStyle = cols[p]; ctx.lineWidth = 3; ctx.stroke();
+              ctx.shadowBlur = 0;
+              ctx.font = 'bold 15px ui-monospace, monospace'; ctx.fillStyle = on ? '#ffffff' : cols[p];
+              ctx.textAlign = 'center'; ctx.fillText(labels[p], px, py + 5); ctx.restore();
             }
 
-            // 6-Tooth Metallic Gear Rotor
-            ctx.translate(cx, cy);
-            ctx.rotate((angleDeg * Math.PI) / 180);
+            // 3D Machined Gear Rotor
+            ctx.save(); ctx.translate(cx, cy); ctx.rotate((angleDeg * Math.PI) / 180);
             ctx.beginPath();
             for (let t = 0; t < 12; t++) {
               const a1 = (t * Math.PI) / 6 - 0.14, a2 = (t * Math.PI) / 6 + 0.14;
-              const rOuter = 82, rInner = 60;
-              if (t === 0) ctx.moveTo(Math.cos(a1) * rInner, Math.sin(a1) * rInner);
-              else ctx.lineTo(Math.cos(a1) * rInner, Math.sin(a1) * rInner);
-              ctx.lineTo(Math.cos(a1 + 0.04) * rOuter, Math.sin(a1 + 0.04) * rOuter);
-              ctx.lineTo(Math.cos(a2 - 0.04) * rOuter, Math.sin(a2 - 0.04) * rOuter);
-              ctx.lineTo(Math.cos(a2) * rInner, Math.sin(a2) * rInner);
+              if (t === 0) ctx.moveTo(Math.cos(a1) * 62, Math.sin(a1) * 62);
+              else ctx.lineTo(Math.cos(a1) * 62, Math.sin(a1) * 62);
+              ctx.lineTo(Math.cos(a1 + 0.04) * 86, Math.sin(a1 + 0.04) * 86);
+              ctx.lineTo(Math.cos(a2 - 0.04) * 86, Math.sin(a2 - 0.04) * 86);
+              ctx.lineTo(Math.cos(a2) * 62, Math.sin(a2) * 62);
             }
             ctx.closePath();
-            const rg = ctx.createRadialGradient(-15, -15, 8, 0, 0, 82);
-            rg.addColorStop(0, '#94a3b8'); rg.addColorStop(1, '#334155');
-            ctx.fillStyle = rg; ctx.fill();
-            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.stroke();
-
-            // Pointer arrow on rotor
-            drawArrow(ctx, 0, 0, 0, -54, '#fde047', 9, 3.5);
+            const rg = ctx.createRadialGradient(-18, -18, 6, 0, 0, 86);
+            rg.addColorStop(0, '#cbd5e1'); rg.addColorStop(0.5, '#64748b'); rg.addColorStop(1, '#1e293b');
+            ctx.fillStyle = rg; ctx.fill(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.stroke();
+            drawArrow(ctx, 0, 0, 0, -56, '#fde047', 10, 4);
             ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.fillStyle = '#f8fafc'; ctx.fill();
             ctx.restore();
 
-            drawRoundRect(ctx, 24, 382, 612, 44, 10);
-            ctx.fillStyle = isDark() ? 'rgba(255,255,255,0.04)' : '#f8fafc'; ctx.fill();
+            drawRoundRect(ctx, 24, 384, 612, 46, 10);
+            ctx.fillStyle = isDark() ? 'rgba(255,255,255,0.04)' : '#ffffff'; ctx.fill();
             ctx.strokeStyle = isDark() ? 'rgba(255,255,255,0.08)' : '#e2e8f0'; ctx.stroke();
-            ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = isDark() ? '#cbd5e1' : '#334155'; ctx.textAlign = 'center';
-            ctx.fillText('步進馬達：A→B→C→D 輪流激磁吸住齒輪轉子，送幾個脈衝就精準走幾格（3D 列印機必備）！', 330, 408);
+            ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = isDark() ? '#cbd5e1' : '#334155'; ctx.textAlign = 'center';
+            ctx.fillText('按上方「+1 步」按鈕：A→B→C→D 輪流亮燈吸住齒輪，一格一格走超精準！', 330, 411);
           }
 
           if (sObj) {
             const { ctx } = sObj;
-            const padL = 54, gw = 486;
-            const ys = [42, 136, 230, 324], cols = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6'], names = ['A 相', 'B 相', 'C 相', 'D 相'];
+            const padL = 54, gw = 486, ys = [42, 136, 230, 324], cols = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6'], names = ['A 相', 'B 相', 'C 相', 'D 相'];
             for (let p = 0; p < 4; p++) {
               drawScopeGrid(ctx, padL, ys[p], gw, 64, 8, 2);
-              ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = cols[p]; ctx.textAlign = 'right';
-              ctx.fillText(names[p], padL - 8, ys[p] + 36);
+              ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = cols[p]; ctx.textAlign = 'right'; ctx.fillText(names[p], padL - 8, ys[p] + 36);
               ctx.save(); ctx.beginPath();
               for (let s = 0; s < 8; s++) {
-                const hi = (s % 4) === p;
-                const x1 = padL + (s / 8) * gw, x2 = padL + ((s + 1) / 8) * gw;
-                const py = hi ? ys[p] + 12 : ys[p] + 52;
-                if (s === 0) ctx.moveTo(x1, py); else ctx.lineTo(x1, py);
-                ctx.lineTo(x2, py);
+                const hi = (s % 4) === p, x1 = padL + (s / 8) * gw, x2 = padL + ((s + 1) / 8) * gw, py = hi ? ys[p] + 12 : ys[p] + 52;
+                if (s === 0) ctx.moveTo(x1, py); else ctx.lineTo(x1, py); ctx.lineTo(x2, py);
               }
               ctx.strokeStyle = cols[p]; ctx.lineWidth = 2.6; ctx.stroke(); ctx.restore();
             }
@@ -1922,53 +1312,53 @@
             ctx.beginPath(); ctx.moveTo(curX, 34); ctx.lineTo(curX, 396); ctx.stroke(); ctx.restore();
           }
         } else {
-          // Servo Motor (Closed-loop robotic arm + PWM 1ms..2ms)
-          const err = state.servoTarget - state.servoCurrent;
-          const pulseMs = 1.0 + (state.servoTarget / 180) * 1.0;
-          setMetrics('PWM 脈衝寬度', pulseMs.toFixed(2) + ' ms', '目標 / 目前角度', state.servoTarget + '° / ' + Math.round(state.servoCurrent) + '°', '閉迴路誤差', Math.abs(err) < 1 ? '0°（已精準鎖定）' : err.toFixed(0) + '° 修正中');
-          document.getElementById('liveStatusPill').textContent = Math.abs(err) < 1 ? '✔ 閉迴路編碼器回饋：精準鎖定 ' + state.servoTarget + '°！' : '⚡ 偵測到角度誤差，自動驅動追至目標角！';
+          // 3D Articulated Robotic Arm with Gripper Claw!
+          const err = state.servoTarget - state.servoCurrent, pulseMs = 1.0 + (state.servoTarget / 180) * 1.0;
+          setMetrics('指令脈衝寬度', pulseMs.toFixed(2) + ' ms', '目標 / 目前角度', state.servoTarget + '° / ' + Math.round(state.servoCurrent) + '°', '定位狀態', Math.abs(err) < 1 ? '✔ 精準停好！' : '自動修正中...');
+          document.getElementById('liveStatusPill').textContent = Math.abs(err) < 1 ? '✔ 機器手臂已精準停在 ' + state.servoTarget + '°！' : '🤖 眼睛看到還沒對準，正在自動追上目標！';
 
           if (cObj) {
-            const { ctx } = cObj;
-            const cx = 330, cy = 265;
-            // Protractor arc 0..180 deg
+            const { ctx, w, h } = cObj;
+            drawBackdrop(ctx, w, h);
+            const cx = 330, cy = 270;
             ctx.save();
-            ctx.beginPath(); ctx.arc(cx, cy, 155, Math.PI, 0);
-            ctx.strokeStyle = isDark() ? 'rgba(148,163,184,0.25)' : '#cbd5e1'; ctx.lineWidth = 2; ctx.stroke();
+            ctx.beginPath(); ctx.arc(cx, cy, 160, Math.PI, 0);
+            ctx.strokeStyle = isDark() ? 'rgba(148,163,184,0.28)' : '#cbd5e1'; ctx.lineWidth = 2; ctx.stroke();
             for (let a = 0; a <= 180; a += 30) {
               const r = Math.PI - (a * Math.PI) / 180;
               ctx.font = 'bold 11px ui-monospace, monospace'; ctx.fillStyle = isDark() ? '#94a3b8' : '#64748b'; ctx.textAlign = 'center';
-              ctx.fillText(a + '°', cx + Math.cos(r) * 175, cy - Math.sin(r) * 175 + 4);
+              ctx.fillText(a + '°', cx + Math.cos(r) * 180, cy - Math.sin(r) * 180 + 4);
             }
-
-            // Target ghost line
+            // Target Flag
             const tRad = Math.PI - (state.servoTarget * Math.PI) / 180;
-            ctx.strokeStyle = '#f59e0b'; ctx.setLineDash([5, 4]); ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(tRad) * 150, cy - Math.sin(tRad) * 150); ctx.stroke(); ctx.setLineDash([]);
+            ctx.strokeStyle = '#f59e0b'; ctx.setLineDash([5, 4]); ctx.lineWidth = 2.4;
+            ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(tRad) * 155, cy - Math.sin(tRad) * 155); ctx.stroke(); ctx.setLineDash([]);
 
-            // 3D Servo Housing Box
-            drawRoundRect(ctx, cx - 54, cy - 20, 108, 76, 12);
-            ctx.fillStyle = '#1e293b'; ctx.fill(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.stroke();
+            // 3D Servo Base
+            const bg = ctx.createLinearGradient(cx - 58, cy - 20, cx + 58, cy + 60);
+            bg.addColorStop(0, '#334155'); bg.addColorStop(1, '#0f172a');
+            drawRoundRect(ctx, cx - 58, cy - 18, 116, 78, 14); ctx.fillStyle = bg; ctx.fill();
+            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.stroke();
             ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = '#7dd3fc'; ctx.textAlign = 'center';
-            ctx.fillText('伺服馬達＋編碼器', cx, cy + 44);
+            ctx.fillText('伺服馬達＋角度眼', cx, cy + 44);
 
-            // 3D Robotic Arm pivoting to servoCurrent
+            // 3D Robotic Arm + Claw
             const cRad = Math.PI - (state.servoCurrent * Math.PI) / 180;
-            ctx.translate(cx, cy);
-            ctx.rotate(-cRad);
-            drawRoundRect(ctx, -14, -14, 156, 28, 14);
-            const ag = ctx.createLinearGradient(0, -14, 0, 14);
-            ag.addColorStop(0, '#38bdf8'); ag.addColorStop(1, '#0284c7');
-            ctx.fillStyle = ag; ctx.fill();
-            ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.fillStyle = '#f8fafc'; ctx.fill();
-            ctx.beginPath(); ctx.arc(128, 0, 7, 0, Math.PI * 2); ctx.fillStyle = '#fde047'; ctx.fill();
+            ctx.translate(cx, cy); ctx.rotate(-cRad);
+            const ag = ctx.createLinearGradient(0, -15, 0, 15); ag.addColorStop(0, '#60a5fa'); ag.addColorStop(1, '#1d4ed8');
+            drawRoundRect(ctx, -14, -15, 146, 30, 15); ctx.fillStyle = ag; ctx.fill();
+            // Cute Gripper Claw at tip!
+            ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(128, -8); ctx.lineTo(148, -18); ctx.lineTo(156, -8); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(128, 8); ctx.lineTo(148, 18); ctx.lineTo(156, 8); ctx.stroke();
+            ctx.beginPath(); ctx.arc(0, 0, 11, 0, Math.PI * 2); ctx.fillStyle = '#f8fafc'; ctx.fill();
             ctx.restore();
 
-            drawRoundRect(ctx, 24, 382, 612, 44, 10);
-            ctx.fillStyle = isDark() ? 'rgba(255,255,255,0.04)' : '#f8fafc'; ctx.fill();
+            drawRoundRect(ctx, 24, 384, 612, 46, 10);
+            ctx.fillStyle = isDark() ? 'rgba(255,255,255,0.04)' : '#ffffff'; ctx.fill();
             ctx.strokeStyle = isDark() ? 'rgba(255,255,255,0.08)' : '#e2e8f0'; ctx.stroke();
-            ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = isDark() ? '#cbd5e1' : '#334155'; ctx.textAlign = 'center';
-            ctx.fillText('拖動「目標角度」滑桿：控制器送出 1.0~2.0ms PWM 脈衝，內部編碼器閉迴路回饋鎖定角度！', 330, 408);
+            ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = isDark() ? '#cbd5e1' : '#334155'; ctx.textAlign = 'center';
+            ctx.fillText('拖動「目標角度」滑桿，看機器手臂夾爪怎麼精準停在虛線目標上！', 330, 411);
           }
 
           if (sObj) {
@@ -1976,59 +1366,105 @@
             const padL = 50, gw = 492, y1 = 46, h1 = 176;
             drawScopeGrid(ctx, padL, y1, gw, h1, 8, 4);
             ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#38bdf8'; ctx.textAlign = 'left';
-            ctx.fillText('伺服控制訊號：50Hz PWM（週期 20ms，高電位寬度 = ' + pulseMs.toFixed(2) + 'ms）', padL, 28);
-
+            ctx.fillText('給機器手臂的暗號：高電位寬度 = ' + pulseMs.toFixed(2) + ' ms', padL, 28);
             const pwPx = (pulseMs / 3.0) * gw;
             ctx.save(); ctx.beginPath();
-            ctx.moveTo(padL, y1 + h1 - 24);
-            ctx.lineTo(padL + 36, y1 + h1 - 24);
-            ctx.lineTo(padL + 36, y1 + 26);
-            ctx.lineTo(padL + 36 + pwPx, y1 + 26);
-            ctx.lineTo(padL + 36 + pwPx, y1 + h1 - 24);
-            ctx.lineTo(padL + gw, y1 + h1 - 24);
+            ctx.moveTo(padL, y1 + h1 - 24); ctx.lineTo(padL + 36, y1 + h1 - 24); ctx.lineTo(padL + 36, y1 + 26);
+            ctx.lineTo(padL + 36 + pwPx, y1 + 26); ctx.lineTo(padL + 36 + pwPx, y1 + h1 - 24); ctx.lineTo(padL + gw, y1 + h1 - 24);
             ctx.strokeStyle = '#10b981'; ctx.lineWidth = 3; ctx.stroke();
-            ctx.fillStyle = 'rgba(16,185,129,0.20)'; ctx.fillRect(padL + 36, y1 + 26, pwPx, h1 - 50);
-            ctx.restore();
+            ctx.fillStyle = 'rgba(16,185,129,0.22)'; ctx.fillRect(padL + 36, y1 + 26, pwPx, h1 - 50); ctx.restore();
 
-            // Closed-loop block diagram box below
-            drawRoundRect(ctx, padL, 258, gw, 146, 10);
-            ctx.fillStyle = '#0a0f1a'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.stroke();
+            drawRoundRect(ctx, padL, 258, gw, 148, 10);
+            ctx.fillStyle = '#070b12'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.stroke();
             ctx.font = 'bold 13px sans-serif'; ctx.fillStyle = '#fbbf24'; ctx.textAlign = 'left';
-            ctx.fillText('伺服閉迴路控制流程（Closed-Loop Feedback）：', padL + 16, 290);
+            ctx.fillText('閉迴路回饋（長了眼睛的馬達）：', padL + 16, 290);
             ctx.font = '12px ui-monospace, monospace'; ctx.fillStyle = '#e2e8f0';
-            ctx.fillText('目標角度 (' + state.servoTarget + '°) − 編碼器回報 (' + Math.round(state.servoCurrent) + '°) = 誤差 (' + err.toFixed(0) + '°)', padL + 16, 326);
+            ctx.fillText('目標 (' + state.servoTarget + '°) − 目前 (' + Math.round(state.servoCurrent) + '°) = 還差 ' + err.toFixed(0) + '°', padL + 16, 326);
             ctx.font = '12px sans-serif'; ctx.fillStyle = '#94a3b8';
-            ctx.fillText('• 誤差 > 0 → 驅動正轉追上 ｜ 誤差 < 0 → 反轉修正 ｜ 誤差 = 0 → 鎖死定位', padL + 16, 362);
-            ctx.fillText('• 應用：工業機器手臂、CNC 加工機、無人機雲台與航模舵機', padL + 16, 386);
+            ctx.fillText('• 1.0ms 暗號＝轉到 0° ｜ 1.5ms＝90° ｜ 2.0ms＝180°', padL + 16, 362);
+            ctx.fillText('• 就算有人偷推手臂，它也會自己用力推回指定角度！', padL + 16, 386);
+          }
+        }
+      }
+
+      // =====================================================================
+      // CONTROLS & LOOP
+      // =====================================================================
+      function buildUnitControls(unit) {
+        const w = document.getElementById('unitControls');
+        if (unit === 'gen_ac' || unit === 'gen_dc') {
+          w.innerHTML =
+            '<div class="inset-box px-3 py-1.5 flex items-center gap-2"><span class="muted">磁鐵強度</span><input id="uB" type="range" min="0.3" max="1.6" step="0.1" value="' + state.fieldB + '" class="clean-slider w-24" /><span id="uBv" class="mono font-bold text-rose-600 w-10">' + state.fieldB.toFixed(1) + 'T</span></div>' +
+            '<div class="inset-box px-3 py-1.5 flex items-center gap-2"><span class="muted">手搖速度</span><input id="uRpm" type="range" min="0" max="140" step="10" value="' + state.genRpm + '" class="clean-slider w-24" /><span id="uRpmv" class="mono font-bold text-blue-600 w-14">' + state.genRpm + ' RPM</span></div>' +
+            '<button class="btn u-snap" data-deg="0">0° 沒電</button><button class="btn u-snap" data-deg="90">90° 最亮</button><button class="btn u-snap" data-deg="270">270° 反向</button>';
+          document.getElementById('uB').oninput = function (e) { state.fieldB = +e.target.value; document.getElementById('uBv').textContent = state.fieldB.toFixed(1) + 'T'; };
+          document.getElementById('uRpm').oninput = function (e) { state.genRpm = +e.target.value; document.getElementById('uRpmv').textContent = state.genRpm + ' RPM'; };
+          w.querySelectorAll('.u-snap').forEach(function (b) { b.onclick = function () { setPlaying(false); state.phaseDeg = +b.getAttribute('data-deg'); renderCurrentUnit(); }; });
+        } else if (unit === 'gen_3ph') {
+          w.innerHTML = '<div class="inset-box px-3 py-1.5 flex items-center gap-2"><span class="muted">磁鐵強度</span><input id="uB" type="range" min="0.4" max="1.4" step="0.1" value="' + state.fieldB + '" class="clean-slider w-28" /><span id="uBv" class="mono font-bold text-rose-600 w-10">' + state.fieldB.toFixed(1) + 'T</span></div><span class="muted">看右邊紅、綠、藍三盞燈如何像跑馬燈一樣接力發亮！</span>';
+          document.getElementById('uB').oninput = function (e) { state.fieldB = +e.target.value; document.getElementById('uBv').textContent = state.fieldB.toFixed(1) + 'T'; };
+        } else if (unit === 'mot_dc') {
+          w.innerHTML =
+            '<div class="inset-box px-3 py-1.5 flex items-center gap-2"><span class="muted">電池電壓</span><input id="uV" type="range" min="3" max="24" step="1" value="' + state.dcVolt + '" class="clean-slider w-28" /><span id="uVv" class="mono font-bold text-emerald-600 w-10">' + state.dcVolt + 'V</span></div>' +
+            '<button id="uRev" class="btn ' + (state.dcPolarity < 0 ? 'amber' : '') + '">⇄ 反轉電池正負極（看風扇倒轉！）</button>';
+          document.getElementById('uV').oninput = function (e) { state.dcVolt = +e.target.value; document.getElementById('uVv').textContent = state.dcVolt + 'V'; };
+          document.getElementById('uRev').onclick = function () { state.dcPolarity *= -1; this.classList.toggle('amber', state.dcPolarity < 0); };
+        } else if (unit === 'mot_scim') {
+          w.innerHTML =
+            '<div class="inset-box px-3 py-1.5 flex items-center gap-2"><span class="muted">電源頻率</span><input id="uSf" type="range" min="20" max="90" step="5" value="' + state.scimFreq + '" class="clean-slider w-24" /><span id="uSfv" class="mono font-bold text-blue-600 w-12">' + state.scimFreq + 'Hz</span></div>' +
+            '<div class="inset-box px-3 py-1.5 flex items-center gap-2"><span class="muted">阻力 (落後量)</span><input id="uSl" type="range" min="2" max="15" step="1" value="' + Math.round(state.scimLoad * 100) + '" class="clean-slider w-24" /><span id="uSlv" class="mono font-bold text-amber-600 w-9">' + Math.round(state.scimLoad * 100) + '%</span></div>' +
+            '<button id="uZ" class="btn ' + (state.scimZeroSlipDemo ? 'amber' : '') + '">' + (state.scimZeroSlipDemo ? '✔ 恢復正常運轉' : '🧪 實驗：假設銅籠追上磁場 (0%)') + '</button>';
+          document.getElementById('uSf').oninput = function (e) { state.scimFreq = +e.target.value; document.getElementById('uSfv').textContent = state.scimFreq + 'Hz'; };
+          document.getElementById('uSl').oninput = function (e) { state.scimZeroSlipDemo = false; state.scimLoad = (+e.target.value) / 100; buildUnitControls('mot_scim'); };
+          document.getElementById('uZ').onclick = function () { state.scimZeroSlipDemo = !state.scimZeroSlipDemo; buildUnitControls('mot_scim'); };
+        } else if (unit === 'mot_sync') {
+          w.innerHTML =
+            '<div class="inset-box px-3 py-1.5 flex items-center gap-2"><span class="muted">油門頻率 f</span><input id="uSyf" type="range" min="15" max="90" step="5" value="' + state.syncFreq + '" class="clean-slider w-28" /><span id="uSyfv" class="mono font-bold text-blue-600 w-12">' + state.syncFreq + 'Hz</span></div>' +
+            '<button id="uP2" class="btn ' + (state.syncPoles === 2 ? 'primary' : '') + '">2 極 (高速)</button>' +
+            '<button id="uP4" class="btn ' + (state.syncPoles === 4 ? 'primary' : '') + '">4 極 (更有力)</button>';
+          document.getElementById('uSyf').oninput = function (e) { state.syncFreq = +e.target.value; document.getElementById('uSyfv').textContent = state.syncFreq + 'Hz'; };
+          document.getElementById('uP2').onclick = function () { state.syncPoles = 2; buildUnitControls('mot_sync'); };
+          document.getElementById('uP4').onclick = function () { state.syncPoles = 4; buildUnitControls('mot_sync'); };
+        } else if (unit === 'mot_special') {
+          w.innerHTML =
+            '<button id="uSp1" class="btn ' + (state.specType === 'stepper' ? 'primary' : '') + '">1. 步進馬達 (齒輪走階梯)</button>' +
+            '<button id="uSp2" class="btn ' + (state.specType === 'servo' ? 'primary' : '') + '">2. 伺服馬達 (機器手臂)</button>' +
+            (state.specType === 'stepper'
+              ? '<button id="uSm" class="btn">↺ −1 步</button><button id="uSp" class="btn emerald">↻ +1 步</button><button id="uSa" class="btn ' + (state.stepAuto ? 'amber' : '') + '">自動走：' + (state.stepAuto ? '開' : '關') + '</button>'
+              : '<div class="inset-box px-3 py-1.5 flex items-center gap-2"><span class="muted">目標角度</span><input id="uSv" type="range" min="0" max="180" step="5" value="' + state.servoTarget + '" class="clean-slider w-32" /><span id="uSvv" class="mono font-bold text-blue-600 w-10">' + state.servoTarget + '°</span></div><button id="uS0" class="btn">0°</button><button id="uS90" class="btn">90°</button><button id="uS180" class="btn">180°</button>');
+          document.getElementById('uSp1').onclick = function () { state.specType = 'stepper'; buildUnitControls('mot_special'); };
+          document.getElementById('uSp2').onclick = function () { state.specType = 'servo'; buildUnitControls('mot_special'); };
+          if (state.specType === 'stepper') {
+            document.getElementById('uSm').onclick = function () { state.stepAuto = false; state.stepIndex--; buildUnitControls('mot_special'); };
+            document.getElementById('uSp').onclick = function () { state.stepAuto = false; state.stepIndex++; buildUnitControls('mot_special'); };
+            document.getElementById('uSa').onclick = function () { state.stepAuto = !state.stepAuto; buildUnitControls('mot_special'); };
+          } else {
+            document.getElementById('uSv').oninput = function (e) { state.servoTarget = +e.target.value; document.getElementById('uSvv').textContent = state.servoTarget + '°'; };
+            document.getElementById('uS0').onclick = function () { state.servoTarget = 0; buildUnitControls('mot_special'); };
+            document.getElementById('uS90').onclick = function () { state.servoTarget = 90; buildUnitControls('mot_special'); };
+            document.getElementById('uS180').onclick = function () { state.servoTarget = 180; buildUnitControls('mot_special'); };
           }
         }
       }
 
       function selectUnit(unit) {
         state.unit = unit;
-        document.querySelectorAll('.cat-btn').forEach(function (b) {
-          b.classList.toggle('active', b.getAttribute('data-unit') === unit);
-        });
-        document.querySelectorAll('.m-nav-btn').forEach(function (b) {
-          b.classList.toggle('primary', b.getAttribute('data-unit') === unit);
-        });
-
-        const isSummary = unit === 'summary';
-        document.getElementById('simView').classList.toggle('hidden', isSummary);
-        document.getElementById('summaryView').classList.toggle('hidden', !isSummary);
-
-        if (!isSummary) {
-          const meta = UNIT_META[unit];
-          const badge = document.getElementById('unitCatBadge');
-          badge.textContent = meta.cat;
-          badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full ' + meta.catCls;
-          document.getElementById('unitFormulaTag').textContent = meta.formula;
-          document.getElementById('unitTitle').textContent = meta.title;
-          document.getElementById('unitSubtitle').textContent = meta.subtitle;
-          document.getElementById('animTitle').textContent = meta.animTitle;
-          document.getElementById('scopeTitle').textContent = meta.scopeTitle;
-          document.getElementById('scopeTag').textContent = meta.scopeTag;
-          document.getElementById('unitExplanation').innerHTML = meta.explain.map(function (p) { return '<p>' + p + '</p>'; }).join('');
+        document.querySelectorAll('.cat-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-unit') === unit); });
+        document.querySelectorAll('.m-nav-btn').forEach(function (b) { b.classList.toggle('primary', b.getAttribute('data-unit') === unit); });
+        const isSum = unit === 'summary';
+        document.getElementById('simView').classList.toggle('hidden', isSum);
+        document.getElementById('summaryView').classList.toggle('hidden', !isSum);
+        if (!isSum) {
+          const m = UNIT_META[unit] || UNIT_META.gen_ac;
+          const b = document.getElementById('unitCatBadge');
+          b.textContent = m.cat; b.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full ' + m.catCls;
+          document.getElementById('unitFormulaTag').textContent = m.formula;
+          document.getElementById('unitTitle').textContent = m.title;
+          document.getElementById('kidAnalogy').textContent = m.analogy;
+          document.getElementById('animTitle').textContent = m.animTitle;
+          document.getElementById('scopeTitle').textContent = m.scopeTitle;
+          document.getElementById('scopeTag').textContent = m.scopeTag;
+          document.getElementById('unitExplanation').innerHTML = m.explain.map(function (p) { return '<p>' + p + '</p>'; }).join('');
           buildUnitControls(unit);
           renderCurrentUnit();
         }
@@ -2045,9 +1481,6 @@
         else if (state.unit === 'mot_special') renderSpecialMotor();
       }
 
-      // =====================================================================
-      // 5. ANIMATION LOOP & GLOBAL EVENTS
-      // =====================================================================
       function setPlaying(p) {
         state.playing = p;
         document.getElementById('playIcon').textContent = p ? '⏸' : '▶';
@@ -2060,83 +1493,60 @@
         if (!state.lastTs) state.lastTs = ts;
         const dt = Math.min(0.05, (ts - state.lastTs) / 1000);
         state.lastTs = ts;
-
         if (state.playing && state.unit !== 'summary') {
-          let speedMult = 1.0;
-          if (state.unit === 'gen_ac' || state.unit === 'gen_dc') speedMult = state.genRpm / 60;
-          else if (state.unit === 'mot_dc') speedMult = state.dcVolt / 12;
-          else if (state.unit === 'mot_scim') speedMult = state.scimFreq / 60;
-          else if (state.unit === 'mot_sync') speedMult = (state.syncFreq / 60) * (2 / state.syncPoles);
-
-          const dDeg = dt * 165 * state.speed * speedMult;
+          let sm = 1.0;
+          if (state.unit === 'gen_ac' || state.unit === 'gen_dc') sm = state.genRpm / 60;
+          else if (state.unit === 'mot_dc') sm = state.dcVolt / 12;
+          else if (state.unit === 'mot_scim') sm = state.scimFreq / 60;
+          else if (state.unit === 'mot_sync') sm = (state.syncFreq / 60) * (2 / state.syncPoles);
+          const dDeg = dt * 165 * state.speed * sm;
           state.phaseDeg = (state.phaseDeg + dDeg) % 360000;
           state.particleT += dt * 1.6 * state.speed;
-
-          // Squirrel-cage rotor lags behind rotating field by slip!
-          const slip = state.scimZeroSlipDemo ? 0 : state.scimLoad;
-          state.scimRotorDeg = (state.scimRotorDeg + dDeg * (1 - slip)) % 360000;
-
-          // Special motors stepping & closed-loop servo smoothing
-          if (state.unit === 'mot_special') {
-            if (state.specType === 'stepper' && state.stepAuto) {
-              state.stepTimer += dt * state.speed;
-              if (state.stepTimer >= 0.45) { state.stepTimer = 0; state.stepIndex++; }
-            }
+          state.scimRotorDeg = (state.scimRotorDeg + dDeg * (1 - (state.scimZeroSlipDemo ? 0 : state.scimLoad))) % 360000;
+          if (state.unit === 'mot_special' && state.specType === 'stepper' && state.stepAuto) {
+            state.stepTimer += dt * state.speed;
+            if (state.stepTimer >= 0.48) { state.stepTimer = 0; state.stepIndex++; }
           }
         }
         if (state.unit === 'mot_special' && state.specType === 'servo') {
           state.servoCurrent += (state.servoTarget - state.servoCurrent) * Math.min(1, dt * 7);
         }
-
         if (state.unit !== 'summary') renderCurrentUnit();
         requestAnimationFrame(loop);
       }
 
-      document.getElementById('playPauseBtn').addEventListener('click', function () { setPlaying(!state.playing); });
-      document.getElementById('stepBtn').addEventListener('click', function () {
+      document.getElementById('playPauseBtn').onclick = function () { setPlaying(!state.playing); };
+      document.getElementById('stepBtn').onclick = function () {
         setPlaying(false);
         state.phaseDeg = Math.floor(state.phaseDeg / 15) * 15 + 15;
         state.scimRotorDeg += 15 * (1 - (state.scimZeroSlipDemo ? 0 : state.scimLoad));
         state.particleT += 0.25;
         renderCurrentUnit();
-      });
-      document.getElementById('speedSlider').addEventListener('input', function (e) {
+      };
+      document.getElementById('speedSlider').oninput = function (e) {
         state.speed = parseFloat(e.target.value);
         document.getElementById('speedReadout').textContent = state.speed.toFixed(2) + 'x';
-      });
-      document.getElementById('themeBtn').addEventListener('click', function () {
+      };
+      document.getElementById('themeBtn').onclick = function () {
         state.darkMode = !state.darkMode;
         document.getElementById('appRoot').classList.toggle('dark-mode', state.darkMode);
         this.textContent = state.darkMode ? '☀ 淺色' : '🌙 深色';
         renderCurrentUnit();
-      });
-
+      };
       document.querySelectorAll('.cat-btn, .m-nav-btn').forEach(function (b) {
-        b.addEventListener('click', function () { selectUnit(b.getAttribute('data-unit')); });
+        b.onclick = function () { selectUnit(b.getAttribute('data-unit')); };
       });
-
-      window.addEventListener('resize', function () {
-        if (state.unit !== 'summary') renderCurrentUnit();
-      });
+      window.addEventListener('resize', function () { if (state.unit !== 'summary') renderCurrentUnit(); });
 
       const params = new URLSearchParams(window.location.search);
-      if (params.get('embed') === '1') {
-        document.body.classList.add('embed-mode');
-      }
-      if (params.get('theme') === 'dark') {
-        state.darkMode = true;
-        document.getElementById('appRoot').classList.add('dark-mode');
-        document.getElementById('themeBtn').textContent = '☀ 淺色';
-      }
-
+      if (params.get('embed') === '1') document.body.classList.add('embed-mode');
+      if (params.get('theme') === 'dark') { state.darkMode = true; document.getElementById('appRoot').classList.add('dark-mode'); }
       window.addEventListener('message', function (ev) {
         if (!ev.data || typeof ev.data !== 'object') return;
-        if (ev.data.type === 'selectUnit' && ev.data.unit) {
-          selectUnit(ev.data.unit);
-        } else if (ev.data.type === 'setTheme') {
+        if (ev.data.type === 'selectUnit' && ev.data.unit) selectUnit(ev.data.unit);
+        else if (ev.data.type === 'setTheme') {
           state.darkMode = !!ev.data.dark;
           document.getElementById('appRoot').classList.toggle('dark-mode', state.darkMode);
-          document.getElementById('themeBtn').textContent = state.darkMode ? '☀ 淺色' : '🌙 深色';
           if (state.unit !== 'summary') renderCurrentUnit();
         }
       });
