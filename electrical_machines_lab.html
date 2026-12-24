@@ -243,6 +243,10 @@
               <div class="scope-box stage-scope">
                 <canvas id="scopeCanvas"></canvas>
               </div>
+              <div style="background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.32);border-radius:12px;padding:12px 14px;" class="space-y-1.5 text-xs leading-relaxed">
+                <div class="font-bold text-amber-700 dark:text-amber-300">📐 公式與即時算式步驟（拖動滑桿同步算給你看）</div>
+                <div id="calcSteps" class="mono text-xs space-y-1"></div>
+              </div>
               <div class="inset-box p-3.5 space-y-2 text-xs leading-relaxed">
                 <div class="font-bold text-sm">為什麼會這樣？（兩步看懂）</div>
                 <div id="unitExplanation" class="subtext space-y-1.5"></div>
@@ -1470,6 +1474,67 @@
         }
       }
 
+      function updateLiveCalc() {
+        const el = document.getElementById('calcSteps');
+        if (!el) return;
+        const deg = Math.round(((state.phaseDeg % 360) + 360) % 360);
+        const rad = deg * Math.PI / 180;
+        let html = '';
+        if (state.unit === 'gen_ac' || state.unit === 'gen_dc') {
+          const B = state.fieldB, rpm = state.genRpm, w = 2 * Math.PI * (rpm / 60);
+          const peak = 12 * B * (rpm / 60);
+          const raw = peak * Math.sin(rad);
+          const out = state.unit === 'gen_dc' ? Math.abs(raw) : raw;
+          html =
+            '<div>1. 發電公式：<b>E(θ) = ' + (state.unit === 'gen_dc' ? '|N·B·A·ω·sin(θ)|' : 'N·B·A·ω·sin(θ)') + '</b></div>' +
+            '<div>2. 轉速 ω = 2π×(' + rpm + '÷60) = <b>' + w.toFixed(1) + ' rad/s</b>，峰值電壓 E_max = <b>' + peak.toFixed(1) + ' V</b></div>' +
+            '<div>3. 目前角度 <b>θ = ' + deg + '°</b>（sin(' + deg + '°) = ' + Math.sin(rad).toFixed(2) + '）→ 瞬間電壓 = <b>' + out.toFixed(1) + ' V</b></div>';
+        } else if (state.unit === 'gen_3ph') {
+          const va = Math.sin(rad) * 110 * Math.SQRT2;
+          const vb = Math.sin(rad - 2 * Math.PI / 3) * 110 * Math.SQRT2;
+          const vc = Math.sin(rad + 2 * Math.PI / 3) * 110 * Math.SQRT2;
+          html =
+            '<div>1. 三相相位差 <b>120°</b>（台灣 60Hz）：<b>Va = 155.6·sin(θ)</b></div>' +
+            '<div>2. 目前 θ = <b>' + deg + '°</b> → <b>Va=' + va.toFixed(0) + 'V, Vb=' + vb.toFixed(0) + 'V, Vc=' + vc.toFixed(0) + 'V</b></div>' +
+            '<div>3. 神奇特性：<b>Va + Vb + Vc = ' + (va + vb + vc).toFixed(1) + ' V（永遠為 0，省掉回程電線！）</b></div>';
+        } else if (state.unit === 'mot_dc') {
+          const V = state.dcVolt, I = V / 4.0, B = state.fieldB;
+          const F = I * 0.5 * B;
+          html =
+            '<div>1. 左手定則磁力公式：<b>F = I · L · B</b>（極性：' + (state.dcPolarity > 0 ? '正轉' : '反轉') + '）</div>' +
+            '<div>2. 假設線圈電阻 4Ω：<b>I = ' + V + 'V ÷ 4Ω = ' + I.toFixed(2) + ' A</b> → 磁力 <b>F ≈ ' + F.toFixed(2) + ' N</b></div>' +
+            '<div>3. 電壓越強電流 I 越大，推力與風扇轉速跟著等比例加快！</div>';
+        } else if (state.unit === 'mot_scim') {
+          const f = state.scimFreq, Ns = (120 * f) / 4;
+          const s = state.scimZeroSlipDemo ? 0 : state.scimLoad;
+          const Nr = Ns * (1 - s);
+          html =
+            '<div>1. 旋轉磁場同步轉速（4極）：<b>Ns = 120 × ' + f + 'Hz ÷ 4 = ' + Ns.toFixed(0) + ' RPM</b></div>' +
+            '<div>2. 轉差率 <b>s = ' + (s * 100).toFixed(0) + '%</b> → 轉子實際轉速：<b>Nr = ' + Ns.toFixed(0) + ' × (1 − ' + s.toFixed(2) + ') = ' + Nr.toFixed(0) + ' RPM</b></div>' +
+            '<div>3. ' + (s === 0 ? '<b class="text-rose-500">⚠️ s = 0% 時無相對切割 → 感應電流=0 → 無法產生轉矩！</b>' : '必須略慢於磁場（s > 0）才能切割磁力線產生推力！') + '</div>';
+        } else if (state.unit === 'mot_sync') {
+          const f = state.syncFreq, P = state.syncPoles, Ns = (120 * f) / P;
+          html =
+            '<div>1. 同步轉速公式：<b>Nr = Ns = (120 × f) ÷ P</b></div>' +
+            '<div>2. 即時代入：<b>Nr = (120 × ' + f + 'Hz) ÷ ' + P + '極 = ' + Ns.toFixed(0) + ' RPM</b>（轉差率 s = 0%）</div>' +
+            '<div>3. 極數 P 越多轉速越慢、扭力越大；頻率 f 越高轉速越快！</div>';
+        } else if (state.unit === 'mot_special') {
+          if (state.specType === 'stepper') {
+            const ang = (state.stepIndex * 15) % 360;
+            html =
+              '<div>1. 步進馬達步距角（本示範 15°/步）：<b>總角度 = 脈衝數 × 步距角</b></div>' +
+              '<div>2. 目前已送出 <b>' + state.stepIndex + '</b> 個脈衝 → 旋轉角度 <b>' + ang + '°</b>（無需編碼器即可定位！）</div>';
+          } else {
+            const pw = (1.0 + (state.servoTarget / 180) * 1.0).toFixed(2);
+            const err = (state.servoTarget - state.servoCurrent).toFixed(1);
+            html =
+              '<div>1. 伺服馬達 50Hz PWM 脈寬公式：<b>t_on = 1.0ms + (目標角度 ÷ 180°) × 1.0ms</b></div>' +
+              '<div>2. 目標 <b>' + state.servoTarget + '°</b> → 脈寬 <b>' + pw + ' ms</b>（即時誤差 e = ' + err + '° 閉迴路修正中）</div>';
+          }
+        }
+        el.innerHTML = html;
+      }
+
       function renderCurrentUnit() {
         document.getElementById('angleReadout').textContent = Math.round(((state.phaseDeg % 360) + 360) % 360) + '°';
         if (state.unit === 'gen_ac') renderSingleGen(false);
@@ -1479,6 +1544,7 @@
         else if (state.unit === 'mot_scim') renderSquirrelCage();
         else if (state.unit === 'mot_sync') renderSyncMotor();
         else if (state.unit === 'mot_special') renderSpecialMotor();
+        updateLiveCalc();
       }
 
       function setPlaying(p) {

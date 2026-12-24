@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>工業感應開關與實戰控制互動實驗室</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='2.2'%3E%3Crect width='24' height='24' rx='6' fill='%23eff6ff' stroke='none'/%3E%3Cpath d='M4 12h5l3-6 4 12 2-6h2'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; -webkit-font-smoothing: antialiased; }
+    .app-root {
+      --bg-page: #f5f7fb; --bg-header: rgba(255,255,255,0.92); --bg-card: #ffffff; --bg-inset: #f8fafc;
+      --bg-canvas: linear-gradient(180deg, #fafcff 0%, #eef2f8 100%); --bg-scope: #0b1120;
+      --border-soft: #e2e8f0; --border-strong: #cbd5e1; --text-main: #0f172a; --text-sub: #475569; --text-muted: #64748b; --pill-bg: #f1f5f9;
+      --shadow-card: 0 1px 2px rgba(15,23,42,0.04), 0 10px 28px rgba(15,23,42,0.06);
+      min-height: 100vh; background: var(--bg-page); color: var(--text-main);
+    }
+    .app-root.dark-mode {
+      --bg-page: #0b0e14; --bg-header: rgba(15,19,28,0.92); --bg-card: #131823; --bg-inset: #0e121b;
+      --bg-canvas: radial-gradient(circle at 50% 35%, #141c2c 0%, #0a0e16 100%); --bg-scope: #070b12;
+      --border-soft: rgba(255,255,255,0.08); --border-strong: rgba(255,255,255,0.16); --text-main: #f1f5f9; --text-sub: #cbd5e1; --text-muted: #94a3b8; --pill-bg: #1c2333;
+      --shadow-card: 0 14px 36px rgba(0,0,0,0.38);
+    }
+    .top-bar { background: var(--bg-header); border-bottom: 1px solid var(--border-soft); backdrop-filter: blur(12px); }
+    .card { background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 16px; box-shadow: var(--shadow-card); }
+    .inset-box { background: var(--bg-inset); border: 1px solid var(--border-soft); border-radius: 12px; }
+    .canvas-box { background: var(--bg-canvas); border: 1px solid var(--border-soft); border-radius: 12px; overflow: hidden; }
+    .scope-box { background: var(--bg-scope); border: 1px solid var(--border-soft); border-radius: 12px; overflow: hidden; }
+    .kid-callout { background: linear-gradient(135deg, rgba(37,99,235,0.08) 0%, rgba(16,185,129,0.08) 100%); border: 1px solid rgba(37,99,235,0.22); border-radius: 12px; padding: 10px 14px; }
+    .calc-box { background: rgba(245,158,11,0.07); border: 1px solid rgba(245,158,11,0.28); border-radius: 12px; padding: 12px 14px; }
+    .app-root.dark-mode .calc-box { background: rgba(245,158,11,0.10); border-color: rgba(245,158,11,0.32); }
+    .btn { background: var(--pill-bg); border: 1px solid var(--border-soft); color: var(--text-main); border-radius: 9px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: all 0.14s ease; }
+    .btn:hover { opacity: 0.92; }
+    .btn.primary { background: #2563eb; border-color: #2563eb; color: #ffffff; }
+    .btn.amber { background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.45); color: #b45309; }
+    .app-root.dark-mode .btn.amber { color: #fcd34d; }
+    .btn.emerald { background: rgba(16,185,129,0.15); border-color: rgba(16,185,129,0.45); color: #047857; }
+    .app-root.dark-mode .btn.emerald { color: #6ee7b7; }
+    .btn.rose { background: rgba(225,29,72,0.15); border-color: rgba(225,29,72,0.45); color: #be123c; }
+    .app-root.dark-mode .btn.rose { color: #fda4af; }
+    .mono { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+    .muted { color: var(--text-muted); } .subtext { color: var(--text-sub); }
+    input[type="range"].clean-slider { -webkit-appearance: none; appearance: none; height: 5px; border-radius: 999px; background: var(--border-strong); outline: none; cursor: pointer; }
+    input[type="range"].clean-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 15px; height: 15px; border-radius: 50%; background: #2563eb; border: 2px solid #fff; cursor: pointer; }
+    .stage-anim { width: 100%; aspect-ratio: 16 / 10.6; min-height: 310px; }
+    .stage-scope { width: 100%; aspect-ratio: 16 / 9.2; min-height: 255px; }
+    canvas { display: block; width: 100%; height: 100%; }
+    body.embed-mode .standalone-only { display: none !important; }
+    body.embed-mode .top-bar > div { justify-content: flex-end; padding-top: 8px; padding-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <div id="appRoot" class="app-root flex flex-col">
+    <header class="top-bar sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="standalone-only flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold">⚙️</div>
+          <div><h1 class="text-sm font-bold leading-tight">工業感應開關與實戰控制實驗室</h1></div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="playPauseBtn" class="btn primary flex items-center gap-1.5"><span id="playIcon">⏸</span><span id="playText">暫停</span></button>
+          <div class="inset-box px-2.5 py-1 flex items-center gap-2">
+            <span class="text-xs muted">速度</span>
+            <input id="speedSlider" type="range" min="0.1" max="2.0" step="0.05" value="0.7" class="clean-slider w-16 sm:w-24" />
+            <span id="speedReadout" class="mono text-xs font-semibold w-9 text-right">0.70x</span>
+          </div>
+          <button id="themeBtn" class="btn standalone-only">🌙 深色</button>
+        </div>
+      </div>
+      <nav class="standalone-only max-w-7xl mx-auto px-4 sm:px-6 pb-2.5 flex items-center gap-1.5 overflow-x-auto whitespace-nowrap">
+        <button class="btn u-nav primary" data-unit="sensor_flow">01｜感應開關電流流向 (PNP/NPN/2線)</button>
+        <button class="btn u-nav" data-unit="sensor_2wire">02｜2線式解剖與 3 大除錯實驗</button>
+        <button class="btn u-nav" data-unit="relay_latch">03｜繼電器自保持電路</button>
+        <button class="btn u-nav" data-unit="rc_timer">04｜RC 電容充放電時間常數</button>
+        <button class="btn u-nav" data-unit="battery_pb">05｜鋰電池快充與行動電源容量</button>
+      </nav>
+    </header>
+
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 flex-1 space-y-4">
+      <div class="card p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="unitCatBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700">工業自動化配線</span>
+          <span id="unitFormulaTag" class="mono text-xs muted">+24V → 負載 / 感應開關 → 0V</span>
+        </div>
+        <h2 id="unitTitle" class="text-lg sm:text-xl font-bold tracking-tight">01｜感應開關電流流向模擬器（3線式 PNP / NPN 與 2線式）</h2>
+        <div class="kid-callout flex items-start gap-2.5">
+          <span class="text-base leading-none mt-0.5">💡</span>
+          <div class="text-xs sm:text-sm leading-relaxed"><span class="font-bold text-blue-700 dark:text-sky-300">一句話秒懂：</span><span id="kidAnalogy" class="font-medium"></span></div>
+        </div>
+        <div id="unitControls" class="pt-2.5 border-t border-[var(--border-soft)] flex flex-wrap items-center gap-2.5 text-xs"></div>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+        <div class="xl:col-span-7 card p-4 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="animTitle" class="text-xs font-bold subtext">平面清晰電路＋動態電流箭頭模擬</span>
+            <span id="liveStatusPill" class="mono text-xs px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold whitespace-nowrap">LIVE</span>
+          </div>
+          <div class="canvas-box stage-anim"><canvas id="mainCanvas"></canvas></div>
+          <div class="grid grid-cols-3 gap-2.5 text-xs">
+            <div class="inset-box px-3 py-2"><div id="m1Label" class="muted">—</div><div id="m1Val" class="mono text-sm font-bold mt-0.5">—</div></div>
+            <div class="inset-box px-3 py-2"><div id="m2Label" class="muted">—</div><div id="m2Val" class="mono text-sm font-bold mt-0.5 text-emerald-600">—</div></div>
+            <div class="inset-box px-3 py-2"><div id="m3Label" class="muted">—</div><div id="m3Val" class="mono text-sm font-bold mt-0.5 text-blue-600 whitespace-nowrap">—</div></div>
+          </div>
+        </div>
+
+        <div class="xl:col-span-5 card p-4 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="scopeTitle" class="text-xs font-bold subtext">即時路徑拆解與波形</span>
+            <span id="scopeTag" class="mono text-xs muted whitespace-nowrap">LIVE</span>
+          </div>
+          <div class="scope-box stage-scope"><canvas id="scopeCanvas"></canvas></div>
+          <div class="calc-box space-y-1.5 text-xs leading-relaxed">
+            <div class="font-bold text-amber-700 dark:text-amber-300">📐 公式與即時算式步驟（調整參數同步算給你看）</div>
+            <div id="calcSteps" class="mono text-xs space-y-1"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const appRoot = document.getElementById('appRoot');
+    const mainCanvas = document.getElementById('mainCanvas');
+    const scopeCanvas = document.getElementById('scopeCanvas');
+    const mCtx = mainCanvas.getContext('2d');
+    const sCtx = scopeCanvas.getContext('2d');
+
+    const params = new URLSearchParams(window.location.search);
+    const IS_EMBED = params.get('embed') === '1';
+    if (IS_EMBED) document.body.classList.add('embed-mode');
+
+    const state = {
+      unit: 'sensor_flow',
+      dark: false,
+      running: true,
+      speed: 0.7,
+      t: 0,
+      // 1. sensor_flow
+      sType: 'pnp', // 'pnp' | 'npn' | '2wire'
+      sDist: 8, // mm (<= 4mm triggers)
+      sMode: 'NO', // 'NO' | 'NC'
+      sRload: 1000, // ohm
+      // 2. sensor_2wire
+      w2Exp: 1, // 1=internal, 2=leakage, 3=wiring
+      w2Detected: true,
+      w2RemoveZener: false,
+      w2BleedOn: false,
+      w2BleedR: 2200, // ohm
+      w2WiringPos: 'pnp', // 'pnp' (top) | 'npn' (bottom)
+      w2SeriesN: 1, // 1..6
+      w2ShortFault: false,
+      // 3. relay_latch
+      rlLatched: false,
+      rlStartHeld: false,
+      rlStopHeld: false,
+      rlCutLatchWire: false,
+      // 4. rc_timer
+      rcR: 10, // kOhm
+      rcC: 100, // uF
+      rcSwitch: 'charge', // 'charge' | 'discharge'
+      rcVc: 0,
+      rcHist: [],
+      // 5. battery_pb
+      pbCap: 10000, // mAh @ 3.7V
+      pbEff: 85, // %
+      pbPhoneCap: 4500, // mAh @ 3.7V (or 5V)
+      pbSoc: 35 // % state of charge for CC/CV curve
+    };
+
+    const UNITS = {
+      sensor_flow: {
+        cat: '工業自動化配線', badgeCls: 'bg-blue-100 text-blue-700', formula: '傳統電流方向：+24V → 0V ｜ 主電流 vs 待機漏電流',
+        title: '01｜感應開關電流流向模擬器（3線式 PNP / NPN 與 2線式）',
+        analogy: 'PNP 像「水龍頭在上方往下灌水（吐出 +24V）」；NPN 像「排水孔在下方把水吸走（拉到 0V）」；2線式則像只有兩條線的電子開關，待機也要偷喝一點漏電流才能活著！',
+        animTitle: '清晰 2D 配線圖＋即時電流箭頭動畫（拖動金屬塊距離）',
+        scopeTitle: '電流路徑拆解與輸出電壓表'
+      },
+      sensor_2wire: {
+        cat: '2線式深度除錯實驗', badgeCls: 'bg-amber-100 text-amber-800', formula: 'V_load = 24V − N·V_drop ｜ 假負載分流 I_bleed = V / R_b',
+        title: '02｜2線式電子開關解剖與 3 大反面除錯實驗',
+        analogy: '2線式沒有獨立電源線，所以關著時得靠「漏電流」續命、開著時得扣留「3V 殘留電壓」給自己晶片吃。只要學會並聯假負載電阻，就能秒殺 LED 微亮誤動作！',
+        animTitle: '互動除錯實驗台（可測試移除穩壓／假負載／短路）',
+        scopeTitle: '即時電壓分配與故障診斷儀表'
+      },
+      relay_latch: {
+        cat: '工業配電經典', badgeCls: 'bg-emerald-100 text-emerald-700', formula: '啟動按鈕 ∥ 繼電器常開接點 (Self-Holding Latch)',
+        title: '03｜繼電器自保持電路（按一下啟動、按一下停止）',
+        analogy: '為什麼工廠機台的綠色按鈕「按一下放開」馬達還會一直轉？因為繼電器吸合後會用自己的一對接點「幫自己按住開關」，直到你按下紅色停止鈕切斷電源！',
+        animTitle: '控制迴路與主動力迴路即時連動圖',
+        scopeTitle: '線圈狀態與接點邏輯時序圖'
+      },
+      rc_timer: {
+        cat: '基礎電子必考', badgeCls: 'bg-indigo-100 text-indigo-700', formula: 'τ = R · C ｜ Vc(t) = V₀(1 − e^(−t/τ))',
+        title: '04｜電容充放電與 RC 時間常數（拔插頭為何燈會慢滅？）',
+        analogy: '電容就像小水塔、電阻就像水管粗細：水管越細（R 越大）或水塔越大（C 越大），裝滿水跟放光水的時間 τ = R×C 就越長！經過 1τ 會充到 63.2%，5τ 幾乎全滿。',
+        animTitle: 'RC 充放電電路與電容水位即時動畫',
+        scopeTitle: '即時 Vc(t) 充放電指數曲線（標示 1τ / 5τ）'
+      },
+      battery_pb: {
+        cat: '生活必懂電池學', badgeCls: 'bg-rose-100 text-rose-700', formula: '額定容量 = (mAh × 3.7V ÷ 5V) × η ｜ CC → CV 充電',
+        title: '05｜鋰電池 CC/CV 快充與行動電源「縮水」真相',
+        analogy: '為什麼 10,000mAh 的行動電源充不滿兩次 4,500mAh 的手機？因為電芯是 3.7V，升壓到 5V 加上電路發熱損耗，真實可用的「額定容量」大約只剩 6,300mAh！',
+        animTitle: '行動電源 3.7V → 5V 升壓能量流與 CC/CV 階段',
+        scopeTitle: '鋰電池 CC（定電流）→ CV（定電壓）快充曲線'
+      }
+    };
+
+    function applyTheme(dark) {
+      state.dark = !!dark;
+      appRoot.classList.toggle('dark-mode', state.dark);
+      document.getElementById('themeBtn').textContent = state.dark ? '☀️ 淺色' : '🌙 深色';
+    }
+    if (params.get('theme') === 'dark') applyTheme(true);
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    // Helper: draw animated flowing arrows along a polyline
+    function drawFlowPolyline(ctx, pts, color, lineWidth, speedPx, active, dashed) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lineWidth;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      if (dashed) ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      pts.forEach((p, i) => { if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); });
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      if (active) {
+        // Compute total length and place moving arrow dots
+        let segs = [], total = 0;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const dx = pts[i+1][0] - pts[i][0], dy = pts[i+1][1] - pts[i][1];
+          const len = Math.hypot(dx, dy);
+          segs.push({ x1: pts[i][0], y1: pts[i][1], dx, dy, len, start: total });
+          total += len;
+        }
+        const spacing = dashed ? 46 : 36;
+        const offset = (state.t * speedPx) % spacing;
+        for (let d = offset; d < total; d += spacing) {
+          const s = segs.find(seg => d >= seg.start && d <= seg.start + seg.len);
+          if (!s || s.len < 1) continue;
+          const frac = (d - s.start) / s.len;
+          const px = s.x1 + s.dx * frac, py = s.y1 + s.dy * frac;
+          const ang = Math.atan2(s.dy, s.dx);
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.rotate(ang);
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          const sz = dashed ? 4.5 : 6;
+          ctx.moveTo(sz, 0); ctx.lineTo(-sz, -sz * 0.72); ctx.lineTo(-sz * 0.4, 0); ctx.lineTo(-sz, sz * 0.72);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+      ctx.restore();
+    }
+
+    function buildControls() {
+      const box = document.getElementById('unitControls');
+      if (state.unit === 'sensor_flow') {
+        box.innerHTML = `
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button class="btn ${state.sType === 'pnp' ? 'primary' : ''}" data-st="pnp">3線式 PNP (Source)</button>
+            <button class="btn ${state.sType === 'npn' ? 'primary' : ''}" data-st="npn">3線式 NPN (Sink)</button>
+            <button class="btn ${state.sType === '2wire' ? 'primary' : ''}" data-st="2wire">2線式 DC 開關</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button class="btn ${state.sMode === 'NO' ? 'emerald' : ''}" id="btnNo">NO 常開</button>
+            <button class="btn ${state.sMode === 'NC' ? 'amber' : ''}" id="btnNc">NC 常閉</button>
+          </div>
+          <div class="inset-box px-2.5 py-1.5 flex items-center gap-2">
+            <span class="muted">🔩 金屬距離 (≤4mm觸發)</span>
+            <input id="slDist" type="range" min="1" max="12" step="0.5" value="${state.sDist}" class="clean-slider w-24" />
+            <span id="lbDist" class="mono font-bold text-blue-600">${state.sDist.toFixed(1)} mm</span>
+          </div>
+          <div class="inset-box px-2.5 py-1.5 flex items-center gap-2">
+            <span class="muted">負載 R_L</span>
+            <input id="slRl" type="range" min="240" max="2400" step="120" value="${state.sRload}" class="clean-slider w-20" />
+            <span id="lbRl" class="mono font-bold text-emerald-600">${state.sRload} Ω</span>
+          </div>`;
+        box.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { state.sType = b.dataset.st; buildControls(); });
+        document.getElementById('btnNo').onclick = () => { state.sMode = 'NO'; buildControls(); };
+        document.getElementById('btnNc').onclick = () => { state.sMode = 'NC'; buildControls(); };
+        document.getElementById('slDist').oninput = e => { state.sDist = +e.target.value; document.getElementById('lbDist').textContent = state.sDist.toFixed(1) + ' mm'; };
+        document.getElementById('slRl').oninput = e => { state.sRload = +e.target.value; document.getElementById('lbRl').textContent = state.sRload + ' Ω'; };
+      } else if (state.unit === 'sensor_2wire') {
+        let extra = '';
+        if (state.w2Exp === 1) {
+          extra = `
+            <button class="btn ${state.w2Detected ? 'emerald' : ''}" id="btnW2Det">${state.w2Detected ? '🔩 金屬靠近：導通 (ON)' : '⬜ 金屬遠離：待機 (OFF)'}</button>
+            <button class="btn ${state.w2RemoveZener ? 'rose' : 'amber'}" id="btnW2Zener">${state.w2RemoveZener ? '⚠️ 已拿掉 3V 穩壓（IC 當機！）' : '❌ 反面實驗：假設拿掉 3V 穩壓'}</button>`;
+        } else if (state.w2Exp === 2) {
+          extra = `
+            <button class="btn ${state.w2BleedOn ? 'emerald' : 'amber'}" id="btnBleed">${state.w2BleedOn ? '✅ 已並聯假負載電阻 R_b' : '➕ 並聯假負載電阻（解決微亮）'}</button>
+            <div class="inset-box px-2.5 py-1.5 flex items-center gap-2">
+              <span class="muted">假負載 R_b</span>
+              <input id="slRb" type="range" min="1000" max="10000" step="200" value="${state.w2BleedR}" class="clean-slider w-20" />
+              <span id="lbRb" class="mono font-bold text-blue-600">${(state.w2BleedR/1000).toFixed(1)} kΩ</span>
+            </div>`;
+        } else {
+          extra = `
+            <button class="btn ${state.w2WiringPos === 'pnp' ? 'primary' : ''}" id="btnPosPnp">接在上方（等同 PNP）</button>
+            <button class="btn ${state.w2WiringPos === 'npn' ? 'primary' : ''}" id="btnPosNpn">接在下方（等同 NPN）</button>
+            <div class="inset-box px-2.5 py-1.5 flex items-center gap-2">
+              <span class="muted">串聯顆數 N</span>
+              <input id="slN" type="range" min="1" max="6" step="1" value="${state.w2SeriesN}" class="clean-slider w-20" />
+              <span id="lbN" class="mono font-bold text-amber-600">${state.w2SeriesN} 顆</span>
+            </div>
+            <button class="btn ${state.w2ShortFault ? 'rose' : ''}" id="btnShort">${state.w2ShortFault ? '🔥 短路燒毀中！點此復原' : '⚡ 錯誤示範：未接負載直連 24V'}</button>`;
+        }
+        box.innerHTML = `
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button class="btn ${state.w2Exp === 1 ? 'primary' : ''}" data-e="1">實驗 1｜內部 3V 穩壓解剖</button>
+            <button class="btn ${state.w2Exp === 2 ? 'primary' : ''}" data-e="2">實驗 2｜漏電流與假負載除錯</button>
+            <button class="btn ${state.w2Exp === 3 ? 'primary' : ''}" data-e="3">實驗 3｜串聯極限與短路警示</button>
+          </div>
+          ${extra}`;
+        box.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { state.w2Exp = +b.dataset.e; state.w2ShortFault = false; buildControls(); });
+        if (state.w2Exp === 1) {
+          document.getElementById('btnW2Det').onclick = () => { state.w2Detected = !state.w2Detected; buildControls(); };
+          document.getElementById('btnW2Zener').onclick = () => { state.w2RemoveZener = !state.w2RemoveZener; buildControls(); };
+        } else if (state.w2Exp === 2) {
+          document.getElementById('btnBleed').onclick = () => { state.w2BleedOn = !state.w2BleedOn; buildControls(); };
+          document.getElementById('slRb').oninput = e => { state.w2BleedR = +e.target.value; document.getElementById('lbRb').textContent = (state.w2BleedR/1000).toFixed(1) + ' kΩ'; };
+        } else {
+          document.getElementById('btnPosPnp').onclick = () => { state.w2WiringPos = 'pnp'; buildControls(); };
+          document.getElementById('btnPosNpn').onclick = () => { state.w2WiringPos = 'npn'; buildControls(); };
+          document.getElementById('slN').oninput = e => { state.w2SeriesN = +e.target.value; document.getElementById('lbN').textContent = state.w2SeriesN + ' 顆'; };
+          document.getElementById('btnShort').onclick = () => { state.w2ShortFault = !state.w2ShortFault; buildControls(); };
+        }
+      } else if (state.unit === 'relay_latch') {
+        box.innerHTML = `
+          <button class="btn emerald" id="btnStart">🟢 按一下「啟動 (START)」</button>
+          <button class="btn rose" id="btnStop">🔴 按一下「停止 (STOP)」</button>
+          <button class="btn ${state.rlCutLatchWire ? 'rose' : 'amber'}" id="btnCutLatch">${state.rlCutLatchWire ? '✂️ 已剪斷自保持線（放手就停！）' : '✂️ 反面實驗：剪斷自保持接點 K1'}</button>`;
+        const stBtn = document.getElementById('btnStart');
+        stBtn.onmousedown = () => { state.rlStartHeld = true; state.rlLatched = true; };
+        stBtn.onmouseup = () => { state.rlStartHeld = false; if (state.rlCutLatchWire) state.rlLatched = false; };
+        stBtn.onmouseleave = () => { state.rlStartHeld = false; if (state.rlCutLatchWire) state.rlLatched = false; };
+        stBtn.onclick = () => { if (!state.rlCutLatchWire) state.rlLatched = true; };
+        document.getElementById('btnStop').onclick = () => { state.rlLatched = false; state.rlStartHeld = false; };
+        document.getElementById('btnCutLatch').onclick = () => { state.rlCutLatchWire = !state.rlCutLatchWire; if (state.rlCutLatchWire) state.rlLatched = false; buildControls(); };
+      } else if (state.unit === 'rc_timer') {
+        box.innerHTML = `
+          <button class="btn ${state.rcSwitch === 'charge' ? 'primary' : ''}" id="btnChg">⚡ 接上 10V 電源（充電）</button>
+          <button class="btn ${state.rcSwitch === 'discharge' ? 'amber' : ''}" id="btnDis">🔌 拔掉插頭（經電阻放電）</button>
+          <div class="inset-box px-2.5 py-1.5 flex items-center gap-2">
+            <span class="muted">電阻 R</span>
+            <input id="slRcR" type="range" min="2" max="50" step="2" value="${state.rcR}" class="clean-slider w-20" />
+            <span id="lbRcR" class="mono font-bold text-blue-600">${state.rcR} kΩ</span>
+          </div>
+          <div class="inset-box px-2.5 py-1.5 flex items-center gap-2">
+            <span class="muted">電容 C</span>
+            <input id="slRcC" type="range" min="20" max="500" step="20" value="${state.rcC}" class="clean-slider w-20" />
+            <span id="lbRcC" class="mono font-bold text-emerald-600">${state.rcC} μF</span>
+          </div>
+          <button class="btn" id="btnRcZero">↺ 電容歸零</button>`;
+        document.getElementById('btnChg').onclick = () => { state.rcSwitch = 'charge'; buildControls(); };
+        document.getElementById('btnDis').onclick = () => { state.rcSwitch = 'discharge'; buildControls(); };
+        document.getElementById('slRcR').oninput = e => { state.rcR = +e.target.value; document.getElementById('lbRcR').textContent = state.rcR + ' kΩ'; };
+        document.getElementById('slRcC').oninput = e => { state.rcC = +e.target.value; document.getElementById('lbRcC').textContent = state.rcC + ' μF'; };
+        document.getElementById('btnRcZero').onclick = () => { state.rcVc = 0; state.rcHist = []; };
+      } else if (state.unit === 'battery_pb') {
+        box.innerHTML = `
+          <div class="inset-box px-2.5 py-1.5 flex items-center gap-2">
+            <span class="muted">標示容量 (3.7V)</span>
+            <input id="slPbCap" type="range" min="5000" max="20000" step="1000" value="${state.pbCap}" class="clean-slider w-20" />
+            <span id="lbPbCap" class="mono font-bold text-blue-600">${state.pbCap.toLocaleString()} mAh</span>
+          </div>
+          <div class="inset-box px-2.5 py-1.5 flex items-center gap-2">
+            <span class="muted">升壓效率 η</span>
+            <input id="slPbEff" type="range" min="70" max="95" step="1" value="${state.pbEff}" class="clean-slider w-16" />
+            <span id="lbPbEff" class="mono font-bold text-emerald-600">${state.pbEff}%</span>
+          </div>
+          <div class="inset-box px-2.5 py-1.5 flex items-center gap-2">
+            <span class="muted">手機電池</span>
+            <input id="slPhone" type="range" min="3000" max="6000" step="250" value="${state.pbPhoneCap}" class="clean-slider w-16" />
+            <span id="lbPhone" class="mono font-bold text-amber-600">${state.pbPhoneCap} mAh</span>
+          </div>
+          <div class="inset-box px-2.5 py-1.5 flex items-center gap-2">
+            <span class="muted">目前電量 SoC</span>
+            <input id="slSoc" type="range" min="5" max="99" step="1" value="${state.pbSoc}" class="clean-slider w-20" />
+            <span id="lbSoc" class="mono font-bold text-rose-600">${state.pbSoc}%</span>
+          </div>`;
+        document.getElementById('slPbCap').oninput = e => { state.pbCap = +e.target.value; document.getElementById('lbPbCap').textContent = state.pbCap.toLocaleString() + ' mAh'; };
+        document.getElementById('slPbEff').oninput = e => { state.pbEff = +e.target.value; document.getElementById('lbPbEff').textContent = state.pbEff + '%'; };
+        document.getElementById('slPhone').oninput = e => { state.pbPhoneCap = +e.target.value; document.getElementById('lbPhone').textContent = state.pbPhoneCap + ' mAh'; };
+        document.getElementById('slSoc').oninput = e => { state.pbSoc = +e.target.value; document.getElementById('lbSoc').textContent = state.pbSoc + '%'; };
+      }
+    }
+
+    function setUnit(u) {
+      if (!UNITS[u]) u = 'sensor_flow';
+      state.unit = u;
+      const meta = UNITS[u];
+      const badge = document.getElementById('unitCatBadge');
+      badge.textContent = meta.cat;
+      badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full ' + meta.badgeCls;
+      document.getElementById('unitFormulaTag').textContent = meta.formula;
+      document.getElementById('unitTitle').textContent = meta.title;
+      document.getElementById('kidAnalogy').textContent = meta.analogy;
+      document.getElementById('animTitle').textContent = meta.animTitle;
+      document.getElementById('scopeTitle').textContent = meta.scopeTitle;
+      document.querySelectorAll('.u-nav').forEach(b => b.classList.toggle('primary', b.dataset.unit === u));
+      buildControls();
+    }
+
+    function resizeCanvas(c) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const r = c.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) return { w: 600, h: 360 };
+      const nw = Math.round(r.width * dpr), nh = Math.round(r.height * dpr);
+      if (c.width !== nw || c.height !== nh) { c.width = nw; c.height = nh; }
+      const ctx = c.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { w: r.width, h: r.height };
+    }
+
+    function setMetrics(m1L, m1V, m2L, m2V, m3L, m3V, pill, tag, calcHtml) {
+      document.getElementById('m1Label').textContent = m1L;
+      document.getElementById('m1Val').textContent = m1V;
+      document.getElementById('m2Label').textContent = m2L;
+      document.getElementById('m2Val').textContent = m2V;
+      document.getElementById('m3Label').textContent = m3L;
+      document.getElementById('m3Val').textContent = m3V;
+      document.getElementById('liveStatusPill').textContent = pill;
+      document.getElementById('scopeTag').textContent = tag;
+      document.getElementById('calcSteps').innerHTML = calcHtml;
+    }
+
+    // ---- Unit 1: Proximity Sensor Current Flow ----
+    function drawSensorFlow(mw, mh, sw, sh) {
+      const dark = state.dark;
+      const txt = dark ? '#e2e8f0' : '#0f172a';
+      const boxBg = dark ? '#1e293b' : '#ffffff';
+      const border = dark ? '#475569' : '#94a3b8';
+      mCtx.clearRect(0, 0, mw, mh);
+      sCtx.clearRect(0, 0, sw, sh);
+
+      const detected = state.sDist <= 4.0;
+      const isOn = state.sMode === 'NO' ? detected : !detected;
+
+      // Top rail +24V & Bottom rail 0V
+      const topY = 38, botY = mh - 36, leftX = 36, rightX = mw - 36;
+      mCtx.strokeStyle = '#ef4444'; mCtx.lineWidth = 3.5;
+      mCtx.beginPath(); mCtx.moveTo(leftX, topY); mCtx.lineTo(rightX, topY); mCtx.stroke();
+      mCtx.fillStyle = '#ef4444'; mCtx.font = 'bold 12px monospace'; mCtx.textAlign = 'left';
+      mCtx.fillText('+24V DC (棕線 BN)', leftX, topY - 10);
+
+      mCtx.strokeStyle = '#3b82f6'; mCtx.lineWidth = 3.5;
+      mCtx.beginPath(); mCtx.moveTo(leftX, botY); mCtx.lineTo(rightX, botY); mCtx.stroke();
+      mCtx.fillStyle = '#3b82f6';
+      mCtx.fillText('0V GND (藍線 BU)', leftX, botY + 20);
+
+      // Sensor body box
+      const sx = mw * 0.21, sy = mh * 0.30, swBox = 164, shBox = 112;
+      drawRoundRect(mCtx, sx, sy, swBox, shBox, 12);
+      mCtx.fillStyle = boxBg; mCtx.fill();
+      mCtx.strokeStyle = isOn ? '#10b981' : border; mCtx.lineWidth = 2.5; mCtx.stroke();
+
+      // Metal target block approaching from left
+      const targetX = sx - 26 - (state.sDist / 12) * 76;
+      drawRoundRect(mCtx, targetX - 24, sy + 28, 28, 56, 5);
+      mCtx.fillStyle = detected ? '#f59e0b' : '#64748b'; mCtx.fill();
+      mCtx.strokeStyle = txt; mCtx.lineWidth = 1.5; mCtx.stroke();
+      mCtx.fillStyle = '#fff'; mCtx.font = 'bold 10px sans-serif'; mCtx.textAlign = 'center';
+      mCtx.fillText('金屬', targetX - 10, sy + 60);
+
+      // Sensing field waves
+      mCtx.strokeStyle = detected ? '#10b981' : 'rgba(59,130,246,0.45)'; mCtx.lineWidth = 1.8;
+      for (let r = 1; r <= 3; r++) {
+        mCtx.beginPath(); mCtx.arc(sx, sy + 56, 8 + r * 8, Math.PI * 0.65, Math.PI * 1.35); mCtx.stroke();
+      }
+
+      // Sensor labels & LED
+      mCtx.fillStyle = txt; mCtx.font = 'bold 12px sans-serif'; mCtx.textAlign = 'center';
+      const sLabel = state.sType === 'pnp' ? '3線式 PNP' : state.sType === 'npn' ? '3線式 NPN' : '2線式 DC';
+      mCtx.fillText(sLabel + ' 感應開關', sx + swBox / 2 - 8, sy + 24);
+      mCtx.fillStyle = isOn ? '#10b981' : '#94a3b8';
+      mCtx.beginPath(); mCtx.arc(sx + swBox - 14, sy + 20, 5.5, 0, Math.PI * 2); mCtx.fill();
+      mCtx.fillStyle = dark ? '#94a3b8' : '#475569'; mCtx.font = '11px monospace';
+      mCtx.fillText(isOn ? '內部開關：導通 ON' : '內部開關：斷開 OFF', sx + swBox / 2, sy + 52);
+      mCtx.fillText(`距離 ${state.sDist.toFixed(1)}mm (${state.sMode})`, sx + swBox / 2, sy + 72);
+
+      // Load box (PLC / Lamp) on right
+      const lx = mw * 0.66, lwBox = 128, lhBox = 64;
+      let ly = state.sType === 'pnp' ? mh * 0.54 : mh * 0.24;
+      if (state.sType === '2wire') ly = mh * 0.54;
+      drawRoundRect(mCtx, lx, ly, lwBox, lhBox, 10);
+      mCtx.fillStyle = isOn ? 'rgba(16,185,129,0.16)' : boxBg; mCtx.fill();
+      mCtx.strokeStyle = isOn ? '#10b981' : border; mCtx.lineWidth = 2.2; mCtx.stroke();
+      mCtx.fillStyle = txt; mCtx.font = 'bold 12px sans-serif'; mCtx.textAlign = 'center';
+      mCtx.fillText('負載 Load (PLC/燈)', lx + lwBox / 2, ly + 26);
+      mCtx.fillStyle = isOn ? '#10b981' : '#94a3b8'; mCtx.font = 'bold 11px monospace';
+      mCtx.fillText(`R_L = ${state.sRload} Ω`, lx + lwBox / 2, ly + 46);
+
+      // Compute electrical values & draw animated current paths
+      let vLoad = 0, iMainMa = 0, iIdleMa = 0, pathDesc = [];
+      if (state.sType === 'pnp') {
+        iIdleMa = 5.0; // Sensor own quiescent current
+        vLoad = isOn ? 23.2 : 0.0;
+        iMainMa = isOn ? (vLoad / state.sRload) * 1000 : 0;
+        // Standby power to sensor (BN -> sensor -> BU)
+        drawFlowPolyline(mCtx, [[sx + 38, topY], [sx + 38, sy]], '#f59e0b', 2.2, 40, true, true);
+        drawFlowPolyline(mCtx, [[sx + 38, sy + shBox], [sx + 38, botY]], '#f59e0b', 2.2, 40, true, true);
+        // Main PNP output path: +24V -> Sensor -> BK -> Load -> 0V
+        drawFlowPolyline(mCtx, [[sx + 100, topY], [sx + 100, sy]], isOn ? '#ef4444' : '#94a3b8', isOn ? 4 : 2, 75, isOn, false);
+        drawFlowPolyline(mCtx, [[sx + swBox, sy + 56], [lx + lwBox / 2, sy + 56], [lx + lwBox / 2, ly]], isOn ? '#10b981' : '#94a3b8', isOn ? 4 : 2, 75, isOn, false);
+        drawFlowPolyline(mCtx, [[lx + lwBox / 2, ly + lhBox], [lx + lwBox / 2, botY]], isOn ? '#3b82f6' : '#94a3b8', isOn ? 4 : 2, 75, isOn, false);
+        mCtx.fillStyle = txt; mCtx.font = 'bold 11px monospace'; mCtx.textAlign = 'center';
+        mCtx.fillText('黑線 BK (吐出 +24V)', (sx + swBox + lx + lwBox / 2) / 2, sy + 46);
+        pathDesc = [
+          '1. 待機電源（橘虛線）：+24V → 感應開關晶片 → 0V（永遠 5mA）',
+          isOn ? `2. 主電流（綠粗線）：+24V → PNP開關 → 黑線(BK) → 負載 → 0V` : '2. 主電流：黑線輸出開路 (0V)，負載無電流。',
+          '口訣：PNP = Positive，訊號線送出正電 (+24V)！'
+        ];
+      } else if (state.sType === 'npn') {
+        iIdleMa = 5.0;
+        vLoad = isOn ? 23.2 : 0.0;
+        iMainMa = isOn ? (vLoad / state.sRload) * 1000 : 0;
+        // Standby power
+        drawFlowPolyline(mCtx, [[sx + 38, topY], [sx + 38, sy]], '#f59e0b', 2.2, 40, true, true);
+        drawFlowPolyline(mCtx, [[sx + 38, sy + shBox], [sx + 38, botY]], '#f59e0b', 2.2, 40, true, true);
+        // Main NPN path: +24V -> Load -> BK -> Sensor -> 0V
+        drawFlowPolyline(mCtx, [[lx + lwBox / 2, topY], [lx + lwBox / 2, ly]], isOn ? '#ef4444' : '#94a3b8', isOn ? 4 : 2, 75, isOn, false);
+        drawFlowPolyline(mCtx, [[lx + lwBox / 2, ly + lhBox], [lx + lwBox / 2, sy + 56], [sx + swBox, sy + 56]], isOn ? '#10b981' : '#94a3b8', isOn ? 4 : 2, 75, isOn, false);
+        drawFlowPolyline(mCtx, [[sx + 100, sy + shBox], [sx + 100, botY]], isOn ? '#3b82f6' : '#94a3b8', isOn ? 4 : 2, 75, isOn, false);
+        mCtx.fillStyle = txt; mCtx.font = 'bold 11px monospace'; mCtx.textAlign = 'center';
+        mCtx.fillText('黑線 BK (吸入電流到 0V)', (sx + swBox + lx + lwBox / 2) / 2, sy + 46);
+        pathDesc = [
+          '1. 待機電源（橘虛線）：+24V → 感應開關晶片 → 0V（永遠 5mA）',
+          isOn ? '2. 主電流（綠粗線）：+24V → 負載 → 黑線(BK) → NPN開關 → 0V' : '2. 主電流：黑線內部切斷，負載懸空無電流。',
+          '口訣：NPN = Negative，訊號線把電流吸回負極 (0V)！'
+        ];
+      } else {
+        // 2-wire DC: series with load!
+        iIdleMa = 0.8; // 0.8mA standby leakage current flowing THROUGH the load!
+        const vDrop = 3.0;
+        vLoad = isOn ? (24.0 - vDrop) : (iIdleMa / 1000 * state.sRload);
+        iMainMa = isOn ? (vLoad / state.sRload) * 1000 : iIdleMa;
+        const wireCol = isOn ? '#10b981' : '#f59e0b';
+        drawFlowPolyline(mCtx, [[sx + 74, topY], [sx + 74, sy]], wireCol, isOn ? 4 : 2.2, isOn ? 75 : 35, true, !isOn);
+        drawFlowPolyline(mCtx, [[sx + swBox, sy + 56], [lx + lwBox / 2, sy + 56], [lx + lwBox / 2, ly]], wireCol, isOn ? 4 : 2.2, isOn ? 75 : 35, true, !isOn);
+        drawFlowPolyline(mCtx, [[lx + lwBox / 2, ly + lhBox], [lx + lwBox / 2, botY]], wireCol, isOn ? 4 : 2.2, isOn ? 75 : 35, true, !isOn);
+        mCtx.fillStyle = '#f59e0b'; mCtx.font = 'bold 11px monospace'; mCtx.textAlign = 'center';
+        mCtx.fillText(isOn ? '導通主電流 (扣 3V 殘壓)' : '⚠️ 待機漏電流 0.8mA 流過負載！', (sx + swBox + lx + lwBox / 2) / 2, sy + 46);
+        pathDesc = [
+          '1. 2線式沒有獨立負極，必須跟負載「串聯」！',
+          isOn ? `2. 導通時：開關保留 3V 殘留電壓給自己，負載分到 21V` : `2. 待機時：仍有 0.8mA 漏電流流過負載（產生 ${vLoad.toFixed(2)}V）`,
+          '想看懂為何需要 3V 殘壓與漏電流除錯？請看下一課！'
+        ];
+      }
+
+      // Scope: Path breakdown & Voltmeter bar
+      const pad = 22;
+      sCtx.fillStyle = '#38bdf8'; sCtx.font = 'bold 12.5px sans-serif'; sCtx.textAlign = 'left';
+      sCtx.fillText(`⚡ 即時電流路徑拆解（${sLabel}｜${isOn ? '動作 ON' : '待機 OFF'}）`, pad, 26);
+      sCtx.fillStyle = '#e2e8f0'; sCtx.font = '11.5px sans-serif';
+      pathDesc.forEach((line, idx) => sCtx.fillText(line, pad, 54 + idx * 24));
+
+      // Voltage bar meter on scope
+      const barY = 142, barW = sw - pad * 2;
+      sCtx.fillStyle = '#94a3b8'; sCtx.font = '11px monospace';
+      sCtx.fillText(`負載端實測電壓 V_load = ${vLoad.toFixed(2)} V / 24.0 V`, pad, barY - 8);
+      drawRoundRect(sCtx, pad, barY, barW, 24, 6); sCtx.fillStyle = '#1e293b'; sCtx.fill();
+      drawRoundRect(sCtx, pad, barY, Math.max(4, (vLoad / 24) * barW), 24, 6);
+      sCtx.fillStyle = isOn ? '#10b981' : '#f59e0b'; sCtx.fill();
+
+      setMetrics(
+        '負載電壓 V_load', `${vLoad.toFixed(2)} V`,
+        '負載主電流 I_load', `${iMainMa.toFixed(1)} mA`,
+        state.sType === '2wire' ? '待機漏電流 I_leak' : '開關待機消耗', `${iIdleMa.toFixed(1)} mA`,
+        isOn ? '🟢 輸出 ON' : '⚪ 待機 OFF', sLabel,
+        state.sType === '2wire'
+          ? (isOn
+            ? `<div>1. 2線式導通殘留壓降 <b>V_drop ≈ 3.0 V</b> → 負載分壓：<b>V_load = 24V − 3V = 21.0 V</b></div>
+               <div>2. 歐姆定律算負載電流：<b>I_load = 21.0V ÷ ${state.sRload}Ω = ${iMainMa.toFixed(1)} mA</b></div>`
+            : `<div>1. 待機漏電流 <b>I_leak = 0.8 mA</b> 必須穿過負載回 0V</div>
+               <div>2. 負載端誤壓：<b>V_leak = 0.0008A × ${state.sRload}Ω = ${vLoad.toFixed(2)} V</b>（高阻抗負載可能微亮！）</div>`)
+          : `<div>1. ${sLabel} 導通壓降約 <b>0.8 V</b> → 負載電壓 <b>V_load = ${isOn ? '24 − 0.8 = 23.2 V' : '0.0 V'}</b></div>
+             <div>2. 主電流：<b>I_load = ${vLoad.toFixed(1)}V ÷ ${state.sRload}Ω = ${iMainMa.toFixed(1)} mA</b>（與待機 5mA 分開走）</div>`
+      );
+    }
+
+    // ---- Unit 2: 2-Wire Deep Dive & 3 Fault Experiments ----
+    function drawSensor2Wire(mw, mh, sw, sh) {
+      const dark = state.dark;
+      const txt = dark ? '#e2e8f0' : '#0f172a';
+      const boxBg = dark ? '#1e293b' : '#ffffff';
+      mCtx.clearRect(0, 0, mw, mh);
+      sCtx.clearRect(0, 0, sw, sh);
+
+      if (state.w2Exp === 1) {
+        // Exp 1: Internal Anatomy (MOSFET + 3V Zener + Control IC)
+        const icAlive = !state.w2RemoveZener || !state.w2Detected;
+        const vChip = state.w2Detected ? (state.w2RemoveZener ? 0.0 : 3.0) : 23.2;
+        const cx = mw * 0.5, cy = mh * 0.5;
+        drawRoundRect(mCtx, mw * 0.14, mh * 0.16, mw * 0.72, mh * 0.68, 16);
+        mCtx.fillStyle = boxBg; mCtx.fill();
+        mCtx.strokeStyle = icAlive ? '#3b82f6' : '#ef4444'; mCtx.lineWidth = 2.5; mCtx.stroke();
+
+        mCtx.fillStyle = txt; mCtx.font = 'bold 13px sans-serif'; mCtx.textAlign = 'center';
+        mCtx.fillText('2線式感應開關內部解剖（DC 電子開關）', cx, mh * 0.16 + 24);
+
+        // MOSFET block
+        drawRoundRect(mCtx, mw * 0.20, mh * 0.34, 120, 68, 10);
+        mCtx.fillStyle = state.w2Detected && icAlive ? 'rgba(16,185,129,0.2)' : 'rgba(148,163,184,0.15)'; mCtx.fill();
+        mCtx.strokeStyle = '#10b981'; mCtx.lineWidth = 2; mCtx.stroke();
+        mCtx.fillStyle = txt; mCtx.font = 'bold 12px sans-serif';
+        mCtx.fillText('MOSFET 主開關', mw * 0.20 + 60, mh * 0.34 + 28);
+        mCtx.font = '11px monospace';
+        mCtx.fillText(state.w2Detected && icAlive ? 'ON 導通中' : 'OFF 斷開', mw * 0.20 + 60, mh * 0.34 + 48);
+
+        // 3V Zener block
+        drawRoundRect(mCtx, mw * 0.44, mh * 0.34, 115, 68, 10);
+        mCtx.fillStyle = state.w2RemoveZener ? 'rgba(239,68,68,0.18)' : 'rgba(245,158,11,0.18)'; mCtx.fill();
+        mCtx.strokeStyle = state.w2RemoveZener ? '#ef4444' : '#f59e0b'; mCtx.lineWidth = 2; mCtx.stroke();
+        mCtx.fillStyle = txt; mCtx.font = 'bold 12px sans-serif';
+        mCtx.fillText(state.w2RemoveZener ? '❌ 已移除 3V' : '3V 稽納穩壓', mw * 0.44 + 57, mh * 0.34 + 28);
+        mCtx.font = '11px monospace';
+        mCtx.fillText(state.w2RemoveZener ? '短路 0.0 V!' : '刻意留 3.0 V', mw * 0.44 + 57, mh * 0.34 + 48);
+
+        // Control IC block
+        drawRoundRect(mCtx, mw * 0.68, mh * 0.34, 110, 68, 10);
+        mCtx.fillStyle = icAlive ? 'rgba(59,130,246,0.18)' : 'rgba(239,68,68,0.28)'; mCtx.fill();
+        mCtx.strokeStyle = icAlive ? '#3b82f6' : '#ef4444'; mCtx.lineWidth = 2; mCtx.stroke();
+        mCtx.fillStyle = txt; mCtx.font = 'bold 12px sans-serif';
+        mCtx.fillText('控制 IC 晶片', mw * 0.68 + 55, mh * 0.34 + 28);
+        mCtx.fillStyle = icAlive ? '#10b981' : '#ef4444'; mCtx.font = 'bold 11px monospace';
+        mCtx.fillText(icAlive ? `供電正常 ${vChip.toFixed(1)}V` : '💀 沒電當機！', mw * 0.68 + 55, mh * 0.34 + 48);
+
+        // Bottom explanation inside canvas
+        mCtx.fillStyle = icAlive ? '#10b981' : '#ef4444'; mCtx.font = 'bold 13px sans-serif';
+        mCtx.fillText(icAlive ? '✅ 導通時靠 3V 稽納留住壓降，控制 IC 才能持續供電不當機！' : '💥 拿掉 3V 壓降後，一導通兩端變 0V → IC 立刻斷電重開機（瘋狂抖動）！', cx, mh * 0.76);
+
+        // Scope
+        sCtx.fillStyle = '#f8fafc'; sCtx.font = 'bold 12px sans-serif'; sCtx.textAlign = 'left';
+        sCtx.fillText('🔬 內部晶片供電電壓 V_IC（最低需求 2.5V）', 22, 28);
+        drawRoundRect(sCtx, 22, 54, sw - 44, 28, 6); sCtx.fillStyle = '#1e293b'; sCtx.fill();
+        drawRoundRect(sCtx, 22, 54, Math.min(1, vChip / 5) * (sw - 44), 28, 6); sCtx.fillStyle = icAlive ? '#10b981' : '#ef4444'; sCtx.fill();
+        sCtx.fillStyle = '#fff'; sCtx.font = 'bold 11px monospace'; sCtx.fillText(`V_IC = ${vChip.toFixed(1)} V`, 32, 72);
+        sCtx.fillStyle = '#cbd5e1'; sCtx.font = '11.5px sans-serif';
+        sCtx.fillText('• DC 2線式內部核心：MOSFET / BJT 搭配稽納二極體穩壓', 22, 120);
+        sCtx.fillText('• AC 2線式內部核心：SCR / TRIAC 雙向可控矽', 22, 146);
+        sCtx.fillText('• 這就是「殘留電壓 (Residual Voltage ≈ 3V)」的真正由來！', 22, 172);
+
+        setMetrics(
+          '開關殘留電壓 V_drop', `${state.w2Detected ? (state.w2RemoveZener ? 0 : 3.0).toFixed(1) : '23.2'} V`,
+          '控制 IC 狀態', icAlive ? '正常運作' : '斷電當機！',
+          '負載分得電壓', `${state.w2Detected ? (state.w2RemoveZener ? 24.0 : 21.0).toFixed(1) : '0.8'} V`,
+          icAlive ? '✅ 晶片存活' : '💀 IC 當機', '實驗 1｜內部解剖',
+          `<div>1. 串聯分壓：<b>V_電源(24V) = V_開關殘壓(${state.w2Detected ? (state.w2RemoveZener ? 0 : 3) : 23.2}V) + V_負載</b></div>
+           <div>2. 拿掉 3V 穩壓 → 開關導通變 0V → IC 供電 <b>0V < 2.5V</b> 立刻當機失控！</div>`
+        );
+      } else if (state.w2Exp === 2) {
+        // Exp 2: Leakage current false-glow & Bleeder Resistor fix
+        const iLeakMa = 1.0; // 1.0 mA leakage
+        const rLed = 15000; // 15k high-impedance LED/PLC input
+        const rEq = state.w2BleedOn ? (rLed * state.w2BleedR) / (rLed + state.w2BleedR) : rLed;
+        const vFalse = (iLeakMa / 1000) * rEq;
+        const falseGlow = vFalse >= 4.0;
+
+        // Schematic
+        drawFlowPolyline(mCtx, [[40, 48], [mw - 40, 48]], '#ef4444', 3, 45, true, true);
+        drawFlowPolyline(mCtx, [[40, mh - 42], [mw - 40, mh - 42]], '#3b82f6', 3, 45, true, true);
+        mCtx.fillStyle = '#ef4444'; mCtx.font = 'bold 12px monospace'; mCtx.textAlign = 'left';
+        mCtx.fillText('+24V (2線開關待機漏電 I_leak = 1.0 mA)', 40, 34);
+
+        // High-Z LED Load
+        const lx = mw * 0.28, ly = mh * 0.36;
+        drawRoundRect(mCtx, lx, ly, 136, 76, 10);
+        mCtx.fillStyle = falseGlow ? 'rgba(245,158,11,0.25)' : boxBg; mCtx.fill();
+        mCtx.strokeStyle = falseGlow ? '#f59e0b' : '#10b981'; mCtx.lineWidth = 2.5; mCtx.stroke();
+        mCtx.fillStyle = txt; mCtx.font = 'bold 12px sans-serif'; mCtx.textAlign = 'center';
+        mCtx.fillText('高阻抗 LED / PLC', lx + 68, ly + 28);
+        mCtx.fillStyle = falseGlow ? '#f59e0b' : '#10b981'; mCtx.font = 'bold 11.5px monospace';
+        mCtx.fillText(falseGlow ? '⚠️ 誤動作微亮！' : '✅ 徹底熄滅', lx + 68, ly + 52);
+        drawFlowPolyline(mCtx, [[lx + 68, 48], [lx + 68, ly]], '#f59e0b', 2.2, 40, true, true);
+        drawFlowPolyline(mCtx, [[lx + 68, ly + 76], [lx + 68, mh - 42]], '#f59e0b', 2.2, 40, true, true);
+
+        // Parallel Bleeder Resistor
+        const bx = mw * 0.62, by = mh * 0.36;
+        drawRoundRect(mCtx, bx, by, 146, 76, 10);
+        mCtx.fillStyle = state.w2BleedOn ? 'rgba(16,185,129,0.18)' : 'rgba(148,163,184,0.1)'; mCtx.fill();
+        mCtx.strokeStyle = state.w2BleedOn ? '#10b981' : '#94a3b8'; mCtx.lineWidth = 2; mCtx.stroke();
+        mCtx.fillStyle = txt; mCtx.font = 'bold 12px sans-serif';
+        mCtx.fillText('並聯假負載電阻 R_b', bx + 73, by + 28);
+        mCtx.font = '11px monospace';
+        mCtx.fillText(state.w2BleedOn ? `${(state.w2BleedR/1000).toFixed(1)} kΩ 分流中` : '（尚未並聯）', bx + 73, by + 52);
+        if (state.w2BleedOn) {
+          drawFlowPolyline(mCtx, [[bx + 73, 48], [bx + 73, by]], '#10b981', 3.2, 65, true, false);
+          drawFlowPolyline(mCtx, [[bx + 73, by + 76], [bx + 73, mh - 42]], '#10b981', 3.2, 65, true, false);
+        }
+
+        // Scope
+        sCtx.fillStyle = '#f8fafc'; sCtx.font = 'bold 12px sans-serif'; sCtx.textAlign = 'left';
+        sCtx.fillText('🔍 待機殘留誤壓 V_false（安全門檻 < 4.0 V）', 22, 28);
+        drawRoundRect(sCtx, 22, 54, sw - 44, 28, 6); sCtx.fillStyle = '#1e293b'; sCtx.fill();
+        drawRoundRect(sCtx, 22, 54, Math.min(1, vFalse / 18) * (sw - 44), 28, 6); sCtx.fillStyle = falseGlow ? '#f59e0b' : '#10b981'; sCtx.fill();
+        sCtx.fillStyle = '#fff'; sCtx.font = 'bold 11px monospace'; sCtx.fillText(`V_false = ${vFalse.toFixed(2)} V`, 32, 72);
+        sCtx.fillStyle = '#cbd5e1'; sCtx.font = '11.5px sans-serif';
+        sCtx.fillText(`並聯前等效阻抗 = 15.0 kΩ → 1mA × 15kΩ = 15.0V（LED 微亮！）`, 22, 124);
+        sCtx.fillText(`並聯 R_b 後等效阻抗 = ${(rEq/1000).toFixed(2)} kΩ → 電壓降到 ${vFalse.toFixed(2)}V`, 22, 152);
+
+        setMetrics(
+          '等效並聯電阻 R_eq', `${(rEq / 1000).toFixed(2)} kΩ`,
+          '負載端殘留電壓', `${vFalse.toFixed(2)} V`,
+          'LED / PLC 狀態', falseGlow ? '⚠️ 微亮誤動作' : '✅ 正常熄滅',
+          falseGlow ? '⚠️ 漏電干擾' : '✅ 除錯成功', '實驗 2｜假負載分流',
+          `<div>1. 並聯等效電阻：<b>R_eq = ${state.w2BleedOn ? `(15k × ${(state.w2BleedR/1000).toFixed(1)}k) ÷ (15k + ${(state.w2BleedR/1000).toFixed(1)}k) = ${(rEq/1000).toFixed(2)} kΩ` : '15.0 kΩ (未並聯)'}</b></div>
+           <div>2. 負載誤壓：<b>V_false = I_leak(1mA) × R_eq = ${vFalse.toFixed(2)} V</b>（低於 4V 即可消除微亮！）</div>`
+        );
+      } else {
+        // Exp 3: Wiring PNP/NPN + Series limit + Short Circuit Fault
+        const totalDrop = state.w2SeriesN * 3.0;
+        const vLoad = state.w2ShortFault ? 0 : Math.max(0, 24.0 - totalDrop);
+        const overload = vLoad < 12.0;
+
+        mCtx.fillStyle = txt; mCtx.font = 'bold 13px sans-serif'; mCtx.textAlign = 'center';
+        if (state.w2ShortFault) {
+          drawRoundRect(mCtx, mw * 0.16, mh * 0.22, mw * 0.68, mh * 0.56, 14);
+          mCtx.fillStyle = 'rgba(239,68,68,0.2)'; mCtx.fill();
+          mCtx.strokeStyle = '#ef4444'; mCtx.lineWidth = 3; mCtx.stroke();
+          mCtx.fillStyle = '#ef4444'; mCtx.font = 'bold 18px sans-serif';
+          mCtx.fillText('🔥 危險！2線式未接負載直連 +24V 與 0V！', mw / 2, mh * 0.44);
+          mCtx.fillStyle = txt; mCtx.font = '13px sans-serif';
+          mCtx.fillText('一感應導通瞬間電流暴衝（I → ∞），開關內部 MOSFET 瞬間燒毀冒煙！', mw / 2, mh * 0.58);
+          mCtx.fillText('✅ 鐵則：2線式感應開關「絕對必須」串聯負載限流！', mw / 2, mh * 0.68);
+        } else {
+          mCtx.fillText(`2線式接法：${state.w2WiringPos === 'pnp' ? '接在負載上方（等同 PNP 接法）' : '接在負載下方（等同 NPN 接法）'}`, mw / 2, 28);
+          // Draw N series switches
+          const startX = 48, gap = (mw - 96) / (state.w2SeriesN + 1);
+          for (let i = 0; i < state.w2SeriesN; i++) {
+            const x = startX + i * gap;
+            drawRoundRect(mCtx, x, mh * 0.38, Math.min(78, gap - 10), 56, 8);
+            mCtx.fillStyle = 'rgba(59,130,246,0.16)'; mCtx.fill();
+            mCtx.strokeStyle = '#2563eb'; mCtx.lineWidth = 2; mCtx.stroke();
+            mCtx.fillStyle = txt; mCtx.font = 'bold 10.5px monospace';
+            mCtx.fillText(`開關 #${i + 1}`, x + Math.min(78, gap - 10) / 2, mh * 0.38 + 24);
+            mCtx.fillStyle = '#f59e0b'; mCtx.fillText('-3.0 V', x + Math.min(78, gap - 10) / 2, mh * 0.38 + 42);
+          }
+          // Load box
+          const lx = startX + state.w2SeriesN * gap;
+          drawRoundRect(mCtx, lx, mh * 0.38, Math.min(96, gap), 56, 8);
+          mCtx.fillStyle = overload ? 'rgba(239,68,68,0.18)' : 'rgba(16,185,129,0.2)'; mCtx.fill();
+          mCtx.strokeStyle = overload ? '#ef4444' : '#10b981'; mCtx.lineWidth = 2.2; mCtx.stroke();
+          mCtx.fillStyle = txt; mCtx.font = 'bold 11px monospace';
+          mCtx.fillText('負載 Load', lx + Math.min(96, gap) / 2, mh * 0.38 + 24);
+          mCtx.fillStyle = overload ? '#ef4444' : '#10b981';
+          mCtx.fillText(`${vLoad.toFixed(1)} V`, lx + Math.min(96, gap) / 2, mh * 0.38 + 42);
+
+          mCtx.fillStyle = overload ? '#ef4444' : '#10b981'; mCtx.font = 'bold 13px sans-serif';
+          mCtx.fillText(overload ? '⚠️ 串聯太多顆！負載電壓低於 12V，繼電器吸不起來！' : '✅ 電壓充足，負載可正常啟動（實務最多串 2~3 顆）', mw / 2, mh * 0.78);
+        }
+
+        sCtx.fillStyle = '#f8fafc'; sCtx.font = 'bold 12px sans-serif'; sCtx.textAlign = 'left';
+        sCtx.fillText('📊 24V 電源扣除串聯殘壓後的剩餘電壓', 22, 28);
+        drawRoundRect(sCtx, 22, 54, sw - 44, 28, 6); sCtx.fillStyle = '#1e293b'; sCtx.fill();
+        drawRoundRect(sCtx, 22, 54, (vLoad / 24) * (sw - 44), 28, 6); sCtx.fillStyle = overload ? '#ef4444' : '#10b981'; sCtx.fill();
+        sCtx.fillStyle = '#fff'; sCtx.font = 'bold 11px monospace';
+        sCtx.fillText(state.w2ShortFault ? '🔥 SHORT CIRCUIT!' : `V_load = ${vLoad.toFixed(1)} V (總殘壓 ${totalDrop.toFixed(1)} V)`, 32, 72);
+
+        setMetrics(
+          '串聯總殘壓 N × 3V', `${totalDrop.toFixed(1)} V`,
+          '負載實得電壓', state.w2ShortFault ? '短路燒毀！' : `${vLoad.toFixed(1)} V`,
+          '配線建議', state.w2SeriesN <= 3 && !state.w2ShortFault ? '✅ 安全範圍' : '❌ 超過極限',
+          state.w2ShortFault ? '🔥 短路警示' : overload ? '⚠️ 壓降過大' : '✅ 配線正常', '實驗 3｜串聯與短路',
+          `<div>1. 總殘留壓降：<b>V_drop_total = ${state.w2SeriesN} 顆 × 3.0V = ${totalDrop.toFixed(1)} V</b></div>
+           <div>2. 負載實得電壓：<b>V_load = 24V − ${totalDrop.toFixed(1)}V = ${vLoad.toFixed(1)} V</b>（低於 12V 負載將無法動作！）</div>`
+        );
+      }
+    }
+
+    // ---- Unit 3: Relay Self-Holding Latch ----
+    function drawRelayLatch(mw, mh, sw, sh) {
+      const dark = state.dark;
+      const txt = dark ? '#e2e8f0' : '#0f172a';
+      const boxBg = dark ? '#1e293b' : '#ffffff';
+      mCtx.clearRect(0, 0, mw, mh);
+      sCtx.clearRect(0, 0, sw, sh);
+
+      const coilOn = state.rlLatched || state.rlStartHeld;
+      // Rails
+      const topY = 40, botY = mh - 36;
+      mCtx.strokeStyle = '#ef4444'; mCtx.lineWidth = 3.5;
+      mCtx.beginPath(); mCtx.moveTo(36, topY); mCtx.lineTo(mw - 36, topY); mCtx.stroke();
+      mCtx.fillStyle = '#ef4444'; mCtx.font = 'bold 12px monospace'; mCtx.textAlign = 'left';
+      mCtx.fillText('+24V 控制電源', 36, topY - 10);
+
+      mCtx.strokeStyle = '#3b82f6'; mCtx.lineWidth = 3.5;
+      mCtx.beginPath(); mCtx.moveTo(36, botY); mCtx.lineTo(mw - 36, botY); mCtx.stroke();
+      mCtx.fillStyle = '#3b82f6'; mCtx.fillText('0V', 36, botY + 20);
+
+      // STOP (NC) -> parallel(START NO, K1 NO) -> Relay Coil K1 -> 0V
+      const x1 = mw * 0.14, x2 = mw * 0.38, x3 = mw * 0.66;
+      // STOP switch
+      drawRoundRect(mCtx, x1 - 44, topY + 26, 88, 38, 8);
+      mCtx.fillStyle = 'rgba(239,68,68,0.14)'; mCtx.fill(); mCtx.strokeStyle = '#ef4444'; mCtx.lineWidth = 2; mCtx.stroke();
+      mCtx.fillStyle = txt; mCtx.font = 'bold 11px sans-serif'; mCtx.textAlign = 'center';
+      mCtx.fillText('🔴 STOP (NC)', x1, topY + 49);
+
+      // START branch (upper)
+      drawRoundRect(mCtx, x2 - 52, topY + 26, 104, 38, 8);
+      mCtx.fillStyle = state.rlStartHeld ? 'rgba(16,185,129,0.25)' : boxBg; mCtx.fill();
+      mCtx.strokeStyle = '#10b981'; mCtx.lineWidth = 2; mCtx.stroke();
+      mCtx.fillStyle = txt; mCtx.fillText('🟢 START (NO)', x2, topY + 49);
+
+      // Self-holding K1 branch (lower)
+      drawRoundRect(mCtx, x2 - 52, topY + 94, 104, 42, 8);
+      mCtx.fillStyle = state.rlCutLatchWire ? 'rgba(239,68,68,0.15)' : (coilOn ? 'rgba(16,185,129,0.25)' : boxBg); mCtx.fill();
+      mCtx.strokeStyle = state.rlCutLatchWire ? '#ef4444' : (coilOn ? '#10b981' : '#94a3b8'); mCtx.lineWidth = 2; mCtx.stroke();
+      mCtx.fillStyle = txt;
+      mCtx.fillText(state.rlCutLatchWire ? '✂️ K1 已剪斷' : '🔒 自保持 K1', x2, topY + 119);
+
+      // Relay Coil K1
+      drawRoundRect(mCtx, x3 - 48, topY + 56, 96, 62, 10);
+      mCtx.fillStyle = coilOn ? 'rgba(37,99,235,0.22)' : boxBg; mCtx.fill();
+      mCtx.strokeStyle = coilOn ? '#2563eb' : '#94a3b8'; mCtx.lineWidth = 2.5; mCtx.stroke();
+      mCtx.fillStyle = txt; mCtx.font = 'bold 12px sans-serif';
+      mCtx.fillText('繼電器線圈 K1', x3, topY + 82);
+      mCtx.fillStyle = coilOn ? '#10b981' : '#94a3b8'; mCtx.font = 'bold 11px monospace';
+      mCtx.fillText(coilOn ? '⚡ 吸合通電' : '斷電釋放', x3, topY + 102);
+
+      // Motor output on right
+      const mx = mw * 0.86, my = mh * 0.52;
+      mCtx.save(); mCtx.translate(mx, my);
+      mCtx.fillStyle = coilOn ? 'rgba(16,185,129,0.2)' : boxBg;
+      mCtx.beginPath(); mCtx.arc(0, 0, 34, 0, Math.PI * 2); mCtx.fill();
+      mCtx.strokeStyle = coilOn ? '#10b981' : '#94a3b8'; mCtx.lineWidth = 3; mCtx.stroke();
+      if (coilOn) mCtx.rotate(state.t * 6);
+      mCtx.strokeStyle = coilOn ? '#10b981' : '#64748b'; mCtx.lineWidth = 4;
+      for (let b = 0; b < 4; b++) {
+        mCtx.rotate(Math.PI / 2);
+        mCtx.beginPath(); mCtx.moveTo(0, 0); mCtx.lineTo(22, 0); mCtx.stroke();
+      }
+      mCtx.restore();
+      mCtx.fillStyle = txt; mCtx.font = 'bold 11.5px sans-serif'; mCtx.textAlign = 'center';
+      mCtx.fillText(coilOn ? '馬達運轉中！' : '馬達停止', mx, my + 50);
+
+      // Animated current paths
+      drawFlowPolyline(mCtx, [[x1, topY], [x1, topY + 26]], coilOn ? '#ef4444' : '#94a3b8', coilOn ? 3.5 : 2, 70, coilOn, false);
+      drawFlowPolyline(mCtx, [[x1 + 44, topY + 45], [x2 - 52, topY + 45]], state.rlStartHeld ? '#10b981' : '#94a3b8', state.rlStartHeld ? 3.5 : 2, 70, state.rlStartHeld, false);
+      if (!state.rlCutLatchWire) {
+        drawFlowPolyline(mCtx, [[x1, topY + 64], [x1, topY + 115], [x2 - 52, topY + 115]], coilOn ? '#10b981' : '#94a3b8', coilOn ? 3.5 : 2, 70, coilOn, false);
+        drawFlowPolyline(mCtx, [[x2 + 52, topY + 115], [x3 - 48, topY + 115]], coilOn ? '#10b981' : '#94a3b8', coilOn ? 3.5 : 2, 70, coilOn, false);
+      }
+      drawFlowPolyline(mCtx, [[x3, topY + 118], [x3, botY]], coilOn ? '#3b82f6' : '#94a3b8', coilOn ? 3.5 : 2, 70, coilOn, false);
+
+      // Scope: Boolean Logic & Truth Table
+      sCtx.fillStyle = '#38bdf8'; sCtx.font = 'bold 12.5px sans-serif'; sCtx.textAlign = 'left';
+      sCtx.fillText('🧠 繼電器自保持布林邏輯（PLC 階梯圖最核心！）', 22, 28);
+      sCtx.fillStyle = '#f8fafc'; sCtx.font = 'bold 14px monospace';
+      sCtx.fillText('K1_next = (START OR K1) AND (NOT STOP)', 22, 62);
+      sCtx.fillStyle = '#cbd5e1'; sCtx.font = '11.5px sans-serif';
+      sCtx.fillText('• 按下 START → 線圈 K1 吸合 → 並聯的 K1 接點跟著閉合。', 22, 102);
+      sCtx.fillText('• 放開 START → 電流改走「K1 自保持路徑」，馬達繼續轉！', 22, 128);
+      sCtx.fillText('• 按下 STOP (常閉斷開) → 切斷電源 → K1 跳開，徹底停止。', 22, 154);
+
+      setMetrics(
+        '線圈 K1 狀態', coilOn ? '⚡ 吸合 (1)' : '釋放 (0)',
+        '自保持接點', state.rlCutLatchWire ? '✂️ 已剪斷' : (coilOn ? '🔒 鎖定中' : '斷開'),
+        '馬達狀態', coilOn ? '🟢 運轉中' : '⚪ 停止',
+        coilOn ? '🔒 自保持鎖定' : '⚪ 待機停止', '階梯圖經典',
+        `<div>1. 布林公式：<b>K1 = (START + ${state.rlCutLatchWire ? '0 [已剪斷]' : 'K1'}) · STOP'</b></div>
+         <div>2. 目前代入：<b>K1 = (${state.rlStartHeld ? 1 : 0} OR ${!state.rlCutLatchWire && coilOn ? 1 : 0}) AND 1 = ${coilOn ? 1 : 0}</b></div>`
+      );
+    }
+
+    // ---- Unit 4: RC Time Constant ----
+    function drawRcTimer(mw, mh, sw, sh) {
+      const dark = state.dark;
+      const txt = dark ? '#e2e8f0' : '#0f172a';
+      mCtx.clearRect(0, 0, mw, mh);
+      sCtx.clearRect(0, 0, sw, sh);
+
+      const tau = (state.rcR * 1000) * (state.rcC * 1e-6); // seconds
+      const vTarget = state.rcSwitch === 'charge' ? 10.0 : 0.0;
+      const iMa = ((vTarget - state.rcVc) / (state.rcR * 1000)) * 1000;
+      const pct = (state.rcVc / 10.0) * 100;
+
+      // Circuit layout (clean 2D)
+      const cx = mw * 0.56, cy = mh * 0.52;
+      // Source box on left
+      drawRoundRect(mCtx, 42, cy - 38, 92, 76, 10);
+      mCtx.fillStyle = state.rcSwitch === 'charge' ? 'rgba(37,99,235,0.16)' : 'rgba(148,163,184,0.14)'; mCtx.fill();
+      mCtx.strokeStyle = state.rcSwitch === 'charge' ? '#2563eb' : '#94a3b8'; mCtx.lineWidth = 2.2; mCtx.stroke();
+      mCtx.fillStyle = txt; mCtx.font = 'bold 12px sans-serif'; mCtx.textAlign = 'center';
+      mCtx.fillText(state.rcSwitch === 'charge' ? '10V 電源' : '🔌 已拔插頭', 88, cy - 4);
+      mCtx.font = '11px monospace'; mCtx.fillText(state.rcSwitch === 'charge' ? '充電模式' : '放電模式', 88, cy + 16);
+
+      // Resistor box top
+      drawRoundRect(mCtx, mw * 0.30, 56, 118, 40, 8);
+      mCtx.fillStyle = 'rgba(245,158,11,0.16)'; mCtx.fill(); mCtx.strokeStyle = '#f59e0b'; mCtx.lineWidth = 2; mCtx.stroke();
+      mCtx.fillStyle = txt; mCtx.font = 'bold 12px monospace';
+      mCtx.fillText(`R = ${state.rcR} kΩ`, mw * 0.30 + 59, 80);
+
+      // Capacitor water-tank visual on right
+      const capX = mw * 0.64, capY = 92, capW = 112, capH = 148;
+      drawRoundRect(mCtx, capX, capY, capW, capH, 10);
+      mCtx.fillStyle = dark ? '#0f172a' : '#f1f5f9'; mCtx.fill();
+      mCtx.strokeStyle = '#3b82f6'; mCtx.lineWidth = 2.5; mCtx.stroke();
+      const fillH = (state.rcVc / 10) * (capH - 8);
+      drawRoundRect(mCtx, capX + 4, capY + capH - 4 - fillH, capW - 8, Math.max(0, fillH), 6);
+      mCtx.fillStyle = 'rgba(56,189,248,0.65)'; mCtx.fill();
+      mCtx.fillStyle = txt; mCtx.font = 'bold 13px monospace';
+      mCtx.fillText(`${state.rcVc.toFixed(2)} V`, capX + capW / 2, capY + capH / 2);
+      mCtx.font = '11px sans-serif';
+      mCtx.fillText(`電容 C = ${state.rcC} μF`, capX + capW / 2, capY + capH + 20);
+
+      // LED indicator showing fade-out!
+      const ledX = mw * 0.88, ledY = cy;
+      const br = state.rcVc / 10;
+      const lg = mCtx.createRadialGradient(ledX, ledY, 4, ledX, ledY, 16 + br * 30);
+      lg.addColorStop(0, `rgba(16,185,129,${0.2 + br * 0.8})`); lg.addColorStop(1, 'rgba(16,185,129,0)');
+      mCtx.fillStyle = lg; mCtx.beginPath(); mCtx.arc(ledX, ledY, 16 + br * 30, 0, Math.PI * 2); mCtx.fill();
+      mCtx.fillStyle = `rgba(16,185,129,${0.25 + br * 0.75})`;
+      mCtx.beginPath(); mCtx.arc(ledX, ledY, 14, 0, Math.PI * 2); mCtx.fill();
+      mCtx.fillStyle = txt; mCtx.font = 'bold 11px sans-serif'; mCtx.fillText('指示燈', ledX, ledY + 32);
+
+      // Animated current wire
+      const flowing = Math.abs(iMa) > 0.02;
+      const pts = state.rcSwitch === 'charge'
+        ? [[88, cy - 38], [88, 76], [mw * 0.30, 76]]
+        : [[mw * 0.30, 76], [88, 76], [88, cy - 38]];
+      drawFlowPolyline(mCtx, pts, state.rcSwitch === 'charge' ? '#10b981' : '#f59e0b', 3, 60, flowing, false);
+      drawFlowPolyline(mCtx, state.rcSwitch === 'charge' ? [[mw * 0.30 + 118, 76], [capX + capW / 2, 76], [capX + capW / 2, capY]] : [[capX + capW / 2, capY], [capX + capW / 2, 76], [mw * 0.30 + 118, 76]], state.rcSwitch === 'charge' ? '#10b981' : '#f59e0b', 3, 60, flowing, false);
+
+      // Scope: Real-time Vc(t) curve
+      const pad = 28;
+      sCtx.strokeStyle = '#1e293b'; sCtx.lineWidth = 1;
+      for (let g = 0; g <= 4; g++) {
+        const y = pad + (g / 4) * (sh - pad * 2);
+        sCtx.beginPath(); sCtx.moveTo(pad, y); sCtx.lineTo(sw - 12, y); sCtx.stroke();
+      }
+      // 63.2% (1 tau) dashed line
+      const y63 = (sh - pad) - 0.632 * (sh - pad * 2);
+      sCtx.strokeStyle = '#f59e0b'; sCtx.setLineDash([4, 4]);
+      sCtx.beginPath(); sCtx.moveTo(pad, y63); sCtx.lineTo(sw - 12, y63); sCtx.stroke(); sCtx.setLineDash([]);
+      sCtx.fillStyle = '#f59e0b'; sCtx.font = '10.5px monospace'; sCtx.textAlign = 'left';
+      sCtx.fillText('63.2% (1τ = 6.32V)', pad + 4, y63 - 5);
+
+      if (state.rcHist.length > 1) {
+        sCtx.strokeStyle = '#38bdf8'; sCtx.lineWidth = 2.5;
+        sCtx.beginPath();
+        state.rcHist.forEach((v, i) => {
+          const x = pad + (i / 220) * (sw - pad - 12);
+          const y = (sh - pad) - (v / 10) * (sh - pad * 2);
+          if (i === 0) sCtx.moveTo(x, y); else sCtx.lineTo(x, y);
+        });
+        sCtx.stroke();
+      }
+
+      setMetrics(
+        '時間常數 τ = R × C', `${tau.toFixed(2)} 秒`,
+        '電容目前電壓 Vc', `${state.rcVc.toFixed(2)} V (${pct.toFixed(0)}%)`,
+        '完全充滿 (5τ)', `${(tau * 5).toFixed(2)} 秒`,
+        state.rcSwitch === 'charge' ? '⚡ 充電中' : '🔌 慢滅放電', `τ = ${tau.toFixed(2)}s`,
+        `<div>1. 時間常數：<b>τ = R × C = ${state.rcR}kΩ × ${state.rcC}μF = ${tau.toFixed(2)} 秒</b></div>
+         <div>2. 充到 63.2% 需 <b>1τ = ${tau.toFixed(2)}s</b>，充到 99.3% (滿電) 需 <b>5τ = ${(tau*5).toFixed(2)}s</b></div>
+         <div>3. 即時電流：<b>I = (V_目標 − Vc) ÷ R = ${iMa.toFixed(2)} mA</b>（越接近滿電電流越小！）</div>`
+      );
+    }
+
+    // ---- Unit 5: Lithium Battery CC/CV & Power Bank ----
+    function drawBatteryPb(mw, mh, sw, sh) {
+      const dark = state.dark;
+      const txt = dark ? '#e2e8f0' : '#0f172a';
+      const boxBg = dark ? '#1e293b' : '#ffffff';
+      mCtx.clearRect(0, 0, mw, mh);
+      sCtx.clearRect(0, 0, sw, sh);
+
+      const wh = (state.pbCap / 1000) * 3.7;
+      const rated5v = (state.pbCap * 3.7 / 5.0) * (state.pbEff / 100);
+      const charges = rated5v / (state.pbPhoneCap * 3.7 / 5.0 * 1.15); // accounting for phone internal charging loss ~15%
+      const isCC = state.pbSoc < 80;
+      const vCell = isCC ? (3.2 + (state.pbSoc / 80) * 1.0) : 4.20;
+      const iChg = isCC ? 3.0 : Math.max(0.15, 3.0 * (1 - (state.pbSoc - 80) / 20));
+      const pChg = vCell * iChg;
+
+      // 3-Stage Energy Flow: Power Bank 3.7V -> Boost 5V -> Phone Battery
+      const yMid = mh * 0.48;
+      // Box 1: 3.7V Cell
+      drawRoundRect(mCtx, 28, yMid - 54, 142, 108, 12);
+      mCtx.fillStyle = boxBg; mCtx.fill(); mCtx.strokeStyle = '#3b82f6'; mCtx.lineWidth = 2.4; mCtx.stroke();
+      mCtx.fillStyle = txt; mCtx.font = 'bold 12px sans-serif'; mCtx.textAlign = 'center';
+      mCtx.fillText('🔋 行動電源電芯', 99, yMid - 24);
+      mCtx.fillStyle = '#3b82f6'; mCtx.font = 'bold 13px monospace';
+      mCtx.fillText(`${state.pbCap.toLocaleString()} mAh`, 99, yMid + 2);
+      mCtx.fillStyle = dark ? '#94a3b8' : '#475569'; mCtx.font = '11px monospace';
+      mCtx.fillText(`3.7V ＝ ${wh.toFixed(1)} Wh`, 99, yMid + 26);
+
+      // Box 2: Boost 5V Converter
+      drawRoundRect(mCtx, mw * 0.39, yMid - 46, 134, 92, 12);
+      mCtx.fillStyle = 'rgba(245,158,11,0.14)'; mCtx.fill(); mCtx.strokeStyle = '#f59e0b'; mCtx.lineWidth = 2.2; mCtx.stroke();
+      mCtx.fillStyle = txt; mCtx.font = 'bold 12px sans-serif';
+      mCtx.fillText('⚡ 升壓電路', mw * 0.39 + 67, yMid - 16);
+      mCtx.font = '11px monospace';
+      mCtx.fillText('3.7V → 5.0V', mw * 0.39 + 67, yMid + 8);
+      mCtx.fillStyle = '#f59e0b'; mCtx.fillText(`效率 η = ${state.pbEff}%`, mw * 0.39 + 67, yMid + 30);
+
+      // Box 3: Phone Battery
+      drawRoundRect(mCtx, mw * 0.72, yMid - 54, 144, 108, 12);
+      mCtx.fillStyle = boxBg; mCtx.fill(); mCtx.strokeStyle = '#10b981'; mCtx.lineWidth = 2.4; mCtx.stroke();
+      mCtx.fillStyle = txt; mCtx.font = 'bold 12px sans-serif';
+      mCtx.fillText(`📱 手機 (${state.pbSoc}%)`, mw * 0.72 + 72, yMid - 24);
+      mCtx.fillStyle = isCC ? '#10b981' : '#f59e0b'; mCtx.font = 'bold 12px monospace';
+      mCtx.fillText(isCC ? 'CC 定電流快充' : 'CV 定電壓涓流', mw * 0.72 + 72, yMid + 2);
+      mCtx.fillStyle = dark ? '#94a3b8' : '#475569'; mCtx.font = '11px monospace';
+      mCtx.fillText(`${vCell.toFixed(2)}V / ${iChg.toFixed(2)}A`, mw * 0.72 + 72, yMid + 26);
+
+      // Animated flows
+      drawFlowPolyline(mCtx, [[170, yMid], [mw * 0.39, yMid]], '#3b82f6', 3.5, 60, true, false);
+      drawFlowPolyline(mCtx, [[mw * 0.39 + 134, yMid], [mw * 0.72, yMid]], '#10b981', 3.5, isCC ? 80 : 30, true, false);
+
+      // Bottom punchline
+      mCtx.fillStyle = '#10b981'; mCtx.font = 'bold 13px sans-serif';
+      mCtx.fillText(`✅ 5V 額定容量僅約 ${Math.round(rated5v).toLocaleString()} mAh → 約可幫手機充滿 ${charges.toFixed(2)} 次`, mw / 2, mh - 28);
+
+      // Scope: CC/CV Charging Curve
+      const pad = 28, w = sw - pad * 2, h = sh - pad * 2;
+      sCtx.strokeStyle = '#1e293b'; sCtx.lineWidth = 1;
+      for (let g = 0; g <= 4; g++) {
+        const y = pad + (g / 4) * h;
+        sCtx.beginPath(); sCtx.moveTo(pad, y); sCtx.lineTo(sw - pad, y); sCtx.stroke();
+      }
+      // 80% boundary
+      const x80 = pad + 0.8 * w;
+      sCtx.strokeStyle = '#64748b'; sCtx.setLineDash([4, 4]);
+      sCtx.beginPath(); sCtx.moveTo(x80, pad); sCtx.lineTo(x80, sh - pad); sCtx.stroke(); sCtx.setLineDash([]);
+
+      // Voltage curve (blue: rises 3.2->4.2 then flat)
+      sCtx.strokeStyle = '#38bdf8'; sCtx.lineWidth = 2.4; sCtx.beginPath();
+      for (let p = 0; p <= 100; p += 2) {
+        const x = pad + (p / 100) * w;
+        const v = p < 80 ? (3.2 + (p / 80) * 1.0) : 4.2;
+        const y = (sh - pad) - ((v - 3.0) / 1.5) * h;
+        if (p === 0) sCtx.moveTo(x, y); else sCtx.lineTo(x, y);
+      }
+      sCtx.stroke();
+
+      // Current curve (emerald: flat 3A then drops)
+      sCtx.strokeStyle = '#10b981'; sCtx.lineWidth = 2.4; sCtx.beginPath();
+      for (let p = 0; p <= 100; p += 2) {
+        const x = pad + (p / 100) * w;
+        const i = p < 80 ? 3.0 : Math.max(0.1, 3.0 * (1 - (p - 80) / 20));
+        const y = (sh - pad) - (i / 3.4) * h;
+        if (p === 0) sCtx.moveTo(x, y); else sCtx.lineTo(x, y);
+      }
+      sCtx.stroke();
+
+      // Current SoC marker
+      const curX = pad + (state.pbSoc / 100) * w;
+      sCtx.strokeStyle = '#f43f5e'; sCtx.lineWidth = 2;
+      sCtx.beginPath(); sCtx.moveTo(curX, pad); sCtx.lineTo(curX, sh - pad); sCtx.stroke();
+      sCtx.fillStyle = '#38bdf8'; sCtx.font = 'bold 11px sans-serif'; sCtx.textAlign = 'left';
+      sCtx.fillText('━━ 電池電壓 (4.2V上限)', pad, 18);
+      sCtx.fillStyle = '#10b981'; sCtx.fillText('━━ 充電電流 (80%後降速)', pad + 146, 18);
+
+      setMetrics(
+        '5V 實際額定容量', `${Math.round(rated5v).toLocaleString()} mAh`,
+        '約可充飽手機次數', `${charges.toFixed(2)} 次`,
+        '目前充電功率', `${pChg.toFixed(1)} W (${isCC ? 'CC快充' : 'CV涓流'})`,
+        isCC ? '⚡ CC 定電流快充' : '🛡️ CV 定電壓保護', `SoC ${state.pbSoc}%`,
+        `<div>1. 電芯總能量：<b>E = ${(state.pbCap/1000).toFixed(1)}Ah × 3.7V = ${wh.toFixed(1)} Wh</b>（航空規定上限 100 Wh！）</div>
+         <div>2. 5V 額定容量：<b>${state.pbCap.toLocaleString()} × (3.7 ÷ 5.0) × ${state.pbEff}% = ${Math.round(rated5v).toLocaleString()} mAh</b></div>
+         <div>3. 目前充電：<b>P = ${vCell.toFixed(2)}V × ${iChg.toFixed(2)}A = ${pChg.toFixed(1)} W</b>（80% 後為防過充會進入 CV 降流）</div>`
+      );
+    }
+
+    let lastTs = performance.now();
+    function loop(ts) {
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      if (state.running) {
+        state.t += dt * state.speed * 1.4;
+        if (state.unit === 'rc_timer') {
+          const tau = Math.max(0.05, (state.rcR * 1000) * (state.rcC * 1e-6));
+          const target = state.rcSwitch === 'charge' ? 10.0 : 0.0;
+          state.rcVc += (target - state.rcVc) * (1 - Math.exp(-(dt * state.speed * 1.4) / tau));
+          state.rcHist.push(state.rcVc);
+          if (state.rcHist.length > 220) state.rcHist.shift();
+        }
+      }
+      const m = resizeCanvas(mainCanvas);
+      const s = resizeCanvas(scopeCanvas);
+      if (state.unit === 'sensor_flow') drawSensorFlow(m.w, m.h, s.w, s.h);
+      else if (state.unit === 'sensor_2wire') drawSensor2Wire(m.w, m.h, s.w, s.h);
+      else if (state.unit === 'relay_latch') drawRelayLatch(m.w, m.h, s.w, s.h);
+      else if (state.unit === 'rc_timer') drawRcTimer(m.w, m.h, s.w, s.h);
+      else if (state.unit === 'battery_pb') drawBatteryPb(m.w, m.h, s.w, s.h);
+      requestAnimationFrame(loop);
+    }
+
+    document.getElementById('playPauseBtn').onclick = () => {
+      state.running = !state.running;
+      document.getElementById('playIcon').textContent = state.running ? '⏸' : '▶';
+      document.getElementById('playText').textContent = state.running ? '暫停' : '播放';
+    };
+    document.getElementById('speedSlider').oninput = e => {
+      state.speed = +e.target.value;
+      document.getElementById('speedReadout').textContent = state.speed.toFixed(2) + 'x';
+    };
+    document.getElementById('themeBtn').onclick = () => applyTheme(!state.dark);
+    document.querySelectorAll('.u-nav').forEach(b => b.onclick = () => setUnit(b.dataset.unit));
+
+    window.addEventListener('message', ev => {
+      const d = ev.data || {};
+      if (d.type === 'selectUnit' && d.unit) setUnit(d.unit);
+      if (d.type === 'setTheme') applyTheme(!!d.dark);
+    });
+
+    setUnit(params.get('unit') || 'sensor_flow');
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

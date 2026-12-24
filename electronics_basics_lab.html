@@ -215,6 +215,10 @@
           <div class="scope-box stage-scope">
             <canvas id="scopeCanvas"></canvas>
           </div>
+          <div style="background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.32);border-radius:12px;padding:12px 14px;" class="space-y-1.5 text-xs leading-relaxed">
+            <div class="font-bold text-amber-700 dark:text-amber-300">📐 公式與即時算式步驟（拖動滑桿同步算給你看）</div>
+            <div id="calcSteps" class="mono text-xs space-y-1"></div>
+          </div>
           <div class="inset-box p-3.5 space-y-2 text-xs leading-relaxed">
             <div class="font-bold text-sm">高中電子學重點解析</div>
             <div id="unitExplanation" class="subtext space-y-1.5"></div>
@@ -1193,11 +1197,73 @@
         render();
       }
 
+      function updateLiveCalc() {
+        const el = document.getElementById('calcSteps');
+        if (!el) return;
+        let html = '';
+        if (state.unit === 'diode') {
+          if (state.dMode === 'pn') {
+            const v = state.dBiasV;
+            const cond = v >= 0.7;
+            const iMa = cond ? ((v - 0.7) / 100) * 1000 : 0;
+            html =
+              '<div>1. 矽二極體導通門檻：<b>V_F ≈ 0.7 V</b>（目前偏壓 V = ' + v.toFixed(2) + ' V）</div>' +
+              '<div>2. 導通電流（假設串聯 100Ω）：<b>I = ' + (cond ? '(' + v.toFixed(2) + ' − 0.7) ÷ 100Ω = ' + iMa.toFixed(1) + ' mA' : '0.0 mA（逆偏或未達 0.7V，空乏區擋住！）') + '</b></div>';
+          } else {
+            const vin = state.dVin;
+            const vout = state.dZenerOn ? Math.min(vin, 5.0) : vin;
+            const iR = Math.max(0, (vin - vout) / 220) * 1000;
+            html =
+              '<div>1. 稽納穩壓規則：輸入 Vin = <b>' + vin.toFixed(1) + ' V</b> → ' + (state.dZenerOn ? '稽納二極體鎖定 <b>V_out = ' + vout.toFixed(1) + ' V</b>' : '已關閉稽納，輸出隨輸入晃動！') + '</div>' +
+              '<div>2. 限流電阻電流（220Ω）：<b>I = (' + vin.toFixed(1) + ' − ' + vout.toFixed(1) + ') ÷ 220Ω = ' + iR.toFixed(1) + ' mA</b></div>';
+          }
+        } else if (state.unit === 'bjt') {
+          const beta = state.bjtGain, vinMv = state.bjtVinMv;
+          const voutV = (vinMv * beta * 0.001);
+          const clip = (state.bjtBias < 0.28 || state.bjtBias > 0.72 || voutV > 4.2);
+          html =
+            '<div>1. 電晶體水龍頭放大公式：<b>Ic = β × Ib</b>（目前放大倍率 β = ' + beta + ' 倍）</div>' +
+            '<div>2. 訊號放大：輸入 <b>' + vinMv + ' mV</b> × ' + beta + ' ≈ 理想輸出 <b>' + voutV.toFixed(2) + ' V</b></div>' +
+            '<div>3. Q 點工作位置：<b>' + Math.round(state.bjtBias * 100) + '%</b> → ' + (clip ? '<b class="text-rose-500">⚠️ 撞到電源上下限，波形削波失真！</b>' : '<b class="text-emerald-600">✅ 位於線性區中心，完美不失真放大！</b>') + '</div>';
+        } else if (state.unit === 'cmos') {
+          const A = state.cmosA, B = state.cmosB, g = state.cmosGate;
+          let Y = 0, expr = '';
+          if (g === 'NOT') { Y = A ? 0 : 1; expr = 'Y = NOT(' + A + ') = ' + Y; }
+          else if (g === 'NAND') { Y = (A && B) ? 0 : 1; expr = 'Y = NOT(' + A + ' AND ' + B + ') = ' + Y; }
+          else if (g === 'AND') { Y = (A && B) ? 1 : 0; expr = 'Y = ' + A + ' AND ' + B + ' = ' + Y; }
+          else if (g === 'OR') { Y = (A || B) ? 1 : 0; expr = 'Y = ' + A + ' OR ' + B + ' = ' + Y; }
+          else { Y = (A ^ B); expr = 'Y = ' + A + ' XOR ' + B + ' = ' + Y; }
+          html =
+            '<div>1. 數位邏輯代數：<b>' + expr + '</b></div>' +
+            '<div>2. 電壓對應：輸出 <b>' + Y + '</b> ＝ <b>' + (Y ? '+5.0 V (HIGH，PMOS 導通拉高)' : '0.0 V (LOW，NMOS 導通接地)') + '</b></div>';
+        } else if (state.unit === 'opa') {
+          if (state.opaMode === 'amp') {
+            const Av = -(state.opaRf / state.opaRin);
+            html =
+              '<div>1. 反相放大器增益：<b>Av = −Rf ÷ Rin = −' + state.opaRf + 'kΩ ÷ ' + state.opaRin + 'kΩ = ' + Av.toFixed(1) + ' 倍</b></div>' +
+              '<div>2. 負號代表輸出波形與輸入<b>反相 180°</b>（輸入向上、輸出向下放大 ' + Math.abs(Av).toFixed(1) + ' 倍！）</div>';
+          } else if (state.opaMode === 'filter') {
+            const fc = state.opaCutoff;
+            const rK = (1 / (2 * Math.PI * fc * 0.1e-6)) / 1000;
+            html =
+              '<div>1. 低通濾波截止頻率：<b>fc = 1 ÷ (2π · R · C) = ' + fc + ' Hz</b></div>' +
+              '<div>2. 濾波效果：低於 ' + fc + ' Hz 的訊號順利通過，高頻雜訊則被電容旁路濾除（C=0.1μF 時需 R ≈ ' + rK.toFixed(1) + ' kΩ）！</div>';
+          } else {
+            const fOsc = (1 / (2.2 * state.opaOscR * 1000 * 0.1e-6));
+            html =
+              '<div>1. RC 弛張振盪頻率：<b>f ≈ 1 ÷ (2.2 · R · C)</b>（R = ' + state.opaOscR + 'kΩ, C = 0.1μF）</div>' +
+              '<div>2. 即時振盪頻率：<b>f ≈ ' + fOsc.toFixed(1) + ' Hz</b>（電阻越小，充放電越快、方波頻率越高！）</div>';
+          }
+        }
+        el.innerHTML = html;
+      }
+
       function render() {
         if (state.unit === 'diode') renderDiode();
         else if (state.unit === 'bjt') renderBjt();
         else if (state.unit === 'cmos') renderCmos();
         else if (state.unit === 'opa') renderOpa();
+        updateLiveCalc();
       }
 
       function loop(ts) {

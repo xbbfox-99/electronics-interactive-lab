@@ -214,6 +214,10 @@
           <div class="scope-box stage-scope">
             <canvas id="scopeCanvas"></canvas>
           </div>
+          <div style="background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.32);border-radius:12px;padding:12px 14px;" class="space-y-1.5 text-xs leading-relaxed">
+            <div class="font-bold text-amber-700 dark:text-amber-300">📐 公式與即時算式步驟（拖動滑桿同步算給你看）</div>
+            <div id="calcSteps" class="mono text-xs space-y-1"></div>
+          </div>
           <div class="inset-box p-3.5 space-y-2 text-xs leading-relaxed">
             <div class="font-bold text-sm">高中課本重點與考點解析</div>
             <div id="unitExplanation" class="subtext space-y-1.5"></div>
@@ -1119,12 +1123,76 @@
         render();
       }
 
+      function updateLiveCalc() {
+        const el = document.getElementById('calcSteps');
+        if (!el) return;
+        let html = '';
+        if (state.unit === 'ohm') {
+          const V = state.ohmV, R1 = state.ohmR1, R2 = state.ohmR2;
+          if (state.ohmMode === 'series') {
+            const Req = R1 + R2, I = V / Req, V1 = I * R1, V2 = I * R2, P = V * I;
+            html =
+              '<div>1. 串聯總電阻：<b>R_總 = R₁ + R₂ = ' + R1 + ' + ' + R2 + ' = ' + Req + ' Ω</b></div>' +
+              '<div>2. 歐姆定律算總電流：<b>I = V ÷ R_總 = ' + V + ' ÷ ' + Req + ' = ' + I.toFixed(2) + ' A</b></div>' +
+              '<div>3. 分壓與總功率：<b>V₁ = ' + V1.toFixed(1) + 'V, V₂ = ' + V2.toFixed(1) + 'V</b>（總功率 P = ' + P.toFixed(1) + ' W）</div>';
+          } else {
+            const Req = (R1 * R2) / (R1 + R2), I1 = V / R1, I2 = V / R2, It = I1 + I2;
+            html =
+              '<div>1. 並聯總電阻：<b>R_總 = (' + R1 + '×' + R2 + ') ÷ (' + R1 + '+' + R2 + ') = ' + Req.toFixed(2) + ' Ω</b></div>' +
+              '<div>2. 各支路分流：<b>I₁ = ' + V + '÷' + R1 + ' = ' + I1.toFixed(2) + ' A</b> ｜ <b>I₂ = ' + V + '÷' + R2 + ' = ' + I2.toFixed(2) + ' A</b></div>' +
+              '<div>3. 總電流：<b>I_總 = I₁ + I₂ = ' + It.toFixed(2) + ' A</b>（總功率 P = ' + (V * It).toFixed(1) + ' W）</div>';
+          }
+        } else if (state.unit === 'ampere') {
+          const I = state.ampI, N = state.ampN, muRel = state.ampIronCore ? 500 : 1;
+          if (state.ampMode === 'wire') {
+            const B_uT = (2 * Math.abs(I) / 0.05) * 0.1; // B = u0*I/(2pi*r) at r=5cm in uT => 0.2*I/0.05 = 4*I uT
+            html =
+              '<div>1. 長直導線磁場公式：<b>B = (μ₀ · I) ÷ (2π · r)</b>（距離 r = 5 cm）</div>' +
+              '<div>2. 即時代入：<b>B = 2×10⁻⁷ × ' + Math.abs(I).toFixed(1) + 'A ÷ 0.05m = ' + (4 * Math.abs(I)).toFixed(1) + ' μT</b></div>' +
+              '<div>3. 安培右手：大拇指指電流（' + (I >= 0 ? '向上' : '向下') + '），四指彎曲即磁力線方向！</div>';
+          } else {
+            const B_mT = 0.4 * Math.PI * (N * 10) * Math.abs(I) * (state.ampIronCore ? 50 : 1) * 0.001;
+            html =
+              '<div>1. 螺線管磁場公式：<b>B = μ_r · μ₀ · n · I</b>（匝數 N = ' + N + '，' + (state.ampIronCore ? '有軟鐵芯 μ_r 暴增！' : '無鐵芯 μ_r = 1') + '）</div>' +
+              '<div>2. 電流 I = <b>' + I.toFixed(1) + ' A</b> → 磁場強度約 <b>' + B_mT.toFixed(2) + ' mT</b></div>' +
+              '<div>3. 鐵芯效應：放入軟鐵芯會把磁力線集中放大數百倍，瞬間變成強力電磁鐵！</div>';
+          }
+        } else if (state.unit === 'lenz') {
+          const emf = state.lenzVel * state.lenzPolarity * 14;
+          html =
+            '<div>1. 法拉第感應公式：<b>E = −N · (ΔΦ / Δt)</b>（負號＝冷次定律「來拒去留」）</div>' +
+            '<div>2. 即時移動速度 <b>v = ' + state.lenzVel.toFixed(2) + '</b> → 感應電動勢 <b>E ≈ ' + emf.toFixed(1) + ' mV</b></div>' +
+            '<div>3. 關鍵：磁鐵停住時 ΔΦ/Δt = 0 → <b>完全沒電</b>；動越快、磁通變化越劇烈，電壓越高！</div>';
+        } else if (state.unit === 'transformer') {
+          const V1 = state.xfV1, N1 = state.xfN1, N2 = state.xfN2, P = state.xfLoadPower;
+          const V2 = V1 * (N2 / N1);
+          const I2 = P / Math.max(1, V2), I1 = P / Math.max(1, V1);
+          const Ploss = I2 * I2 * 2; // 2 ohm transmission line
+          html =
+            '<div>1. 匝數比公式：<b>V₂ = V₁ × (N₂ ÷ N₁) = ' + V1 + ' × (' + N2 + ' ÷ ' + N1 + ') = ' + V2.toFixed(1) + ' V</b></div>' +
+            '<div>2. 能量守恆算電流：<b>I₂ = P ÷ V₂ = ' + P + 'W ÷ ' + V2.toFixed(1) + 'V = ' + I2.toFixed(2) + ' A</b>（一次側 I₁ = ' + I1.toFixed(2) + ' A）</div>' +
+            '<div>3. 台電高壓省電秘密（假設線阻 2Ω）：<b>線損 P_loss = I₂² × 2Ω = ' + Ploss.toFixed(1) + ' W</b></div>';
+        } else if (state.unit === 'rlc') {
+          const R = state.rlcR, L = state.rlcL / 1000, C = state.rlcC * 1e-6, f = state.rlcFreq;
+          const XL = 2 * Math.PI * f * L;
+          const XC = 1 / (2 * Math.PI * f * C);
+          const Z = Math.sqrt(R * R + (XL - XC) * (XL - XC));
+          const f0 = 1 / (2 * Math.PI * Math.sqrt(L * C));
+          html =
+            '<div>1. 感抗與容抗：<b>XL = 2πfL = ' + XL.toFixed(1) + ' Ω</b> ｜ <b>XC = 1/(2πfC) = ' + XC.toFixed(1) + ' Ω</b></div>' +
+            '<div>2. 總阻抗：<b>Z = √[R² + (XL − XC)²] = √[' + R + '² + (' + (XL - XC).toFixed(1) + ')²] = ' + Z.toFixed(1) + ' Ω</b></div>' +
+            '<div>3. 諧振頻率：<b>f₀ = 1 ÷ (2π√LC) = ' + f0.toFixed(1) + ' Hz</b>（當 f = f₀ 時 XL = XC，電流衝到最大！）</div>';
+        }
+        el.innerHTML = html;
+      }
+
       function render() {
         if (state.unit === 'ohm') renderOhm();
         else if (state.unit === 'ampere') renderAmpere();
         else if (state.unit === 'lenz') renderLenz();
         else if (state.unit === 'transformer') renderTransformer();
         else if (state.unit === 'rlc') renderRlc();
+        updateLiveCalc();
       }
 
       function loop(ts) {

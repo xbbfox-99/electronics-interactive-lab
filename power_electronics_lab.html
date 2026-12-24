@@ -307,6 +307,10 @@
 
     <!-- Main Workspace -->
     <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1">
+      <div id="peCalcBar" style="background:rgba(245,158,11,0.10);border:1px solid rgba(245,158,11,0.35);border-radius:12px;padding:10px 14px;margin-bottom:14px;" class="space-y-1 text-xs leading-relaxed">
+        <div class="font-bold text-amber-500">📐 公式與即時算式步驟（拖動滑桿同步算給你看）</div>
+        <div id="peCalcSteps" class="font-mono text-xs space-y-0.5"></div>
+      </div>
 
       <!-- =================================================================== -->
       <!-- TAB 00: ELECTROMAGNETIC INDUCTION & GENERATOR LAB (NEW FEATURED)    -->
@@ -2892,6 +2896,54 @@
         }
       }
 
+      function updatePeLiveCalc() {
+        const bar = document.getElementById('peCalcBar');
+        const el = document.getElementById('peCalcSteps');
+        if (!bar || !el) return;
+        if (state.activeTab === 'tab6') { bar.style.display = 'none'; return; }
+        bar.style.display = 'block';
+        let html = '';
+        if (state.activeTab === 'tab0') {
+          const deg = Math.round(((state.phaseDeg % 360) + 360) % 360);
+          const peak = 12 * state.t0FieldB * (state.t0Rpm / 60);
+          html =
+            '<div>1. 感應電動勢公式：<b>E = N·B·A·ω·sin(θ)</b>（磁場 B=' + state.t0FieldB.toFixed(1) + 'T，轉速 ' + state.t0Rpm + ' RPM）</div>' +
+            '<div>2. 目前 θ=' + deg + '° → 峰值 <b>' + peak.toFixed(1) + ' V</b>，瞬間輸出 <b>' + (peak * Math.sin(deg * Math.PI / 180)).toFixed(1) + ' V</b></div>';
+        } else if (state.activeTab === 'tab1') {
+          const vPeak = 110 * Math.SQRT2;
+          const vDc = state.t1CapOn ? (vPeak - 1.4) : (state.t1Mode === 'bridge' ? (2 * vPeak / Math.PI) : (vPeak / Math.PI));
+          const ripple = state.t1CapOn ? (1.0 / ((state.t1Mode === 'bridge' ? 120 : 60) * (state.t1CapVal * 1e-6))) : vPeak;
+          html =
+            '<div>1. 市電峰值換算：<b>V_peak = 110V × √2 = ' + vPeak.toFixed(1) + ' V</b>（橋式雙二極體壓降 1.4V）</div>' +
+            '<div>2. ' + (state.t1CapOn ? '加上電容 C=' + state.t1CapVal + 'μF 濾波 → <b>直流輸出 ≈ ' + vDc.toFixed(1) + ' V</b>，漣波 ΔV = I ÷ (f·C) ≈ <b>' + Math.min(vPeak, ripple).toFixed(1) + ' V</b>' : '未加濾波電容 → 脈動平均電壓 <b>V_avg ≈ ' + vDc.toFixed(1) + ' V</b>') + '</div>';
+        } else if (state.activeTab === 'tab2') {
+          const I = state.t2LoadCurrent;
+          const pMos = I * I * 0.12; // 0.12 ohm Rds(on)
+          const pIgbt = 1.8 * I;     // 1.8V Vce(sat)
+          html =
+            '<div>1. MOSFET 導通損耗（純電阻性）：<b>P_MOS = I² × R_ds(on) = ' + I + '² × 0.12Ω = ' + pMos.toFixed(1) + ' W</b></div>' +
+            '<div>2. IGBT 導通損耗（固定壓降 1.8V）：<b>P_IGBT = V_ce(sat) × I = 1.8V × ' + I + 'A = ' + pIgbt.toFixed(1) + ' W</b> → ' + (pIgbt < pMos ? '<b>大電流下 IGBT 更省電！</b>' : '<b>小電流下 MOSFET 更省電！</b>') + '</div>';
+        } else if (state.activeTab === 'tab3') {
+          const vBus = 310;
+          html =
+            '<div>1. 高壓母線直通短路風險：若上下橋同時導通（無死區），<b>I_short = 310V ÷ 0.1Ω ≈ 3,100 A（瞬間炸管！）</b></div>' +
+            '<div>2. 目前死區保護：<b>' + (state.t3DeadTime ? '✅ 已開啟（上下橋切換間強制插入 Dead Time，安全隔離！）' : '⚠️ 已關閉（切換瞬間上下橋重疊直通！）') + '</b></div>';
+        } else if (state.activeTab === 'tab4') {
+          const fOut = 60, fCar = fOut * state.t4CarrierRatio;
+          html =
+            '<div>1. SPWM 載波比：<b>m_f = f_載波 ÷ f_輸出 = ' + state.t4CarrierRatio + ' 倍</b>（輸出 60Hz → 三角波頻率 <b>' + fCar + ' Hz</b>）</div>' +
+            '<div>2. 濾波效果：載波比越高，經 LC 低通濾波後越接近完美正弦波（目前濾波：<b>' + (state.t4LcFilter ? '開啟' : '關閉') + '</b>）</div>';
+        } else if (state.activeTab === 'tab5') {
+          const f = state.t5Freq;
+          const vOut = Math.min(220, (f / 60) * 220);
+          const rpm = (120 * f) / 4;
+          html =
+            '<div>1. 變頻器 V/f 恆定控制：<b>V ÷ f = 220V ÷ 60Hz = 3.67 V/Hz</b> → 目前 f=' + f + 'Hz 時輸出 <b>V = ' + vOut.toFixed(0) + ' V</b></div>' +
+            '<div>2. 4極馬達同步轉速：<b>Ns = 120 × ' + f + 'Hz ÷ 4 = ' + rpm.toFixed(0) + ' RPM</b>（改頻率就能平滑無段調速！）</div>';
+        }
+        el.innerHTML = html;
+      }
+
       function renderActiveTab() {
         const displayDeg = Math.round(((state.phaseDeg % 360) + 360) % 360);
         const phaseEl = document.getElementById('phaseReadout');
@@ -2903,6 +2955,7 @@
         else if (state.activeTab === 'tab3') renderTab3();
         else if (state.activeTab === 'tab4') renderTab4();
         else if (state.activeTab === 'tab5') renderTab5();
+        updatePeLiveCalc();
       }
 
       function loop(ts) {

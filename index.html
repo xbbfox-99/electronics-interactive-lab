@@ -301,14 +301,18 @@
         </div>
         <div>
           <div class="brand-title">電子工程互動課程平台</div>
-          <div id="progressText" class="brand-sub">共 38 個互動單元・9 大模組</div>
+          <div id="progressText" class="brand-sub">共 43 個互動單元・10 大模組</div>
         </div>
+      </div>
+
+      <div style="padding: 8px 10px; border-bottom: 1px solid var(--border);">
+        <input id="lessonSearch" type="search" placeholder="🔍 搜尋單元（如 PNP、2線式、PID、馬達）" style="width:100%; padding:7px 10px; border-radius:9px; border:1px solid var(--border); background:var(--bg-main); color:var(--text-main); font-size:12px; outline:none;" />
       </div>
 
       <div id="curriculumList" class="sidebar-scroll"></div>
 
       <div class="sidebar-footer">
-        9 大模組・38 個立體互動單元，內建「一句話秒懂」與即時動態公式算式步驟。
+        10 大模組・43 個互動單元，全面內建即時動態公式算式步驟與清晰電路圖解。
       </div>
     </aside>
 
@@ -341,7 +345,7 @@
       'use strict';
 
       // =====================================================================
-      // MODULAR CURRICULUM REGISTRY (9 Modules, 38 Interactive Lessons)
+      // MODULAR CURRICULUM REGISTRY (10 Modules, 43 Interactive Lessons)
       // =====================================================================
       const CURRICULUM = [
         {
@@ -349,10 +353,10 @@
           title: '模組 01｜高中電與磁基礎',
           colorClass: 'mod-blue',
           lessons: [
-            { id: '01', name: '歐姆定律與串並聯', desc: '分壓、分流與電流粒子流速', file: 'highschool_em_lab.html', kind: 'unit', target: 'ohm' },
-            { id: '02', name: '安培右手與電磁鐵', desc: '直導線同心圓・螺線管軟鐵芯', file: 'highschool_em_lab.html', kind: 'unit', target: 'ampere' },
-            { id: '03', name: '冷次定律（來拒去留）', desc: '磁鐵進出線圈・檢流計偏轉', file: 'highschool_em_lab.html', kind: 'unit', target: 'lenz' },
-            { id: '04', name: 'RLC 交流電路與諧振', desc: '感抗 XL / 容抗 XC・收音機選台', file: 'highschool_em_lab.html', kind: 'unit', target: 'rlc' }
+            { id: '01', name: '歐姆定律與串並聯', desc: '分壓、分流、即時算式與粒子流速', file: 'highschool_em_lab.html', kind: 'unit', target: 'ohm' },
+            { id: '02', name: '安培右手與電磁鐵', desc: '直導線同心圓・螺線管軟鐵芯磁場', file: 'highschool_em_lab.html', kind: 'unit', target: 'ampere' },
+            { id: '03', name: '冷次定律（來拒去留）', desc: '磁鐵進出線圈・檢流計與感應電勢', file: 'highschool_em_lab.html', kind: 'unit', target: 'lenz' },
+            { id: '04', name: 'RLC 交流電路與諧振', desc: '感抗 XL / 容抗 XC・總阻抗與 f₀', file: 'highschool_em_lab.html', kind: 'unit', target: 'rlc' }
           ]
         },
         {
@@ -360,10 +364,10 @@
           title: '模組 02｜高中電子學（半導體與訊號）',
           colorClass: 'mod-emerald',
           lessons: [
-            { id: '05', name: '電源處理：二極體與穩壓', desc: 'PN 空乏區單向閥・5V 稽納穩壓', file: 'electronics_basics_lab.html', kind: 'unit', target: 'diode' },
-            { id: '06', name: '訊號放大：電晶體水龍頭', desc: 'BJT 共射極放大・Q 點與削波失真', file: 'electronics_basics_lab.html', kind: 'unit', target: 'bjt' },
+            { id: '05', name: '電源處理：二極體與穩壓', desc: 'PN 空乏區單向閥・5V 稽納穩壓算式', file: 'electronics_basics_lab.html', kind: 'unit', target: 'diode' },
+            { id: '06', name: '訊號放大：電晶體水龍頭', desc: 'BJT 共射極放大・Ic=βIb 與削波', file: 'electronics_basics_lab.html', kind: 'unit', target: 'bjt' },
             { id: '07', name: '數位邏輯：CMOS 邏輯閘', desc: 'PMOS/NMOS 開關・1 與 0 真值表', file: 'electronics_basics_lab.html', kind: 'unit', target: 'cmos' },
-            { id: '08', name: '進階整合：OPA 與振盪器', desc: '3D DIP-8 晶片・放大/濾波/振盪', file: 'electronics_basics_lab.html', kind: 'unit', target: 'opa' }
+            { id: '08', name: '進階整合：OPA 與振盪器', desc: '反相放大 Av・濾波 fc・RC 振盪', file: 'electronics_basics_lab.html', kind: 'unit', target: 'opa' }
           ]
         },
         {
@@ -371,9 +375,9 @@
           title: '模組 03｜電工機械：直流機與變壓器',
           colorClass: 'mod-rose',
           lessons: [
-            { id: '09', name: '直流發電機 (DC)', desc: '右手定則・半圓換向器脈動直流', file: 'electrical_machines_lab.html', kind: 'unit', target: 'gen_dc' },
-            { id: '10', name: '直流有刷電動機', desc: '左手定則磁力・換向器連續轉矩', file: 'electrical_machines_lab.html', kind: 'unit', target: 'mot_dc' },
-            { id: '11', name: '理想變壓器與高壓輸電', desc: '互感升降壓・台電 I²R 線損計算', file: 'highschool_em_lab.html', kind: 'unit', target: 'transformer' }
+            { id: '09', name: '直流發電機 (DC)', desc: '右手定則・半圓換向器與即時發電算式', file: 'electrical_machines_lab.html', kind: 'unit', target: 'gen_dc' },
+            { id: '10', name: '直流有刷電動機', desc: '左手定則磁力 F=ILB・反轉測試', file: 'electrical_machines_lab.html', kind: 'unit', target: 'mot_dc' },
+            { id: '11', name: '理想變壓器與高壓輸電', desc: '互感升降壓・台電 I²R 線損即時算', file: 'highschool_em_lab.html', kind: 'unit', target: 'transformer' }
           ]
         },
         {
@@ -381,11 +385,11 @@
           title: '模組 04｜電工機械：交流機與特殊馬達',
           colorClass: 'mod-blue',
           lessons: [
-            { id: '12', name: '單相交流發電機 (AC)', desc: '電磁鐵切割磁場・雙滑環正弦波', file: 'electrical_machines_lab.html', kind: 'unit', target: 'gen_ac' },
-            { id: '13', name: '三相發電機（台灣 60Hz）', desc: '旋轉磁場掃過 120° 三組定子', file: 'electrical_machines_lab.html', kind: 'unit', target: 'gen_3ph' },
-            { id: '14', name: '鼠籠式感應電動機', desc: '旋轉磁場＋轉差率實驗・工業主力', file: 'electrical_machines_lab.html', kind: 'unit', target: 'mot_scim' },
+            { id: '12', name: '單相交流發電機 (AC)', desc: '電磁鐵切割磁場・E=NBAω·sin(θ)', file: 'electrical_machines_lab.html', kind: 'unit', target: 'gen_ac' },
+            { id: '13', name: '三相發電機（台灣 60Hz）', desc: '120° 三組定子・Va+Vb+Vc=0 驗證', file: 'electrical_machines_lab.html', kind: 'unit', target: 'gen_3ph' },
+            { id: '14', name: '鼠籠式感應電動機', desc: '旋轉磁場 Ns=120f/P 與轉差率 s', file: 'electrical_machines_lab.html', kind: 'unit', target: 'mot_scim' },
             { id: '15', name: '永磁同步 / 無刷馬達', desc: '磁極鎖定零轉差・電動車主力', file: 'electrical_machines_lab.html', kind: 'unit', target: 'mot_sync' },
-            { id: '16', name: '步進馬達與伺服馬達', desc: '開迴路脈衝步進・閉迴路機器手臂', file: 'electrical_machines_lab.html', kind: 'unit', target: 'mot_special' }
+            { id: '16', name: '步進馬達與伺服馬達', desc: '脈衝步距角・50Hz PWM 機器手臂', file: 'electrical_machines_lab.html', kind: 'unit', target: 'mot_special' }
           ]
         },
         {
@@ -393,56 +397,68 @@
           title: '模組 05｜電力電子與變頻控制',
           colorClass: 'mod-amber',
           lessons: [
-            { id: '17', name: 'AC → DC 整流與濾波', desc: '半波 / 橋式全波整流＋可調電容', file: 'power_electronics_lab.html', kind: 'tab', target: 'tab1' },
-            { id: '18', name: 'MOSFET vs IGBT 剖析', desc: '半導體剖面電洞注入＋600V 損耗曲線', file: 'power_electronics_lab.html', kind: 'tab', target: 'tab2' },
+            { id: '17', name: 'AC → DC 整流與濾波', desc: '半波 / 橋式整流・漣波 ΔV 即時算', file: 'power_electronics_lab.html', kind: 'tab', target: 'tab1' },
+            { id: '18', name: 'MOSFET vs IGBT 剖析', desc: 'I²R vs Vce·I 導通損耗即時比較', file: 'power_electronics_lab.html', kind: 'tab', target: 'tab2' },
             { id: '19', name: '隔離驅動器與死區保護', desc: 'MCU→光耦驅動→310V 直通短路防範', file: 'power_electronics_lab.html', kind: 'tab', target: 'tab3' },
-            { id: '20', name: 'H 橋逆變與 SPWM', desc: '極性反轉體驗・三角載波切正弦波', file: 'power_electronics_lab.html', kind: 'tab', target: 'tab4' },
-            { id: '21', name: '變頻器 (VFD) 與 V/f 控制', desc: 'AC→DC→AC 三段轉換＋三相旋轉馬達', file: 'power_electronics_lab.html', kind: 'tab', target: 'tab5' }
+            { id: '20', name: 'H 橋逆變與 SPWM', desc: '極性反轉・三角載波比 mf 即時算', file: 'power_electronics_lab.html', kind: 'tab', target: 'tab4' },
+            { id: '21', name: '變頻器 (VFD) 與 V/f 控制', desc: 'V/f 恆定壓頻比・4 極馬達無段調速', file: 'power_electronics_lab.html', kind: 'tab', target: 'tab5' }
           ]
         },
         {
           id: 'mod6',
-          title: '模組 06｜數位電腦、快充與感測器',
-          colorClass: 'mod-emerald',
+          title: '模組 06｜工業感應開關與實戰控制（新！）',
+          colorClass: 'mod-blue',
           lessons: [
-            { id: '22', name: '二進位加法器（電腦算數）', desc: 'XOR/AND 半加與全加・1+1=10₂', file: 'digital_power_lab.html', kind: 'unit', target: 'adder' },
-            { id: '23', name: '七段顯示器與記憶位元', desc: '8-4-2-1 權重解碼・D 正反器記憶', file: 'digital_power_lab.html', kind: 'unit', target: 'seg7' },
-            { id: '24', name: '手機快充 Buck / Boost', desc: 'PWM 升降壓公式・D·Vin 即時算', file: 'digital_power_lab.html', kind: 'unit', target: 'dcdc' },
-            { id: '25', name: '續流二極體與電感火花', desc: '斷電瞬間高壓突波・保護晶片實驗', file: 'digital_power_lab.html', kind: 'unit', target: 'flyback' },
-            { id: '26', name: '光敏夜燈與超音波測距', desc: '分壓公式自動開燈・聲波回彈算距離', file: 'digital_power_lab.html', kind: 'unit', target: 'sensors' }
+            { id: '22', name: '感應開關電流模擬 (PNP/NPN/2線)', desc: '2D 清晰動畫箭頭・主電流 vs 漏電流', file: 'industrial_practical_lab.html', kind: 'unit', target: 'sensor_flow' },
+            { id: '23', name: '2線式解剖與 3 大除錯實驗', desc: '拔 3V 穩壓當機・假負載消微亮・短路', file: 'industrial_practical_lab.html', kind: 'unit', target: 'sensor_2wire' },
+            { id: '24', name: '繼電器自保持電路', desc: '按一下啟動/停止・剪斷自保持線實驗', file: 'industrial_practical_lab.html', kind: 'unit', target: 'relay_latch' },
+            { id: '25', name: 'RC 電容充放電時間常數', desc: 'τ=RC 拔插頭慢滅・63.2% 與 5τ 曲線', file: 'industrial_practical_lab.html', kind: 'unit', target: 'rc_timer' },
+            { id: '26', name: '鋰電池快充與行動電源容量', desc: 'CC/CV 曲線・3.7V→5V 真實容量換算', file: 'industrial_practical_lab.html', kind: 'unit', target: 'battery_pb' }
           ]
         },
         {
           id: 'mod7',
-          title: '模組 07｜家用安全配電與影音通訊',
-          colorClass: 'mod-rose',
+          title: '模組 07｜數位電腦、快充與感測器',
+          colorClass: 'mod-emerald',
           lessons: [
-            { id: '27', name: '家庭跳電與無熔絲開關', desc: '台灣 110V/20A 電流累加・過載跳脫', file: 'home_media_comm_lab.html', kind: 'unit', target: 'nfb' },
-            { id: '28', name: '漏電保護、接地與雙切', desc: 'ELCB 30mA 救命・樓梯雙切開關', file: 'home_media_comm_lab.html', kind: 'unit', target: 'elcb' },
-            { id: '29', name: '麥克風喇叭與 ADC 取樣', desc: '聲波變數位 0/1・取樣率與位元率', file: 'home_media_comm_lab.html', kind: 'unit', target: 'audio' },
-            { id: '30', name: 'RGB 全彩螢幕混光', desc: '3D 子像素放大・1,677 萬色 HEX', file: 'home_media_comm_lab.html', kind: 'unit', target: 'rgb' },
-            { id: '31', name: 'AM/FM 與光纖全反射', desc: '臨界角 θc 計算・無線電調變波', file: 'home_media_comm_lab.html', kind: 'unit', target: 'comm' },
-            { id: '32', name: 'UART 序列與 Qi 無線充電', desc: '8-bit ASCII 波形・磁耦合感應充電', file: 'home_media_comm_lab.html', kind: 'unit', target: 'uart' }
+            { id: '27', name: '二進位加法器（電腦算數）', desc: 'XOR/AND 半加與全加・1+1=10₂', file: 'digital_power_lab.html', kind: 'unit', target: 'adder' },
+            { id: '28', name: '七段顯示器與記憶位元', desc: '8-4-2-1 權重解碼・D 正反器記憶', file: 'digital_power_lab.html', kind: 'unit', target: 'seg7' },
+            { id: '29', name: '手機快充 Buck / Boost', desc: 'PWM 升降壓公式・D·Vin 即時算', file: 'digital_power_lab.html', kind: 'unit', target: 'dcdc' },
+            { id: '30', name: '續流二極體與電感火花', desc: '斷電瞬間高壓突波・保護晶片實驗', file: 'digital_power_lab.html', kind: 'unit', target: 'flyback' },
+            { id: '31', name: '光敏夜燈與超音波測距', desc: '分壓公式自動開燈・聲波回彈算距離', file: 'digital_power_lab.html', kind: 'unit', target: 'sensors' }
           ]
         },
         {
           id: 'mod8',
-          title: '模組 08｜台灣半導體、PID 與測驗',
-          colorClass: 'mod-blue',
+          title: '模組 08｜家用安全配電與影音通訊',
+          colorClass: 'mod-rose',
           lessons: [
-            { id: '33', name: 'LED 發光 vs 太陽能板', desc: '光子能量 E=hc/λ・太陽能轉換效率', file: 'semi_control_quiz_lab.html', kind: 'unit', target: 'led_solar' },
-            { id: '34', name: '從沙子到晶片：微影製程', desc: 'EUV 13.5nm 5 步驟・奈米尺度比較', file: 'semi_control_quiz_lab.html', kind: 'unit', target: 'fab' },
-            { id: '35', name: 'PID 無人機自動控制', desc: 'Kp/Ki/Kd 調參・陣風干擾懸停曲線', file: 'semi_control_quiz_lab.html', kind: 'unit', target: 'pid' },
-            { id: '36', name: '全平台綜合闖關測驗', desc: '10 題精選實戰・即時公式算式詳解', file: 'semi_control_quiz_lab.html', kind: 'unit', target: 'quiz' }
+            { id: '32', name: '家庭跳電與無熔絲開關', desc: '台灣 110V/20A 電流累加・過載跳脫', file: 'home_media_comm_lab.html', kind: 'unit', target: 'nfb' },
+            { id: '33', name: '漏電保護、接地與雙切', desc: 'ELCB 30mA 救命・樓梯雙切開關', file: 'home_media_comm_lab.html', kind: 'unit', target: 'elcb' },
+            { id: '34', name: '麥克風喇叭與 ADC 取樣', desc: '聲波變數位 0/1・取樣率與位元率', file: 'home_media_comm_lab.html', kind: 'unit', target: 'audio' },
+            { id: '35', name: 'RGB 全彩螢幕混光', desc: '像素放大・1,677 萬色與 HEX 色碼', file: 'home_media_comm_lab.html', kind: 'unit', target: 'rgb' },
+            { id: '36', name: 'AM/FM 與光纖全反射', desc: '臨界角 θc 計算・無線電調變波', file: 'home_media_comm_lab.html', kind: 'unit', target: 'comm' },
+            { id: '37', name: 'UART 序列與 Qi 無線充電', desc: '8-bit ASCII 波形・磁耦合感應充電', file: 'home_media_comm_lab.html', kind: 'unit', target: 'uart' }
           ]
         },
         {
           id: 'mod9',
-          title: '模組 09｜必考總整理與講義',
+          title: '模組 09｜台灣半導體、PID 與測驗',
+          colorClass: 'mod-blue',
+          lessons: [
+            { id: '38', name: 'LED 發光 vs 太陽能板', desc: '光子能量 E=hc/λ・太陽能轉換效率', file: 'semi_control_quiz_lab.html', kind: 'unit', target: 'led_solar' },
+            { id: '39', name: '從沙子到晶片：微影製程', desc: 'EUV 13.5nm 5 步驟・奈米尺度比較', file: 'semi_control_quiz_lab.html', kind: 'unit', target: 'fab' },
+            { id: '40', name: 'PID 無人機自動控制', desc: 'Kp/Ki/Kd 調參・陣風干擾懸停曲線', file: 'semi_control_quiz_lab.html', kind: 'unit', target: 'pid' },
+            { id: '41', name: '全平台綜合闖關測驗', desc: '10 題精選實戰・即時公式算式詳解', file: 'semi_control_quiz_lab.html', kind: 'unit', target: 'quiz' }
+          ]
+        },
+        {
+          id: 'mod10',
+          title: '模組 10｜必考總整理與講義',
           colorClass: 'mod-amber',
           lessons: [
-            { id: '37', name: '電機分類表與左右手定則', desc: '高中物理＆電工機械必考口訣公式', file: 'electrical_machines_lab.html', kind: 'unit', target: 'summary' },
-            { id: '38', name: '電力電子能量鏈與選型表', desc: '完整系統架構＋Si/IGBT/SiC 選型', file: 'power_electronics_lab.html', kind: 'tab', target: 'tab6' }
+            { id: '42', name: '電機分類表與左右手定則', desc: '高中物理＆電工機械必考口訣公式', file: 'electrical_machines_lab.html', kind: 'unit', target: 'summary' },
+            { id: '43', name: '電力電子能量鏈與選型表', desc: '完整系統架構＋Si/IGBT/SiC 選型', file: 'power_electronics_lab.html', kind: 'tab', target: 'tab6' }
           ]
         }
       ];
@@ -458,6 +474,7 @@
       let currentIndex = 0;
       let loadedFile = '';
       let darkMode = false;
+      let searchQuery = '';
 
       const frame = document.getElementById('courseFrame');
       const sidebar = document.getElementById('sidebar');
@@ -466,7 +483,14 @@
       function renderSidebar() {
         const container = document.getElementById('curriculumList');
         container.innerHTML = '';
+        const q = searchQuery.trim().toLowerCase();
         CURRICULUM.forEach(function (mod) {
+          const matched = mod.lessons.filter(function (les) {
+            if (!q) return true;
+            return (les.id + ' ' + les.name + ' ' + les.desc + ' ' + mod.title).toLowerCase().includes(q);
+          });
+          if (matched.length === 0) return;
+
           const group = document.createElement('div');
           group.className = 'module-group';
 
@@ -475,7 +499,7 @@
           header.textContent = mod.title;
           group.appendChild(header);
 
-          mod.lessons.forEach(function (les) {
+          matched.forEach(function (les) {
             const idx = ALL_LESSONS.findIndex(function (x) { return x.id === les.id; });
             const btn = document.createElement('button');
             btn.className = 'lesson-btn' + (idx === currentIndex ? ' active' : '');
@@ -495,6 +519,11 @@
           container.appendChild(group);
         });
       }
+
+      document.getElementById('lessonSearch').addEventListener('input', function (e) {
+        searchQuery = e.target.value || '';
+        renderSidebar();
+      });
 
       function openLesson(idx) {
         if (idx < 0 || idx >= ALL_LESSONS.length) return;
