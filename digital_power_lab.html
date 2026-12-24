@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>數位電腦、快充電源與感測器互動實驗室</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='2.2'%3E%3Crect width='24' height='24' rx='6' fill='%23eff6ff' stroke='none'/%3E%3Cpath d='M13 2L3 14h9l-1 8 10-12h-9l1-8z'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; -webkit-font-smoothing: antialiased; }
+    .app-root {
+      --bg-page: #f5f7fb; --bg-header: rgba(255,255,255,0.92); --bg-card: #ffffff; --bg-inset: #f8fafc;
+      --bg-canvas: linear-gradient(180deg, #fafcff 0%, #eef2f8 100%); --bg-scope: #0b1120;
+      --border-soft: #e2e8f0; --border-strong: #cbd5e1; --text-main: #0f172a; --text-sub: #475569; --text-muted: #64748b; --pill-bg: #f1f5f9;
+      --shadow-card: 0 1px 2px rgba(15,23,42,0.04), 0 10px 28px rgba(15,23,42,0.06);
+      min-height: 100vh; background: var(--bg-page); color: var(--text-main);
+    }
+    .app-root.dark-mode {
+      --bg-page: #0b0e14; --bg-header: rgba(15,19,28,0.92); --bg-card: #131823; --bg-inset: #0e121b;
+      --bg-canvas: radial-gradient(circle at 50% 35%, #161f32 0%, #0b0f18 100%); --bg-scope: #070b12;
+      --border-soft: rgba(255,255,255,0.08); --border-strong: rgba(255,255,255,0.16); --text-main: #f1f5f9; --text-sub: #cbd5e1; --text-muted: #94a3b8; --pill-bg: #1c2333;
+      --shadow-card: 0 14px 36px rgba(0,0,0,0.38);
+    }
+    .top-bar { background: var(--bg-header); border-bottom: 1px solid var(--border-soft); backdrop-filter: blur(12px); }
+    .card { background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 16px; box-shadow: var(--shadow-card); }
+    .inset-box { background: var(--bg-inset); border: 1px solid var(--border-soft); border-radius: 12px; }
+    .canvas-box { background: var(--bg-canvas); border: 1px solid var(--border-soft); border-radius: 12px; overflow: hidden; }
+    .scope-box { background: var(--bg-scope); border: 1px solid var(--border-soft); border-radius: 12px; overflow: hidden; }
+    .kid-callout { background: linear-gradient(135deg, rgba(37,99,235,0.08) 0%, rgba(16,185,129,0.08) 100%); border: 1px solid rgba(37,99,235,0.22); border-radius: 12px; padding: 10px 14px; }
+    .calc-box { background: rgba(245,158,11,0.07); border: 1px solid rgba(245,158,11,0.28); border-radius: 12px; padding: 12px 14px; }
+    .app-root.dark-mode .calc-box { background: rgba(245,158,11,0.10); border-color: rgba(245,158,11,0.32); }
+    .btn { background: var(--pill-bg); border: 1px solid var(--border-soft); color: var(--text-main); border-radius: 9px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: all 0.14s ease; }
+    .btn.primary { background: #2563eb; border-color: #2563eb; color: #ffffff; }
+    .btn.amber { background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.45); color: #b45309; }
+    .app-root.dark-mode .btn.amber { color: #fcd34d; }
+    .btn.emerald { background: rgba(16,185,129,0.15); border-color: rgba(16,185,129,0.45); color: #047857; }
+    .app-root.dark-mode .btn.emerald { color: #6ee7b7; }
+    .btn.rose { background: rgba(225,29,72,0.15); border-color: rgba(225,29,72,0.45); color: #be123c; }
+    .app-root.dark-mode .btn.rose { color: #fda4af; }
+    .mono { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+    .muted { color: var(--text-muted); } .subtext { color: var(--text-sub); }
+    input[type="range"].clean-slider { -webkit-appearance: none; appearance: none; height: 5px; border-radius: 999px; background: var(--border-strong); outline: none; cursor: pointer; }
+    input[type="range"].clean-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 15px; height: 15px; border-radius: 50%; background: #2563eb; border: 2px solid #fff; cursor: pointer; }
+    .stage-anim { width: 100%; aspect-ratio: 16 / 10.6; min-height: 300px; }
+    .stage-scope { width: 100%; aspect-ratio: 16 / 9.2; min-height: 255px; }
+    canvas { display: block; width: 100%; height: 100%; }
+    body.embed-mode .standalone-only { display: none !important; }
+    body.embed-mode .top-bar > div { justify-content: flex-end; padding-top: 8px; padding-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <div id="appRoot" class="app-root flex flex-col">
+    <header class="top-bar sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="standalone-only flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold">01</div>
+          <div><h1 class="text-sm font-bold leading-tight">數位電腦、快充與感測器實驗室</h1></div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="playPauseBtn" class="btn primary flex items-center gap-1.5"><span id="playIcon">⏸</span><span id="playText">暫停</span></button>
+          <div class="inset-box px-2.5 py-1 flex items-center gap-2">
+            <span class="text-xs muted">速度</span>
+            <input id="speedSlider" type="range" min="0.1" max="2.0" step="0.05" value="0.55" class="clean-slider w-16 sm:w-24" />
+            <span id="speedReadout" class="mono text-xs font-semibold w-9 text-right">0.55x</span>
+          </div>
+          <button id="themeBtn" class="btn standalone-only">🌙 深色</button>
+        </div>
+      </div>
+      <nav class="standalone-only max-w-7xl mx-auto px-4 sm:px-6 pb-2.5 flex items-center gap-1.5 overflow-x-auto whitespace-nowrap">
+        <button class="btn u-nav primary" data-unit="adder">01｜電腦加法器</button>
+        <button class="btn u-nav" data-unit="seg7">02｜正反器與 7 段顯示器</button>
+        <button class="btn u-nav" data-unit="dcdc">03｜手機快充 Buck/Boost</button>
+        <button class="btn u-nav" data-unit="flyback">04｜續流二極體防火花</button>
+        <button class="btn u-nav" data-unit="sensors">05｜小夜燈與超音波避障</button>
+      </nav>
+    </header>
+
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 flex-1 space-y-4">
+      <div class="card p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="unitCatBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">數位邏輯</span>
+          <span id="unitFormulaTag" class="mono text-xs muted">Sum = A ⊕ B ⊕ Cin</span>
+        </div>
+        <h2 id="unitTitle" class="text-lg sm:text-xl font-bold tracking-tight">01｜半加器與全加器</h2>
+        <div class="kid-callout flex items-start gap-2.5">
+          <span class="text-base leading-none mt-0.5">💡</span>
+          <div class="text-xs sm:text-sm leading-relaxed"><span class="font-bold text-blue-700 dark:text-sky-300">一句話秒懂：</span><span id="kidAnalogy" class="font-medium"></span></div>
+        </div>
+        <div id="unitControls" class="pt-2.5 border-t border-[var(--border-soft)] flex flex-wrap items-center gap-2.5 text-xs"></div>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+        <div class="xl:col-span-7 card p-4 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="animTitle" class="text-xs font-bold subtext">3D 立體互動模擬</span>
+            <span id="liveStatusPill" class="mono text-xs px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold whitespace-nowrap">LIVE</span>
+          </div>
+          <div class="canvas-box stage-anim"><canvas id="mainCanvas"></canvas></div>
+          <div class="grid grid-cols-3 gap-2.5 text-xs">
+            <div class="inset-box px-3 py-2"><div id="m1Label" class="muted">—</div><div id="m1Val" class="mono text-sm font-bold mt-0.5">—</div></div>
+            <div class="inset-box px-3 py-2"><div id="m2Label" class="muted">—</div><div id="m2Val" class="mono text-sm font-bold mt-0.5 text-emerald-600">—</div></div>
+            <div class="inset-box px-3 py-2"><div id="m3Label" class="muted">—</div><div id="m3Val" class="mono text-sm font-bold mt-0.5 text-blue-600 whitespace-nowrap">—</div></div>
+          </div>
+        </div>
+
+        <div class="xl:col-span-5 card p-4 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="scopeTitle" class="text-xs font-bold subtext">即時波形與數據</span>
+            <span id="scopeTag" class="mono text-xs muted whitespace-nowrap">LIVE</span>
+          </div>
+          <div class="scope-box stage-scope"><canvas id="scopeCanvas"></canvas></div>
+          <!-- Live Step-by-Step Calculation Box -->
+          <div class="calc-box space-y-1.5 text-xs leading-relaxed">
+            <div class="font-bold text-amber-700 dark:text-amber-300">📐 公式與即時算式步驟（拖動滑桿同步算給你看）</div>
+            <div id="calcSteps" class="mono text-xs space-y-1"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const state = {
+        unit: 'adder', darkMode: false, playing: true, speed: 0.55, t: 0, lastTs: 0,
+        // 1. Adder
+        addA: 1, addB: 1, addCin: 0,
+        // 2. Flip-flop & 7-Segment
+        segMode: 'seg7', // 'seg7' | 'ff'
+        segBits: [0, 1, 0, 1], // 5
+        ffD: 1, ffQ: 0, ffFlash: 0,
+        // 3. Buck / Boost DC-DC
+        dcType: 'buck', // 'buck' | 'boost'
+        dcVin: 12, dcDuty: 0.42,
+        // 4. Flyback diode
+        flySwitch: true, flyDiode: true, flySpark: 0, flyVoltSpike: 0, flyHist: [],
+        // 5. Sensors
+        senType: 'ldr', // 'ldr' | 'ultra'
+        senLight: 25,   // 0..100% brightness (dark -> night light turns ON)
+        senDist: 68     // cm 10..200
+      };
+      for (let i = 0; i < 160; i++) state.flyHist.push(12);
+
+      const META = {
+        adder: {
+          cat: '數位邏輯進階｜電腦算術', formula: 'Sum = A ⊕ B ⊕ Cin ｜ Cout = (A·B) + (Cin·(A⊕B))',
+          title: '01｜半加器與全加器（電腦怎麼算 1 + 1 = 10）',
+          analogy: '電腦不會背九九乘法，它只會數 0 和 1！逢二進一就像我們十進位的逢十進一：1 + 1 寫 0 進 1，也就是二進位的「10」！',
+          animTitle: '3D 全加器邏輯模組與發光進位 LED', scopeTitle: '二進位直式加法與真值狀態', scopeTag: 'Binary Math'
+        },
+        seg7: {
+          cat: '數位記憶與顯示', formula: '十進位 = 8·b₃ + 4·b₂ + 2·b₁ + 1·b₀',
+          title: '02｜正反器記憶體與 7 段顯示器',
+          analogy: '正反器像「會上鎖的記憶盒」，按一下時脈按鈕就把 0 或 1 永遠鎖在裡面；7 段顯示器則把四位元 0/1 密碼點亮成電子時鐘上的 0~9！',
+          animTitle: '3D 紅色七段 LED 顯示管 / D 型正反器記憶鎖', scopeTitle: '8-4-2-1 權重解碼與腳位狀態', scopeTag: 'BCD → 7-Seg'
+        },
+        dcdc: {
+          cat: '手機快充核心｜DC-DC', formula: 'Buck: Vout = D·Vin ｜ Boost: Vout = Vin / (1 − D)',
+          title: '03｜手機快充：Buck 降壓與 Boost 升壓轉換器',
+          analogy: '行動電源裡只有 3.7V 鋰電池，怎麼變出 9V / 20V 快充？靠超高速開關一秒切幾十萬次，搭配電感「蓄能彈跳」，就能精準降壓或升壓！',
+          animTitle: '3D DC-DC 開關、電感蓄能與手機快充模擬', scopeTitle: 'PWM 開關占空比 D 與輸出直流波形', scopeTag: '效率 > 92%'
+        },
+        flyback: {
+          cat: '保護電路｜電感反電動勢', formula: 'V = −L · (dI / dt) ｜ E = ½ · L · I²',
+          title: '04｜續流二極體（馬達突然斷電為什麼會冒火花？）',
+          analogy: '馬達線圈裡的電流像一輛高速奔跑的重卡車，突然關開關「急煞車」會撞出幾百伏特高壓火花！並聯一顆續流二極體，就等於開一條「安全緩衝匝道」讓電流慢慢停下來！',
+          animTitle: '馬達電感斷電實驗：觀察開關火花 vs 續流安全迴路', scopeTitle: '開關端電壓示波器（觀察斷電瞬間高壓尖峰！）', scopeTag: '保護電晶體必備'
+        },
+        sensors: {
+          cat: '生活電子｜Arduino / Maker', formula: '分壓 Vout = Vcc·R₂/(R_LDR+R₂) ｜ 測距 d = v·t / 2',
+          title: '05｜光敏自動小夜燈與超音波避障感測器',
+          analogy: '天黑時光敏電阻變大、自動打開小夜燈；掃地機器人則像蝙蝠一樣發出超音波「喊一聲」，算回音跑了幾毫秒就知道離牆壁幾公分！',
+          animTitle: '3D 天黑自動點燈感測器 / 掃地機器人超音波回波', scopeTitle: '即時感測訊號與距離/亮度儀表', scopeTag: '感測物理'
+        }
+      };
+
+      function isDark() { return state.darkMode; }
+      function prepCanvas(c, lw, lh) {
+        if (!c) return null;
+        const r = c.getBoundingClientRect(); if (r.width < 10 || r.height < 10) return null;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5), tw = Math.round(r.width * dpr), th = Math.round(r.height * dpr);
+        if (c.width !== tw || c.height !== th) { c.width = tw; c.height = th; }
+        const ctx = c.getContext('2d'); ctx.setTransform(tw / lw, 0, 0, th / lh, 0, 0); ctx.clearRect(0, 0, lw, lh);
+        return { ctx, w: lw, h: lh };
+      }
+      function drawRoundRect(ctx, x, y, w, h, r) {
+        const rad = Math.min(r, w / 2, h / 2); ctx.beginPath();
+        ctx.moveTo(x + rad, y); ctx.lineTo(x + w - rad, y); ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+        ctx.lineTo(x + w, y + h - rad); ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+        ctx.lineTo(x + rad, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+        ctx.lineTo(x, y + rad); ctx.quadraticCurveTo(x, y, x + rad, y); ctx.closePath();
+      }
+      function drawBackdrop(ctx, w, h) {
+        ctx.save(); ctx.strokeStyle = isDark() ? 'rgba(148,163,184,0.05)' : 'rgba(15,23,42,0.04)'; ctx.lineWidth = 1;
+        for (let x = 22; x < w; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+        for (let y = 22; y < h; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+        ctx.restore();
+      }
+      function drawWire(ctx, pts, on, col, lw) {
+        ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+        ctx.strokeStyle = on ? col : (isDark() ? '#334155' : '#cbd5e1'); ctx.lineWidth = lw || 3.4; ctx.stroke(); ctx.restore();
+      }
+      function drawParticles(ctx, pts, off, step, col, rev, rad) {
+        const segs = []; let tot = 0;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const dx = pts[i + 1][0] - pts[i][0], dy = pts[i + 1][1] - pts[i][1], len = Math.hypot(dx, dy);
+          if (len > 0.01) { segs.push({ x1: pts[i][0], y1: pts[i][1], dx, dy, len, s: tot }); tot += len; }
+        }
+        if (tot < 1) return;
+        const sp = step || 26, raw = ((off * 90) % sp + sp) % sp, st = rev ? (sp - raw) % sp : raw;
+        ctx.save(); ctx.fillStyle = col;
+        for (let d = st; d < tot; d += sp) {
+          const dist = rev ? (tot - d) : d;
+          for (let s = 0; s < segs.length; s++) {
+            const g = segs[s];
+            if (dist >= g.s && dist <= g.s + g.len) { const f = (dist - g.s) / g.len; ctx.beginPath(); ctx.arc(g.x1 + g.dx * f, g.y1 + g.dy * f, rad || 4, 0, Math.PI * 2); ctx.fill(); break; }
+          }
+        }
+        ctx.restore();
+      }
+      function draw3DLed(ctx, x, y, on, col, lbl) {
+        ctx.save();
+        if (on) { const h = ctx.createRadialGradient(x, y, 4, x, y, 40); h.addColorStop(0, col === '#10b981' ? 'rgba(16,185,129,0.65)' : 'rgba(245,158,11,0.65)'); h.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = h; ctx.beginPath(); ctx.arc(x, y, 40, 0, Math.PI * 2); ctx.fill(); }
+        ctx.beginPath(); ctx.arc(x, y, 20, 0, Math.PI * 2); ctx.fillStyle = on ? col : '#334155'; ctx.fill();
+        ctx.beginPath(); ctx.arc(x - 5, y - 5, 5, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.fill();
+        ctx.font = 'bold 12px ui-monospace, monospace'; ctx.fillStyle = on ? col : '#64748b'; ctx.textAlign = 'center'; ctx.fillText(lbl, x, y + 36);
+        ctx.restore();
+      }
+      function drawScopeGrid(ctx, x, y, w, h, c, r) {
+        ctx.save(); drawRoundRect(ctx, x, y, w, h, 8); ctx.fillStyle = '#070b12'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.stroke();
+        ctx.strokeStyle = 'rgba(148,163,184,0.13)';
+        for (let i = 1; i < c; i++) { const gx = x + (w * i) / c; ctx.beginPath(); ctx.moveTo(gx, y); ctx.lineTo(gx, y + h); ctx.stroke(); }
+        for (let j = 1; j < r; j++) { const gy = y + (h * j) / r; ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x + w, gy); ctx.stroke(); }
+        ctx.restore();
+      }
+      function setMetrics(l1, v1, l2, v2, l3, v3) {
+        document.getElementById('m1Label').textContent = l1; document.getElementById('m1Val').textContent = v1;
+        document.getElementById('m2Label').textContent = l2; document.getElementById('m2Val').textContent = v2;
+        document.getElementById('m3Label').textContent = l3; document.getElementById('m3Val').textContent = v3;
+      }
+      function setCalc(lines) {
+        document.getElementById('calcSteps').innerHTML = lines.map(function (l) { return '<div>' + l + '</div>'; }).join('');
+      }
+
+      // 1. FULL ADDER
+      function renderAdder() {
+        const A = state.addA, B = state.addB, Cin = state.addCin;
+        const total = A + B + Cin;
+        const Sum = total % 2, Cout = total >= 2 ? 1 : 0;
+        const binStr = '' + Cout + Sum;
+        setMetrics('三個輸入總和', A + ' + ' + B + ' + ' + Cin + ' = ' + total, '二進位結果', binStr + '₂', '進位 Cout / 本位 Sum', Cout + ' / ' + Sum);
+        document.getElementById('liveStatusPill').textContent = '十進位 ' + total + ' ＝ 二進位 ' + binStr + '₂（' + (Cout ? '滿 2 進位！' : '未進位') + '）';
+        setCalc([
+          '① 輸入相總：' + A + ' + ' + B + ' + ' + Cin + ' = ' + total + ' (十進位)',
+          '② 本位 Sum = A ⊕ B ⊕ Cin = ' + A + ' ⊕ ' + B + ' ⊕ ' + Cin + ' = <strong>' + Sum + '</strong>',
+          '③ 進位 Cout = (滿 2 進 1) = <strong>' + Cout + '</strong>  → 合併得 <strong>' + binStr + '₂</strong>'
+        ]);
+
+        const cObj = prepCanvas(document.getElementById('mainCanvas'), 660, 440);
+        if (cObj) {
+          const { ctx, w, h } = cObj; drawBackdrop(ctx, w, h);
+          const xs = [72, 72, 72], ys = [115, 205, 295], vals = [A, B, Cin], names = ['A = ' + A, 'B = ' + B, '進位 Cin = ' + Cin];
+          for (let i = 0; i < 3; i++) {
+            drawWire(ctx, [[120, ys[i]], [235, ys[i]]], vals[i] === 1, '#f59e0b', 3.4);
+            drawRoundRect(ctx, 26, ys[i] - 18, 96, 36, 18);
+            ctx.fillStyle = vals[i] ? '#f59e0b' : (isDark() ? '#1e293b' : '#e2e8f0'); ctx.fill();
+            ctx.font = 'bold 12px ui-monospace, monospace'; ctx.fillStyle = vals[i] ? '#fff' : '#64748b'; ctx.textAlign = 'center';
+            ctx.fillText(names[i], 74, ys[i] + 5);
+          }
+          // 3D Full Adder IC Chip
+          drawRoundRect(ctx, 235, 92, 190, 230, 14);
+          const cg = ctx.createLinearGradient(235, 92, 235, 322); cg.addColorStop(0, '#2d3748'); cg.addColorStop(1, '#0f141e');
+          ctx.fillStyle = cg; ctx.fill(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.stroke();
+          ctx.font = 'bold 16px sans-serif'; ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.fillText('全加器晶片', 330, 178);
+          ctx.font = '12px ui-monospace, monospace'; ctx.fillStyle = '#7dd3fc'; ctx.fillText('XOR + AND + OR', 330, 204);
+          ctx.font = 'bold 26px ui-monospace, monospace'; ctx.fillStyle = '#fde047'; ctx.fillText(A + '+' + B + '+' + Cin + '=' + binStr + '₂', 330, 250);
+
+          // Outputs to 2 3D LEDs
+          drawWire(ctx, [[425, 155], [535, 155]], Cout === 1, '#f59e0b', 4);
+          drawWire(ctx, [[425, 260], [535, 260]], Sum === 1, '#10b981', 4);
+          draw3DLed(ctx, 572, 155, Cout === 1, '#f59e0b', '進位 Cout = ' + Cout);
+          draw3DLed(ctx, 572, 260, Sum === 1, '#10b981', '本位 Sum = ' + Sum);
+        }
+
+        const sObj = prepCanvas(document.getElementById('scopeCanvas'), 560, 320);
+        if (sObj) {
+          const { ctx } = sObj; drawRoundRect(ctx, 18, 18, 524, 284, 10); ctx.fillStyle = '#070b12'; ctx.fill();
+          ctx.font = 'bold 15px sans-serif'; ctx.fillStyle = '#38bdf8'; ctx.textAlign = 'left'; ctx.fillText('二進位直式加法（逢 2 進 1）', 40, 56);
+          ctx.font = 'bold 34px ui-monospace, monospace'; ctx.fillStyle = '#f8fafc'; ctx.textAlign = 'right';
+          ctx.fillText('  ' + A, 310, 118);
+          ctx.fillText('+ ' + B, 310, 162);
+          ctx.fillStyle = '#94a3b8'; ctx.fillText('+ ' + Cin + ' (前位進位)', 480, 206);
+          ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(160, 224); ctx.lineTo(340, 224); ctx.stroke();
+          ctx.fillStyle = '#34d399'; ctx.fillText(binStr + '₂  (= ' + total + ')', 420, 272);
+        }
+      }
+
+      // 2. FLIP-FLOP & 7-SEGMENT DISPLAY
+      const SEG_MAP = [
+        [1,1,1,1,1,1,0],[0,1,1,0,0,0,0],[1,1,0,1,1,0,1],[1,1,1,1,0,0,1],[0,1,1,0,0,1,1],
+        [1,0,1,1,0,1,1],[1,0,1,1,1,1,1],[1,1,1,0,0,0,0],[1,1,1,1,1,1,1],[1,1,1,1,0,1,1]
+      ];
+      function renderSeg7() {
+        const is7 = state.segMode === 'seg7';
+        const cObj = prepCanvas(document.getElementById('mainCanvas'), 660, 440);
+        const sObj = prepCanvas(document.getElementById('scopeCanvas'), 560, 320);
+        if (is7) {
+          const b = state.segBits, val = b[0] * 8 + b[1] * 4 + b[2] * 2 + b[3] * 1;
+          const valid = val <= 9;
+          setMetrics('4 位元二進位', b.join('') + '₂', '十進位數字', val, '7 段顯示狀態', valid ? '顯示「' + val + '」' : '超過 9 (溢位)');
+          document.getElementById('liveStatusPill').textContent = valid ? '解碼成功：點亮數字 ' + val + '！' : '⚠ 數字 ' + val + ' 超過單顆 7 段管上限 (0~9)';
+          setCalc([
+            '① 權重展開：(' + b[0] + '×8) + (' + b[1] + '×4) + (' + b[2] + '×2) + (' + b[3] + '×1)',
+            '② 計算結果：' + (b[0] * 8) + ' + ' + (b[1] * 4) + ' + ' + (b[2] * 2) + ' + ' + b[3] + ' = <strong>' + val + '</strong>'
+          ]);
+          if (cObj) {
+            const { ctx, w, h } = cObj; drawBackdrop(ctx, w, h);
+            const weights = ['8', '4', '2', '1'];
+            for (let i = 0; i < 4; i++) {
+              const y = 95 + i * 75;
+              drawWire(ctx, [[120, y], [320, y]], b[i] === 1, '#ef4444', 3.4);
+              drawRoundRect(ctx, 32, y - 20, 92, 40, 10);
+              ctx.fillStyle = b[i] ? '#ef4444' : (isDark() ? '#1e293b' : '#e2e8f0'); ctx.fill();
+              ctx.font = 'bold 13px ui-monospace, monospace'; ctx.fillStyle = b[i] ? '#fff' : '#64748b'; ctx.textAlign = 'center';
+              ctx.fillText('×' + weights[i] + ' : ' + b[i], 78, y + 5);
+            }
+            // 3D Seven-Segment Housing
+            const sx = 355, sy = 70, sw = 210, sh = 290;
+            drawRoundRect(ctx, sx, sy, sw, sh, 16); ctx.fillStyle = '#0f141e'; ctx.fill(); ctx.strokeStyle = '#475569'; ctx.lineWidth = 2.5; ctx.stroke();
+            const segs = valid ? SEG_MAP[val] : [1,0,0,1,1,1,1]; // E for error
+            const coords = [
+              [sx + 48, sy + 28, 114, 16], [sx + 162, sy + 46, 16, 94], [sx + 162, sy + 154, 16, 94],
+              [sx + 48, sy + 248, 114, 16], [sx + 32, sy + 154, 16, 94], [sx + 32, sy + 46, 16, 94], [sx + 48, sy + 138, 114, 16]
+            ];
+            coords.forEach(function (c, idx) {
+              ctx.save();
+              if (segs[idx]) { ctx.shadowColor = '#ef4444'; ctx.shadowBlur = 16; }
+              drawRoundRect(ctx, c[0], c[1], c[2], c[3], 6);
+              ctx.fillStyle = segs[idx] ? '#ef4444' : '#1e293b'; ctx.fill(); ctx.restore();
+            });
+          }
+          if (sObj) {
+            const { ctx } = sObj; drawRoundRect(ctx, 18, 18, 524, 284, 10); ctx.fillStyle = '#070b12'; ctx.fill();
+            ctx.font = 'bold 14px sans-serif'; ctx.fillStyle = '#38bdf8'; ctx.textAlign = 'left'; ctx.fillText('8-4-2-1 二進位權重亮燈法：', 40, 56);
+            ctx.font = 'bold 28px ui-monospace, monospace'; ctx.fillStyle = '#f8fafc'; ctx.fillText(b.join('  ') + '  →  ' + val, 40, 128);
+            ctx.font = '13px sans-serif'; ctx.fillStyle = '#94a3b8';
+            ctx.fillText('每多 1 個位元，代表數值就翻倍 (1 → 2 → 4 → 8)。', 40, 188);
+            ctx.fillText('7 段顯示器內部就是 7 條長條形紅色 LED (a~g)！', 40, 224);
+          }
+        } else {
+          // D Flip-Flop Memory Cell
+          setMetrics('準備寫入資料 D', state.ffD, '目前記住的資料 Q', state.ffQ, '記憶狀態', state.ffFlash > 0 ? '⚡ 時脈鎖存中！' : '牢牢鎖定不變');
+          document.getElementById('liveStatusPill').textContent = '改變 D 不會影響 Q，直到按下「時脈脈衝 (CLK)」才存進去！';
+          setCalc([
+            '① D 型正反器規則：Q(下一個狀態) = D（只在時脈上升瞬間更新）',
+            '② 目前輸入 D = <strong>' + state.ffD + '</strong>，記憶體裡鎖住的 Q = <strong>' + state.ffQ + '</strong>'
+          ]);
+          if (cObj) {
+            const { ctx, w, h } = cObj; drawBackdrop(ctx, w, h);
+            drawWire(ctx, [[90, 165], [235, 165]], state.ffD === 1, '#f59e0b', 4);
+            drawWire(ctx, [[90, 265], [235, 265]], state.ffFlash > 0, '#38bdf8', 4);
+            drawWire(ctx, [[425, 215], [540, 215]], state.ffQ === 1, '#10b981', 4);
+            drawRoundRect(ctx, 235, 115, 190, 200, 14);
+            ctx.fillStyle = '#131823'; ctx.fill(); ctx.strokeStyle = state.ffFlash > 0 ? '#38bdf8' : '#475569'; ctx.lineWidth = 2.5; ctx.stroke();
+            ctx.font = 'bold 16px sans-serif'; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText('1-bit 記憶體', 330, 185);
+            ctx.font = 'bold 42px ui-monospace, monospace'; ctx.fillStyle = state.ffQ ? '#34d399' : '#64748b'; ctx.fillText(String(state.ffQ), 330, 248);
+            draw3DLed(ctx, 575, 215, state.ffQ === 1, '#10b981', '記憶輸出 Q=' + state.ffQ);
+          }
+          if (sObj) {
+            const { ctx } = sObj; drawRoundRect(ctx, 18, 18, 524, 284, 10); ctx.fillStyle = '#070b12'; ctx.fill();
+            ctx.font = 'bold 15px sans-serif'; ctx.fillStyle = '#38bdf8'; ctx.textAlign = 'left'; ctx.fillText('電腦記憶體 (RAM / 暫存器) 的最小積木：', 40, 62);
+            ctx.font = '13px sans-serif'; ctx.fillStyle = '#cbd5e1';
+            ctx.fillText('• 1 顆正反器可以記住 1 個 bit（0 或 1）。', 40, 112);
+            ctx.fillText('• 8 顆並排起來 = 1 Byte（可以存 1 個英文字母）。', 40, 150);
+            ctx.fillText('• 按「觸發時脈 CLK ↑」就像相機按快門，把瞬間的 D 拍下來鎖住！', 40, 188);
+          }
+        }
+      }
+
+      // 3. BUCK / BOOST DC-DC CONVERTER
+      function renderDcDc() {
+        const isBuck = state.dcType === 'buck', Vin = state.dcVin, D = state.dcDuty;
+        const Vout = isBuck ? (Vin * D) : (Vin / Math.max(0.15, 1 - D));
+        const swOn = ((state.t * 2.2) % 1) < D;
+
+        setMetrics('輸入電池電壓 Vin', Vin.toFixed(1) + ' V', '開關占空比 D', Math.round(D * 100) + '%', '轉換輸出電壓 Vout', Vout.toFixed(1) + ' V');
+        document.getElementById('liveStatusPill').textContent = isBuck
+          ? 'Buck 降壓：' + Vin + 'V → ' + Vout.toFixed(1) + 'V（開關導通比例越高、電壓越高）'
+          : 'Boost 升壓：' + Vin + 'V → ' + Vout.toFixed(1) + 'V（電感蓄能彈高電壓！）';
+        setCalc(isBuck ? [
+          '① Buck 降壓公式：Vout = D × Vin',
+          '② 代入計算：' + D.toFixed(2) + ' × ' + Vin + 'V = <strong>' + Vout.toFixed(2) + ' V</strong>',
+          '③ 若負載電流 Iout = 2A，輸出功率 P = ' + Vout.toFixed(1) + ' × 2 = ' + (Vout * 2).toFixed(1) + ' W'
+        ] : [
+          '① Boost 升壓公式：Vout = Vin ÷ (1 − D)',
+          '② 代入計算：' + Vin + 'V ÷ (1 − ' + D.toFixed(2) + ') = ' + Vin + ' ÷ ' + (1 - D).toFixed(2) + ' = <strong>' + Vout.toFixed(2) + ' V</strong>',
+          '③ 注意：D 越接近 1，升壓倍數越大（實際電路受電阻限制）！'
+        ]);
+
+        const cObj = prepCanvas(document.getElementById('mainCanvas'), 660, 440);
+        if (cObj) {
+          const { ctx, w, h } = cObj; drawBackdrop(ctx, w, h);
+          drawWire(ctx, [[75, 150], [210, 150]], true, '#f59e0b', 3.4);
+          drawWire(ctx, [[270, 150], [495, 150]], true, '#10b981', 3.4);
+          drawWire(ctx, [[75, 295], [495, 295]], true, '#64748b', 3.4);
+          drawWire(ctx, [[75, 150], [75, 295]], true, '#f59e0b', 3);
+          if (swOn) drawParticles(ctx, [[75, 150], [495, 150]], state.t * 1.3, 28, '#34d399', false, 4);
+
+          // Switch Box
+          drawRoundRect(ctx, 200, 122, 76, 56, 10);
+          ctx.fillStyle = swOn ? '#10b981' : '#334155'; ctx.fill();
+          ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+          ctx.fillText(swOn ? '開關 ON' : '開關 OFF', 238, 155);
+
+          // Inductor Coils
+          ctx.save(); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 4;
+          for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(325 + i * 24, 150, 12, Math.PI, 0); ctx.stroke(); }
+          ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#d97706'; ctx.fillText('儲能電感 L', 360, 122); ctx.restore();
+
+          // 3D Smartphone Charging Target on Right
+          drawRoundRect(ctx, 500, 118, 112, 185, 16);
+          ctx.fillStyle = '#0f172a'; ctx.fill(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.4; ctx.stroke();
+          ctx.font = 'bold 13px sans-serif'; ctx.fillStyle = '#34d399'; ctx.textAlign = 'center'; ctx.fillText('⚡ 快充中', 556, 175);
+          ctx.font = 'bold 20px ui-monospace, monospace'; ctx.fillStyle = '#ffffff'; ctx.fillText(Vout.toFixed(1) + 'V', 556, 212);
+          ctx.font = '11px sans-serif'; ctx.fillStyle = '#94a3b8'; ctx.fillText(isBuck ? '降壓輸出' : '升壓輸出', 556, 240);
+
+          // Input Battery Pill
+          drawRoundRect(ctx, 32, 190, 86, 62, 10); ctx.fillStyle = '#1e293b'; ctx.fill(); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2; ctx.stroke();
+          ctx.font = 'bold 15px ui-monospace, monospace'; ctx.fillStyle = '#fde047'; ctx.fillText(Vin + 'V', 75, 226);
+        }
+
+        const sObj = prepCanvas(document.getElementById('scopeCanvas'), 560, 320);
+        if (sObj) {
+          const { ctx } = sObj; const padL = 46, gw = 496;
+          drawScopeGrid(ctx, padL, 34, gw, 110, 8, 2); drawScopeGrid(ctx, padL, 178, gw, 110, 8, 2);
+          ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+          ctx.fillStyle = '#38bdf8'; ctx.fillText('PWM 高速開關脈衝（占空比 D = ' + Math.round(D * 100) + '%）', padL, 22);
+          ctx.fillStyle = '#10b981'; ctx.fillText('平穩輸出直流電壓 Vout = ' + Vout.toFixed(1) + ' V', padL, 166);
+          ctx.save(); ctx.beginPath();
+          for (let i = 0; i <= 200; i++) {
+            const ph = ((i / 200) * 4 + state.t * 0.8) % 1;
+            const px = padL + (i / 200) * gw, py = ph < D ? 52 : 128;
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5; ctx.stroke();
+          const yOut = 280 - Math.min(1, Vout / 36) * 90;
+          ctx.beginPath(); ctx.moveTo(padL, yOut); ctx.lineTo(padL + gw, yOut);
+          ctx.strokeStyle = '#10b981'; ctx.lineWidth = 3.2; ctx.stroke(); ctx.restore();
+        }
+      }
+
+      // 4. FLYBACK DIODE PROTECTION
+      function renderFlyback() {
+        const L = 0.05, I = 2.0, E = 0.5 * L * I * I;
+        setMetrics('馬達開關狀態', state.flySwitch ? '導通運轉中' : '已突然斷電！', '續流二極體', state.flyDiode ? '✔ 已裝設保護' : '⚠ 未裝設 (危險)', '開關峰值電壓', state.flyVoltSpike > 30 ? '💥 ' + Math.round(state.flyVoltSpike) + ' V！' : '12.7 V 安全');
+        document.getElementById('liveStatusPill').textContent = state.flyVoltSpike > 30
+          ? '💥 危險！斷電瞬間反電動勢衝破 ' + Math.round(state.flyVoltSpike) + 'V 冒出火花！'
+          : (state.flySwitch ? '馬達正常運轉中（點擊「突然斷電」測試！）' : '✔ 續流二極體吸收餘能，完全沒火花！');
+        setCalc([
+          '① 電感儲能公式：E = ½ × L × I² = 0.5 × 0.05H × (2A)² = <strong>' + E.toFixed(2) + ' J</strong>',
+          '② 反電動勢公式：V = −L × (ΔI / Δt)',
+          state.flyDiode
+            ? '③ 有續流二極體：電流經二極體慢慢降為 0 → 電壓被安全鉗在 <strong>12.7V</strong>！'
+            : '③ 無保護急斷 (Δt=0.0005s)：V = 0.05 × (2 / 0.0005) = <strong style="color:#ef4444">200V 高壓尖峰！</strong>'
+        ]);
+
+        const cObj = prepCanvas(document.getElementById('mainCanvas'), 660, 440);
+        if (cObj) {
+          const { ctx, w, h } = cObj; drawBackdrop(ctx, w, h);
+          drawWire(ctx, [[120, 110], [480, 110], [480, 310], [120, 310], [120, 110]], state.flySwitch, '#38bdf8', 3.4);
+          // Motor Inductor on Right
+          drawRoundRect(ctx, 410, 160, 140, 96, 14); ctx.fillStyle = '#1e293b'; ctx.fill(); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.4; ctx.stroke();
+          ctx.font = 'bold 14px sans-serif'; ctx.fillStyle = '#fde047'; ctx.textAlign = 'center'; ctx.fillText('馬達線圈 (L)', 480, 204);
+          ctx.font = '11px ui-monospace, monospace'; ctx.fillStyle = '#94a3b8'; ctx.fillText('50mH / 2.0A', 480, 226);
+
+          // Flyback Diode in parallel with Motor
+          drawWire(ctx, [[310, 110], [310, 310]], state.flyDiode, state.flyDiode ? '#10b981' : '#475569', 2.8);
+          drawRoundRect(ctx, 260, 182, 100, 52, 10);
+          ctx.fillStyle = state.flyDiode ? '#065f46' : '#1e293b'; ctx.fill(); ctx.strokeStyle = state.flyDiode ? '#10b981' : '#64748b'; ctx.lineWidth = 2; ctx.stroke();
+          ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(state.flyDiode ? '續流二極體 ▲' : '未裝設', 310, 212);
+
+          if (!state.flySwitch && state.flyDiode && state.flySpark > 0.05) {
+            drawParticles(ctx, [[480, 256], [480, 310], [310, 310], [310, 110], [480, 110], [480, 160]], state.t * 1.8, 26, '#34d399', false, 4.2);
+          }
+          // Spark at Switch if NO Diode!
+          if (state.flySpark > 0.05 && !state.flyDiode) {
+            ctx.save(); ctx.fillStyle = 'rgba(239,68,68,' + state.flySpark + ')';
+            ctx.beginPath(); ctx.arc(200, 310, 38 * state.flySpark, 0, Math.PI * 2); ctx.fill();
+            ctx.font = 'bold 16px sans-serif'; ctx.fillStyle = '#fef08a'; ctx.fillText('💥 200V 火花！', 200, 275); ctx.restore();
+          }
+          drawRoundRect(ctx, 165, 290, 74, 38, 8); ctx.fillStyle = state.flySwitch ? '#2563eb' : '#475569'; ctx.fill();
+          ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(state.flySwitch ? '開關 ON' : '開關 OFF', 202, 313);
+        }
+
+        const sObj = prepCanvas(document.getElementById('scopeCanvas'), 560, 320);
+        if (sObj) {
+          const { ctx } = sObj; const padL = 46, gw = 496;
+          drawScopeGrid(ctx, padL, 34, gw, 250, 8, 4);
+          ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#f59e0b'; ctx.textAlign = 'left'; ctx.fillText('開關兩端電壓波形（斷電瞬間有無尖峰一目了然！）', padL, 22);
+          ctx.save(); ctx.beginPath();
+          for (let i = 0; i < state.flyHist.length; i++) {
+            const px = padL + (i / (state.flyHist.length - 1)) * gw;
+            const py = 276 - Math.min(1, state.flyHist[i] / 210) * 230;
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.strokeStyle = state.flyVoltSpike > 30 ? '#ef4444' : '#10b981'; ctx.lineWidth = 2.8; ctx.stroke(); ctx.restore();
+        }
+      }
+
+      // 5. SENSORS: LDR NIGHT LIGHT & ULTRASONIC DISTANCE
+      function renderSensors() {
+        const isLdr = state.senType === 'ldr';
+        const cObj = prepCanvas(document.getElementById('mainCanvas'), 660, 440);
+        const sObj = prepCanvas(document.getElementById('scopeCanvas'), 560, 320);
+        if (isLdr) {
+          const lux = state.senLight;
+          // Bright -> low resistance (1k), Dark -> high resistance (50k)
+          const rLdr = Math.round(50 - (lux / 100) * 49);
+          const rFixed = 10; // 10kOhm
+          const vNode = 5.0 * (rLdr / (rLdr + rFixed));
+          const lampOn = vNode >= 2.5;
+          setMetrics('環境亮度', lux + '% (' + (lux < 40 ? '天黑了' : '大白天') + ')', '光敏電阻 R_LDR', rLdr + ' kΩ', '小夜燈狀態', lampOn ? '💡 自動亮燈！' : '熄滅省電');
+          document.getElementById('liveStatusPill').textContent = lampOn ? '🌙 天黑 R_LDR 變大 → 分壓超過 2.5V 自動開燈！' : '☀ 白天 R_LDR 變小 → 分壓低於 2.5V 自動關燈！';
+          setCalc([
+            '① 分壓公式：V_感測 = 5V × R_LDR ÷ (R_LDR + 10kΩ)',
+            '② 代入計算：5V × ' + rLdr + ' ÷ (' + rLdr + ' + 10) = <strong>' + vNode.toFixed(2) + ' V</strong>',
+            '③ 判斷門檻 (2.5V)：' + vNode.toFixed(2) + 'V ' + (lampOn ? '≥ 2.5V → <strong>自動點亮夜燈！</strong>' : '< 2.5V → 關閉夜燈')
+          ]);
+          if (cObj) {
+            const { ctx, w, h } = cObj;
+            // Sky background shifts from night blue to sunny sky!
+            const sky = ctx.createLinearGradient(0, 0, 0, h);
+            sky.addColorStop(0, lux > 45 ? '#bae6fd' : '#0f172a'); sky.addColorStop(1, lux > 45 ? '#f8fafc' : '#1e293b');
+            ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+            // Sun or Moon
+            ctx.beginPath(); ctx.arc(110, 95, 34, 0, Math.PI * 2);
+            ctx.fillStyle = lux > 45 ? '#facc15' : '#e2e8f0'; ctx.fill();
+            ctx.font = 'bold 13px sans-serif'; ctx.fillStyle = lux > 45 ? '#0f172a' : '#f8fafc'; ctx.textAlign = 'center';
+            ctx.fillText(lux > 45 ? '☀ 白天 (' + lux + '%)' : '🌙 夜晚 (' + lux + '%)', 110, 152);
+
+            // Night Light Bulb on Right
+            draw3DLed(ctx, 510, 215, lampOn, '#f59e0b', lampOn ? '小夜燈：亮！' : '小夜燈：滅');
+            // Sensor module in middle
+            drawRoundRect(ctx, 235, 165, 180, 100, 14); ctx.fillStyle = '#131823'; ctx.fill(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.stroke();
+            ctx.font = 'bold 13px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText('光敏電阻分壓模組', 325, 204);
+            ctx.font = 'bold 15px ui-monospace, monospace'; ctx.fillStyle = '#34d399'; ctx.fillText('V = ' + vNode.toFixed(2) + ' V', 325, 236);
+          }
+          if (sObj) {
+            const { ctx } = sObj; drawRoundRect(ctx, 18, 18, 524, 284, 10); ctx.fillStyle = '#070b12'; ctx.fill();
+            ctx.font = 'bold 14px sans-serif'; ctx.fillStyle = '#38bdf8'; ctx.textAlign = 'left'; ctx.fillText('感測電壓條（超過 2.5V 紅線就亮燈！）', 40, 62);
+            ctx.fillStyle = '#1e293b'; drawRoundRect(ctx, 40, 105, 480, 38, 8); ctx.fill();
+            ctx.fillStyle = lampOn ? '#f59e0b' : '#38bdf8'; drawRoundRect(ctx, 40, 105, 480 * (vNode / 5), 38, 8); ctx.fill();
+            ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(280, 92); ctx.lineTo(280, 156); ctx.stroke();
+            ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#f87171'; ctx.textAlign = 'center'; ctx.fillText('開燈門檻 2.5V', 280, 178);
+          }
+        } else {
+          // Ultrasonic Distance Sensor (HC-SR04)
+          const dCm = state.senDist;
+          const timeMs = (2 * dCm) / 34.3; // speed of sound 343 m/s = 34.3 cm/ms
+          const danger = dCm < 35;
+          setMetrics('牆壁真實距離 d', dCm + ' cm', '超音波往返時間 t', timeMs.toFixed(2) + ' ms', '機器人決策', danger ? '⚠ 太近了！立刻轉彎' : '✔ 前方安全直行');
+          document.getElementById('liveStatusPill').textContent = '聲波撞牆反彈回來花了 ' + timeMs.toFixed(2) + ' ms → 算出距離 ' + dCm + ' cm！';
+          setCalc([
+            '① 聲音速度 v = 343 m/s = 34.3 cm/ms（去＋回走了 2 倍距離！）',
+            '② 測距公式：d = (v × t) ÷ 2',
+            '③ 代入計算：(34.3 × ' + timeMs.toFixed(2) + ') ÷ 2 = <strong>' + dCm.toFixed(1) + ' cm</strong>'
+          ]);
+          if (cObj) {
+            const { ctx, w, h } = cObj; drawBackdrop(ctx, w, h);
+            const wallX = 190 + (dCm / 200) * 410;
+            // Robot on Left
+            drawRoundRect(ctx, 40, 155, 110, 120, 16); ctx.fillStyle = '#2563eb'; ctx.fill();
+            ctx.font = 'bold 13px sans-serif'; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText('掃地機器人', 95, 212);
+            ctx.font = '11px sans-serif'; ctx.fillText('超音波眼', 95, 232);
+            // Animated Sound Wave Pulse bouncing back and forth!
+            const p = (state.t * 1.4) % 2;
+            const waveX = p < 1 ? (150 + p * (wallX - 150)) : (wallX - (p - 1) * (wallX - 150));
+            ctx.save(); ctx.strokeStyle = p < 1 ? '#38bdf8' : '#10b981'; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.arc(waveX, 215, 24, p < 1 ? -0.8 : Math.PI - 0.8, p < 1 ? 0.8 : Math.PI + 0.8); ctx.stroke(); ctx.restore();
+            // Brick Wall
+            drawRoundRect(ctx, wallX, 85, 34, 260, 6); ctx.fillStyle = danger ? '#ef4444' : '#64748b'; ctx.fill();
+            ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = isDark() ? '#f8fafc' : '#0f172a'; ctx.textAlign = 'center';
+            ctx.fillText('障礙物 (' + dCm + ' cm)', wallX, 72);
+          }
+          if (sObj) {
+            const { ctx } = sObj; drawRoundRect(ctx, 18, 18, 524, 284, 10); ctx.fillStyle = '#070b12'; ctx.fill();
+            ctx.font = 'bold 14px sans-serif'; ctx.fillStyle = '#10b981'; ctx.textAlign = 'left'; ctx.fillText('Echo 回音脈衝寬度 = ' + timeMs.toFixed(2) + ' ms', 40, 62);
+            const pw = Math.min(440, (timeMs / 12) * 440);
+            ctx.fillStyle = '#10b981'; drawRoundRect(ctx, 40, 105, pw, 44, 6); ctx.fill();
+            ctx.font = '12px sans-serif'; ctx.fillStyle = '#94a3b8'; ctx.fillText('牆壁越遠 → 回音跑越久 → 綠色脈衝越寬！', 40, 188);
+          }
+        }
+      }
+
+      function buildControls(u) {
+        const w = document.getElementById('unitControls');
+        if (u === 'adder') {
+          w.innerHTML =
+            '<button id="cA" class="btn ' + (state.addA ? 'amber' : '') + '">切換 A：' + state.addA + '</button>' +
+            '<button id="cB" class="btn ' + (state.addB ? 'amber' : '') + '">切換 B：' + state.addB + '</button>' +
+            '<button id="cC" class="btn ' + (state.addCin ? 'primary' : '') + '">前位進位 Cin：' + state.addCin + '</button>';
+          document.getElementById('cA').onclick = function () { state.addA ^= 1; buildControls('adder'); };
+          document.getElementById('cB').onclick = function () { state.addB ^= 1; buildControls('adder'); };
+          document.getElementById('cC').onclick = function () { state.addCin ^= 1; buildControls('adder'); };
+        } else if (u === 'seg7') {
+          w.innerHTML =
+            '<button id="cM1" class="btn ' + (state.segMode === 'seg7' ? 'primary' : '') + '">1. 7 段數字顯示器</button>' +
+            '<button id="cM2" class="btn ' + (state.segMode === 'ff' ? 'primary' : '') + '">2. 正反器記憶盒</button>' +
+            (state.segMode === 'seg7'
+              ? state.segBits.map(function (b, i) { return '<button class="btn c-bit ' + (b ? 'rose' : '') + '" data-i="' + i + '">×' + [8,4,2,1][i] + ' = ' + b + '</button>'; }).join('')
+              : '<button id="cD" class="btn ' + (state.ffD ? 'amber' : '') + '">輸入資料 D：' + state.ffD + '</button><button id="cClk" class="btn emerald">⚡ 觸發時脈 CLK ↑（鎖存！）</button>');
+          document.getElementById('cM1').onclick = function () { state.segMode = 'seg7'; buildControls('seg7'); };
+          document.getElementById('cM2').onclick = function () { state.segMode = 'ff'; buildControls('seg7'); };
+          if (state.segMode === 'seg7') {
+            w.querySelectorAll('.c-bit').forEach(function (btn) { btn.onclick = function () { const i = +btn.getAttribute('data-i'); state.segBits[i] ^= 1; buildControls('seg7'); }; });
+          } else {
+            document.getElementById('cD').onclick = function () { state.ffD ^= 1; buildControls('seg7'); };
+            document.getElementById('cClk').onclick = function () { state.ffQ = state.ffD; state.ffFlash = 1.0; buildControls('seg7'); };
+          }
+        } else if (u === 'dcdc') {
+          w.innerHTML =
+            '<button id="cBk" class="btn ' + (state.dcType === 'buck' ? 'primary' : '') + '">Buck 降壓 (12V→5V)</button>' +
+            '<button id="cBs" class="btn ' + (state.dcType === 'boost' ? 'primary' : '') + '">Boost 升壓 (5V→20V)</button>' +
+            '<div class="inset-box px-3 py-1.5 flex items-center gap-2"><span class="muted">占空比 D</span><input id="cD" type="range" min="15" max="80" step="5" value="' + Math.round(state.dcDuty * 100) + '" class="clean-slider w-28" /><span id="cDv" class="mono font-bold w-10">' + Math.round(state.dcDuty * 100) + '%</span></div>';
+          document.getElementById('cBk').onclick = function () { state.dcType = 'buck'; state.dcVin = 12; state.dcDuty = 0.42; buildControls('dcdc'); };
+          document.getElementById('cBs').onclick = function () { state.dcType = 'boost'; state.dcVin = 5; state.dcDuty = 0.75; buildControls('dcdc'); };
+          document.getElementById('cD').oninput = function (e) { state.dcDuty = (+e.target.value) / 100; document.getElementById('cDv').textContent = e.target.value + '%'; };
+        } else if (u === 'flyback') {
+          w.innerHTML =
+            '<button id="cSw" class="btn ' + (state.flySwitch ? 'primary' : 'rose') + '">' + (state.flySwitch ? '⚡ 點此突然切斷開關 (OFF)' : '▶ 重新啟動馬達 (ON)') + '</button>' +
+            '<button id="cFd" class="btn ' + (state.flyDiode ? 'emerald' : 'amber') + '">續流二極體保護：' + (state.flyDiode ? '開啟' : '關閉 (會冒火花！)') + '</button>';
+          document.getElementById('cSw').onclick = function () {
+            state.flySwitch = !state.flySwitch;
+            if (!state.flySwitch) { state.flySpark = 1.0; state.flyVoltSpike = state.flyDiode ? 12.7 : 200; }
+            buildControls('flyback');
+          };
+          document.getElementById('cFd').onclick = function () { state.flyDiode = !state.flyDiode; buildControls('flyback'); };
+        } else if (u === 'sensors') {
+          w.innerHTML =
+            '<button id="cS1" class="btn ' + (state.senType === 'ldr' ? 'primary' : '') + '">1. 光敏自動小夜燈</button>' +
+            '<button id="cS2" class="btn ' + (state.senType === 'ultra' ? 'primary' : '') + '">2. 超音波避障測距</button>' +
+            (state.senType === 'ldr'
+              ? '<div class="inset-box px-3 py-1.5 flex items-center gap-2"><span class="muted">天色亮度</span><input id="cLx" type="range" min="0" max="100" step="5" value="' + state.senLight + '" class="clean-slider w-32" /><span id="cLxv" class="mono font-bold w-10">' + state.senLight + '%</span></div>'
+              : '<div class="inset-box px-3 py-1.5 flex items-center gap-2"><span class="muted">牆壁距離</span><input id="cDs" type="range" min="10" max="200" step="5" value="' + state.senDist + '" class="clean-slider w-32" /><span id="cDsv" class="mono font-bold w-14">' + state.senDist + ' cm</span></div>');
+          document.getElementById('cS1').onclick = function () { state.senType = 'ldr'; buildControls('sensors'); };
+          document.getElementById('cS2').onclick = function () { state.senType = 'ultra'; buildControls('sensors'); };
+          if (state.senType === 'ldr') document.getElementById('cLx').oninput = function (e) { state.senLight = +e.target.value; document.getElementById('cLxv').textContent = state.senLight + '%'; };
+          else document.getElementById('cDs').oninput = function (e) { state.senDist = +e.target.value; document.getElementById('cDsv').textContent = state.senDist + ' cm'; };
+        }
+      }
+
+      function selectUnit(u) {
+        if (!META[u]) u = 'adder';
+        state.unit = u;
+        document.querySelectorAll('.u-nav').forEach(function (b) { b.classList.toggle('primary', b.getAttribute('data-unit') === u); });
+        const m = META[u];
+        document.getElementById('unitCatBadge').textContent = m.cat;
+        document.getElementById('unitFormulaTag').textContent = m.formula;
+        document.getElementById('unitTitle').textContent = m.title;
+        document.getElementById('kidAnalogy').textContent = m.analogy;
+        document.getElementById('animTitle').textContent = m.animTitle;
+        document.getElementById('scopeTitle').textContent = m.scopeTitle;
+        document.getElementById('scopeTag').textContent = m.scopeTag;
+        buildControls(u); render();
+      }
+
+      function render() {
+        if (state.unit === 'adder') renderAdder();
+        else if (state.unit === 'seg7') renderSeg7();
+        else if (state.unit === 'dcdc') renderDcDc();
+        else if (state.unit === 'flyback') renderFlyback();
+        else if (state.unit === 'sensors') renderSensors();
+      }
+
+      function loop(ts) {
+        if (!state.lastTs) state.lastTs = ts;
+        const dt = Math.min(0.05, (ts - state.lastTs) / 1000); state.lastTs = ts;
+        if (state.playing) {
+          state.t += dt * state.speed * 1.4;
+          if (state.ffFlash > 0) state.ffFlash = Math.max(0, state.ffFlash - dt * 2.5);
+          if (state.flySpark > 0) state.flySpark = Math.max(0, state.flySpark - dt * 1.2);
+          if (state.flyVoltSpike > 12) state.flyVoltSpike = Math.max(12, state.flyVoltSpike - dt * 180);
+          state.flyHist.push(state.flyVoltSpike > 12 ? state.flyVoltSpike : (state.flySwitch ? 12 : 0));
+          if (state.flyHist.length > 160) state.flyHist.shift();
+        }
+        render(); requestAnimationFrame(loop);
+      }
+
+      document.getElementById('playPauseBtn').onclick = function () {
+        state.playing = !state.playing;
+        document.getElementById('playIcon').textContent = state.playing ? '⏸' : '▶';
+        document.getElementById('playText').textContent = state.playing ? '暫停' : '播放';
+      };
+      document.getElementById('speedSlider').oninput = function (e) { state.speed = +e.target.value; document.getElementById('speedReadout').textContent = state.speed.toFixed(2) + 'x'; };
+      document.getElementById('themeBtn').onclick = function () { state.darkMode = !state.darkMode; document.getElementById('appRoot').classList.toggle('dark-mode', state.darkMode); this.textContent = state.darkMode ? '☀ 淺色' : '🌙 深色'; };
+      document.querySelectorAll('.u-nav').forEach(function (b) { b.onclick = function () { selectUnit(b.getAttribute('data-unit')); }; });
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('embed') === '1') document.body.classList.add('embed-mode');
+      if (params.get('theme') === 'dark') { state.darkMode = true; document.getElementById('appRoot').classList.add('dark-mode'); }
+      window.addEventListener('message', function (ev) {
+        if (!ev.data || typeof ev.data !== 'object') return;
+        if (ev.data.type === 'selectUnit' && ev.data.unit) selectUnit(ev.data.unit);
+        else if (ev.data.type === 'setTheme') { state.darkMode = !!ev.data.dark; document.getElementById('appRoot').classList.toggle('dark-mode', state.darkMode); }
+      });
+      window.addEventListener('resize', render);
+      selectUnit(params.get('unit') || 'adder');
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

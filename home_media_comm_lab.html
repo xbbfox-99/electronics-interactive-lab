@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>家用安全配電、影音與無線通訊互動實驗室</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='2.2'%3E%3Crect width='24' height='24' rx='6' fill='%23eff6ff' stroke='none'/%3E%3Cpath d='M3 10l9-7 9 7v11H3z'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; -webkit-font-smoothing: antialiased; }
+    .app-root {
+      --bg-page: #f5f7fb; --bg-header: rgba(255,255,255,0.92); --bg-card: #ffffff; --bg-inset: #f8fafc;
+      --bg-canvas: linear-gradient(180deg, #fafcff 0%, #eef2f8 100%); --bg-scope: #0b1120;
+      --border-soft: #e2e8f0; --border-strong: #cbd5e1; --text-main: #0f172a; --text-sub: #475569; --text-muted: #64748b; --pill-bg: #f1f5f9;
+      --shadow-card: 0 1px 2px rgba(15,23,42,0.04), 0 10px 28px rgba(15,23,42,0.06);
+      min-height: 100vh; background: var(--bg-page); color: var(--text-main);
+    }
+    .app-root.dark-mode {
+      --bg-page: #0b0e14; --bg-header: rgba(15,19,28,0.92); --bg-card: #131823; --bg-inset: #0e121b;
+      --bg-canvas: radial-gradient(circle at 50% 35%, #161f32 0%, #0b0f18 100%); --bg-scope: #070b12;
+      --border-soft: rgba(255,255,255,0.08); --border-strong: rgba(255,255,255,0.16); --text-main: #f1f5f9; --text-sub: #cbd5e1; --text-muted: #94a3b8; --pill-bg: #1c2333;
+      --shadow-card: 0 14px 36px rgba(0,0,0,0.38);
+    }
+    .top-bar { background: var(--bg-header); border-bottom: 1px solid var(--border-soft); backdrop-filter: blur(12px); }
+    .card { background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 16px; box-shadow: var(--shadow-card); }
+    .inset-box { background: var(--bg-inset); border: 1px solid var(--border-soft); border-radius: 12px; }
+    .canvas-box { background: var(--bg-canvas); border: 1px solid var(--border-soft); border-radius: 12px; overflow: hidden; }
+    .scope-box { background: var(--bg-scope); border: 1px solid var(--border-soft); border-radius: 12px; overflow: hidden; }
+    .kid-callout { background: linear-gradient(135deg, rgba(37,99,235,0.08) 0%, rgba(16,185,129,0.08) 100%); border: 1px solid rgba(37,99,235,0.22); border-radius: 12px; padding: 10px 14px; }
+    .calc-box { background: rgba(245,158,11,0.07); border: 1px solid rgba(245,158,11,0.28); border-radius: 12px; padding: 12px 14px; }
+    .app-root.dark-mode .calc-box { background: rgba(245,158,11,0.10); border-color: rgba(245,158,11,0.32); }
+    .btn { background: var(--pill-bg); border: 1px solid var(--border-soft); color: var(--text-main); border-radius: 9px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .btn.primary { background: #2563eb; border-color: #2563eb; color: #ffffff; }
+    .btn.amber { background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.45); color: #b45309; }
+    .app-root.dark-mode .btn.amber { color: #fcd34d; }
+    .btn.emerald { background: rgba(16,185,129,0.15); border-color: rgba(16,185,129,0.45); color: #047857; }
+    .app-root.dark-mode .btn.emerald { color: #6ee7b7; }
+    .btn.rose { background: rgba(225,29,72,0.15); border-color: rgba(225,29,72,0.45); color: #be123c; }
+    .app-root.dark-mode .btn.rose { color: #fda4af; }
+    .mono { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+    .muted { color: var(--text-muted); } .subtext { color: var(--text-sub); }
+    input[type="range"].clean-slider { -webkit-appearance: none; appearance: none; height: 5px; border-radius: 999px; background: var(--border-strong); outline: none; cursor: pointer; }
+    input[type="range"].clean-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 15px; height: 15px; border-radius: 50%; background: #2563eb; border: 2px solid #fff; cursor: pointer; }
+    .stage-anim { width: 100%; aspect-ratio: 16 / 10.6; min-height: 300px; }
+    .stage-scope { width: 100%; aspect-ratio: 16 / 9.2; min-height: 255px; }
+    canvas { display: block; width: 100%; height: 100%; }
+    body.embed-mode .standalone-only { display: none !important; }
+    body.embed-mode .top-bar > div { justify-content: flex-end; padding-top: 8px; padding-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <div id="appRoot" class="app-root flex flex-col">
+    <header class="top-bar sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="standalone-only flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold">🏠</div>
+          <div><h1 class="text-sm font-bold leading-tight">家用安全配電、影音與通訊實驗室</h1></div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="playPauseBtn" class="btn primary flex items-center gap-1.5"><span id="playIcon">⏸</span><span id="playText">暫停</span></button>
+          <div class="inset-box px-2.5 py-1 flex items-center gap-2">
+            <span class="text-xs muted">速度</span>
+            <input id="speedSlider" type="range" min="0.1" max="2.0" step="0.05" value="0.55" class="clean-slider w-16 sm:w-24" />
+            <span id="speedReadout" class="mono text-xs font-semibold w-9 text-right">0.55x</span>
+          </div>
+          <button id="themeBtn" class="btn standalone-only">🌙 深色</button>
+        </div>
+      </div>
+      <nav class="standalone-only max-w-7xl mx-auto px-4 sm:px-6 pb-2.5 flex items-center gap-1.5 overflow-x-auto whitespace-nowrap">
+        <button class="btn u-nav primary" data-unit="nfb">01｜家庭跳電 (NFB)</button>
+        <button class="btn u-nav" data-unit="elcb">02｜漏電保護與雙切開關</button>
+        <button class="btn u-nav" data-unit="audio">03｜麥克風喇叭與 ADC</button>
+        <button class="btn u-nav" data-unit="rgb">04｜RGB 全彩螢幕混光</button>
+        <button class="btn u-nav" data-unit="comm">05｜AM/FM 與光纖全反射</button>
+        <button class="btn u-nav" data-unit="uart">06｜UART 與無線充電</button>
+      </nav>
+    </header>
+
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 flex-1 space-y-4">
+      <div class="card p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="unitCatBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700">家用安全</span>
+          <span id="unitFormulaTag" class="mono text-xs muted">I = P / V</span>
+        </div>
+        <h2 id="unitTitle" class="text-lg sm:text-xl font-bold tracking-tight">01｜家庭配電盤與跳電原理</h2>
+        <div class="kid-callout flex items-start gap-2.5">
+          <span class="text-base leading-none mt-0.5">💡</span>
+          <div class="text-xs sm:text-sm leading-relaxed"><span class="font-bold text-blue-700 dark:text-sky-300">一句話秒懂：</span><span id="kidAnalogy" class="font-medium"></span></div>
+        </div>
+        <div id="unitControls" class="pt-2.5 border-t border-[var(--border-soft)] flex flex-wrap items-center gap-2.5 text-xs"></div>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+        <div class="xl:col-span-7 card p-4 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="animTitle" class="text-xs font-bold subtext">3D 立體互動模擬</span>
+            <span id="liveStatusPill" class="mono text-xs px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold whitespace-nowrap">LIVE</span>
+          </div>
+          <div class="canvas-box stage-anim"><canvas id="mainCanvas"></canvas></div>
+          <div class="grid grid-cols-3 gap-2.5 text-xs">
+            <div class="inset-box px-3 py-2"><div id="m1Label" class="muted">—</div><div id="m1Val" class="mono text-sm font-bold mt-0.5">—</div></div>
+            <div class="inset-box px-3 py-2"><div id="m2Label" class="muted">—</div><div id="m2Val" class="mono text-sm font-bold mt-0.5 text-emerald-600">—</div></div>
+            <div class="inset-box px-3 py-2"><div id="m3Label" class="muted">—</div><div id="m3Val" class="mono text-sm font-bold mt-0.5 text-blue-600 whitespace-nowrap">—</div></div>
+          </div>
+        </div>
+
+        <div class="xl:col-span-5 card p-4 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="scopeTitle" class="text-xs font-bold subtext">即時儀表與波形</span>
+            <span id="scopeTag" class="mono text-xs muted whitespace-nowrap">LIVE</span>
+          </div>
+          <div class="scope-box stage-scope"><canvas id="scopeCanvas"></canvas></div>
+          <div class="calc-box space-y-1.5 text-xs leading-relaxed">
+            <div class="font-bold text-amber-700 dark:text-amber-300">📐 公式與即時算式步驟（拖動滑桿同步算給你看）</div>
+            <div id="calcSteps" class="mono text-xs space-y-1"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+      const state = {
+        unit: 'nfb', darkMode: false, playing: true, speed: 0.55, t: 0, lastTs: 0,
+        // 1. NFB Home Breaker (110V / 20A)
+        appDryer: true, appMicro: false, appCooker: false, appFan: true,
+        // 2. ELCB & 3-Way Stair Switch
+        elcbMode: 'elcb', // 'elcb' | 'stair'
+        elcbFault: false, elcbGround: true,
+        stairSw1: 0, stairSw2: 0,
+        // 3. Audio & ADC
+        adcSamples: 12, adcBits: 3,
+        // 4. RGB Pixel
+        rgbR: 255, rgbG: 165, rgbB: 40,
+        // 5. AM/FM & Fiber Optics
+        commMode: 'fiber', // 'fiber' | 'amfm'
+        fiberAng: 58, // degrees (critical angle ~ 48.6 deg for n1=1.50, n2=1.125)
+        modType: 'AM',
+        // 6. UART & Wireless Charging
+        uartMode: 'uart', // 'uart' | 'wireless'
+        uartChar: 'A', uartBaud: 9600,
+        wcDist: 5 // mm 2..20
+      };
+
+      const META = {
+        nfb: {
+          cat: '家用安全配電｜台灣 110V', formula: '總電流 I = (P₁ + P₂ + ...) ÷ 110V（安全上限 20A）',
+          title: '01｜家庭配電盤與跳電原理（無熔絲開關 NFB）',
+          analogy: '家裡的電線就像高速公路，最多只能同時擠進 20A 車流！同時開吹風機＋微波爐會讓電線發燙起火，無熔絲開關就會「啪！」一聲自動跳電救全家！',
+          animTitle: '台灣 110V 家庭配電盤與家電同時開啟過載實驗', scopeTitle: '總電流安全表（超過 20A 紅線立刻跳電！）', scopeTag: '110V / 20A'
+        },
+        elcb: {
+          cat: '居家用電救命神技', formula: '漏電保護：|I_火線 − I_中性線| > 30mA → 0.03 秒斷電',
+          title: '02｜漏電斷路器 (ELCB) 與樓梯雙切開關',
+          analogy: '正常情況下「流進去的電＝流出來的電」；一旦有人觸電漏出 30mA，漏電斷路器 0.03 秒立刻切斷電源！另外也能玩樓下開燈、樓上關燈的三路開關！',
+          animTitle: '浴室漏電救命模擬 / 樓梯三路雙切開關互動', scopeTitle: '火線 vs 中性線電流差值監測', scopeTag: '0.03s 救命'
+        },
+        audio: {
+          cat: '聲音數位化｜ADC 取樣', formula: '階層數 = 2ⁿ ｜ 資料速率 = 取樣率 fs × 位元數 n',
+          title: '03｜麥克風、喇叭與類比轉數位 (ADC 取樣)',
+          analogy: '麥克風把空氣震動變成連續滑順的波浪，但電腦只認識 0 和 1！ADC 就像拿透明方格紙去描邊：格子切越細（取樣率與位元數越高），錄出來的聲音越像原音！',
+          animTitle: '聲波震動麥克風線圈 → ADC 切格子 → 喇叭還原音樂', scopeTitle: '原始平滑聲波 (藍) vs 數位階梯取樣 (橘)', scopeTag: '類比 ↔ 數位'
+        },
+        rgb: {
+          cat: '螢幕顯示原理｜光的三原色', formula: '總色彩數 = 256 × 256 × 256 = 16,777,216 色 (24-bit)',
+          title: '04｜RGB 全彩像素混光（手機螢幕的秘密）',
+          analogy: '拿放大鏡貼近手機螢幕，其實只有「紅、綠、藍」三顆超小 LED 燈！只要微調這三盞燈各自的亮度，你的眼睛就會把它們混成全世界 1,677 萬種顏色！',
+          animTitle: '3D 放大鏡下的螢幕像素（紅・綠・藍三原色混光）', scopeTitle: 'RGB 亮度比例與 16 進位 HEX 色碼解析', scopeTag: '24-bit True Color'
+        },
+        comm: {
+          cat: '通訊與光學｜網際網路底層', formula: '臨界角 θc = arcsin(n₂ / n₁)（大於 θc 即全反射！）',
+          title: '05｜光纖上網全反射與 AM / FM 無線電調變',
+          analogy: '光纖上網就像把雷射光射進玻璃吸管裡：只要入射角度夠斜，光就會像撞球一樣在管壁無限反彈不漏光，一秒鐘繞地球 7 圈半！',
+          animTitle: '雷射光在光纖玻璃芯內全反射 / AM・FM 廣播載波', scopeTitle: '光纖折射臨界角分析 / 調變波形示波器', scopeTag: '全反射 / 調變'
+        },
+        uart: {
+          cat: '晶片通訊與無線充電', formula: 'UART 每字元 10 bits → 時間 T = 10 ÷ Baud ｜ 磁耦合傳能',
+          title: '06｜晶片聊天語言 (UART) 與手機無線充電盤',
+          analogy: '兩顆晶片聊天就像用電燈打摩斯密碼（高電位 1、低電位 0），按 ASCII 密碼表傳英文字母；無線充電則是把變壓器切兩半，底座發射磁波、手機線圈隔空接電！',
+          animTitle: '晶片 UART 傳送 ASCII 字母 / 3D 手機無線充電盤', scopeTitle: 'UART 8-bit 串列波形 / 無線充電耦合效率曲線', scopeTag: 'Serial & Qi'
+        }
+      };
+
+      function isDark() { return state.darkMode; }
+      function prepCanvas(c, lw, lh) {
+        if (!c) return null; const r = c.getBoundingClientRect(); if (r.width < 10 || r.height < 10) return null;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5), tw = Math.round(r.width * dpr), th = Math.round(r.height * dpr);
+        if (c.width !== tw || c.height !== th) { c.width = tw; c.height = th; }
+        const ctx = c.getContext('2d'); ctx.setTransform(tw / lw, 0, 0, th / lh, 0, 0); ctx.clearRect(0, 0, lw, lh);
+        return { ctx, w: lw, h: lh };
+      }
+      function drawRoundRect(ctx, x, y, w, h, r) {
+        const rad = Math.min(r, w / 2, h / 2); ctx.beginPath();
+        ctx.moveTo(x + rad, y); ctx.lineTo(x + w - rad, y); ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+        ctx.lineTo(x + w, y + h - rad); ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+        ctx.lineTo(x + rad, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+        ctx.lineTo(x, y + rad); ctx.quadraticCurveTo(x, y, x + rad, y); ctx.closePath();
+      }
+      function drawBackdrop(ctx, w, h) {
+        ctx.save(); ctx.strokeStyle = isDark() ? 'rgba(148,163,184,0.05)' : 'rgba(15,23,42,0.04)'; ctx.lineWidth = 1;
+        for (let x = 22; x < w; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+        for (let y = 22; y < h; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+        ctx.restore();
+      }
+      function drawWire(ctx, pts, on, col, lw) {
+        ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+        ctx.strokeStyle = on ? col : (isDark() ? '#334155' : '#cbd5e1'); ctx.lineWidth = lw || 3.4; ctx.stroke(); ctx.restore();
+      }
+      function drawScopeGrid(ctx, x, y, w, h, c, r) {
+        ctx.save(); drawRoundRect(ctx, x, y, w, h, 8); ctx.fillStyle = '#070b12'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.stroke();
+        ctx.strokeStyle = 'rgba(148,163,184,0.13)';
+        for (let i = 1; i < c; i++) { const gx = x + (w * i) / c; ctx.beginPath(); ctx.moveTo(gx, y); ctx.lineTo(gx, y + h); ctx.stroke(); }
+        for (let j = 1; j < r; j++) { const gy = y + (h * j) / r; ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x + w, gy); ctx.stroke(); }
+        ctx.restore();
+      }
+      function setMetrics(l1, v1, l2, v2, l3, v3) {
+        document.getElementById('m1Label').textContent = l1; document.getElementById('m1Val').textContent = v1;
+        document.getElementById('m2Label').textContent = l2; document.getElementById('m2Val').textContent = v2;
+        document.getElementById('m3Label').textContent = l3; document.getElementById('m3Val').textContent = v3;
+      }
+      function setCalc(lines) { document.getElementById('calcSteps').innerHTML = lines.map(function (l) { return '<div>' + l + '</div>'; }).join(''); }
+
+      // 1. NFB HOME BREAKER
+      function renderNfb() {
+        const list = [
+          { name: '吹風機', w: 1200, on: state.appDryer, col: '#f59e0b' },
+          { name: '微波爐', w: 1100, on: state.appMicro, col: '#ef4444' },
+          { name: '電鍋', w: 800, on: state.appCooker, col: '#10b981' },
+          { name: '電風扇', w: 60, on: state.appFan, col: '#38bdf8' }
+        ];
+        const totalW = list.reduce(function (s, a) { return s + (a.on ? a.w : 0); }, 0);
+        const totalI = totalW / 110;
+        const tripped = totalI > 20;
+
+        setMetrics('總耗電功率 P', totalW + ' W', '總電流 I = P/110V', totalI.toFixed(1) + ' A', '無熔絲開關 (20A)', tripped ? '💥 已跳電斷路！' : '✔ 安全供電中');
+        document.getElementById('liveStatusPill').textContent = tripped ? '💥 電流達 ' + totalI.toFixed(1) + 'A 超過 20A → 啪！自動跳電保護電線！' : '安全用電中（剩餘餘裕 ' + (20 - totalI).toFixed(1) + ' A）';
+        const onTerms = list.filter(function (a) { return a.on; }).map(function (a) { return a.name + '(' + a.w + 'W)'; }).join(' + ') || '0W';
+        setCalc([
+          '① 加總開啟電器功率：' + onTerms + ' = <strong>' + totalW + ' W</strong>',
+          '② 台灣插座 110V 電流：I = P ÷ V = ' + totalW + ' ÷ 110 = <strong>' + totalI.toFixed(2) + ' A</strong>',
+          '③ 安全門檻比對 (20A)：' + totalI.toFixed(2) + 'A ' + (tripped ? '> 20A → <strong style="color:#ef4444">過載跳電！</strong>' : '≤ 20A → 安全正常')
+        ]);
+
+        const cObj = prepCanvas(document.getElementById('mainCanvas'), 660, 440);
+        if (cObj) {
+          const { ctx, w, h } = cObj; drawBackdrop(ctx, w, h);
+          // Left 3D Breaker Box (NFB 20A)
+          drawRoundRect(ctx, 32, 95, 160, 230, 14); ctx.fillStyle = '#1e293b'; ctx.fill();
+          ctx.strokeStyle = tripped ? '#ef4444' : '#10b981'; ctx.lineWidth = 2.6; ctx.stroke();
+          ctx.font = 'bold 14px sans-serif'; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText('配電盤 NFB', 112, 130);
+          ctx.font = '12px ui-monospace, monospace'; ctx.fillStyle = '#94a3b8'; ctx.fillText('額定 110V / 20A', 112, 152);
+          // Breaker Switch Toggle
+          drawRoundRect(ctx, 76, 178, 72, 92, 10); ctx.fillStyle = '#0f172a'; ctx.fill();
+          drawRoundRect(ctx, 84, tripped ? 224 : 186, 56, 38, 6);
+          ctx.fillStyle = tripped ? '#ef4444' : '#10b981'; ctx.fill();
+          ctx.font = 'bold 13px ui-monospace, monospace'; ctx.fillStyle = '#fff'; ctx.fillText(tripped ? 'TRIP!' : 'ON', 112, tripped ? 248 : 210);
+
+          // Main Bus Wire Heating Color!
+          const busCol = tripped ? '#ef4444' : (totalI > 15 ? '#f59e0b' : '#38bdf8');
+          drawWire(ctx, [[192, 210], [310, 210]], !tripped, busCol, 6);
+
+          // 4 Home Appliances on Right
+          list.forEach(function (a, i) {
+            const ay = 78 + i * 88;
+            drawWire(ctx, [[310, 210], [310, ay], [375, ay]], a.on && !tripped, a.col, 3.2);
+            drawRoundRect(ctx, 375, ay - 30, 240, 60, 12);
+            ctx.fillStyle = (a.on && !tripped) ? (isDark() ? '#172538' : '#ffffff') : (isDark() ? '#111622' : '#f1f5f9'); ctx.fill();
+            ctx.strokeStyle = (a.on && !tripped) ? a.col : '#cbd5e1'; ctx.lineWidth = (a.on && !tripped) ? 2.4 : 1.2; ctx.stroke();
+            ctx.font = 'bold 14px sans-serif'; ctx.fillStyle = (a.on && !tripped) ? (isDark() ? '#fff' : '#0f172a') : '#94a3b8'; ctx.textAlign = 'left';
+            ctx.fillText(a.name + ' (' + a.w + 'W)', 395, ay - 2);
+            ctx.font = '11px ui-monospace, monospace'; ctx.fillStyle = (a.on && !tripped) ? a.col : '#64748b';
+            ctx.fillText(a.on ? (tripped ? '已斷電停止' : '耗電 ' + (a.w / 110).toFixed(1) + ' A 運作中') : '關閉', 395, ay + 18);
+          });
+        }
+
+        const sObj = prepCanvas(document.getElementById('scopeCanvas'), 560, 320);
+        if (sObj) {
+          const { ctx } = sObj; drawRoundRect(ctx, 18, 18, 524, 284, 10); ctx.fillStyle = '#070b12'; ctx.fill();
+          ctx.font = 'bold 14px sans-serif'; ctx.fillStyle = '#f8fafc'; ctx.textAlign = 'left'; ctx.fillText('配電迴路電流負載條（安全上限 20A）', 40, 62);
+          ctx.fillStyle = '#1e293b'; drawRoundRect(ctx, 40, 102, 480, 44, 8); ctx.fill();
+          const frac = Math.min(1, totalI / 30);
+          ctx.fillStyle = tripped ? '#ef4444' : (totalI > 15 ? '#f59e0b' : '#10b981');
+          drawRoundRect(ctx, 40, 102, 480 * frac, 44, 8); ctx.fill();
+          // 20A Red Line
+          const x20 = 40 + (20 / 30) * 480;
+          ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x20, 86); ctx.lineTo(x20, 162); ctx.stroke();
+          ctx.font = 'bold 12px ui-monospace, monospace'; ctx.fillStyle = '#f87171'; ctx.textAlign = 'center'; ctx.fillText('跳電紅線 20A', x20, 182);
+          ctx.font = 'bold 16px ui-monospace, monospace'; ctx.fillStyle = '#fde047'; ctx.textAlign = 'left';
+          ctx.fillText('目前總電流：' + totalI.toFixed(2) + ' A / 20.0 A', 40, 240);
+        }
+      }
+
+      // 2. ELCB & 3-WAY STAIR SWITCH
+      function renderElcb() {
+        const isElcb = state.elcbMode === 'elcb';
+        const cObj = prepCanvas(document.getElementById('mainCanvas'), 660, 440);
+        const sObj = prepCanvas(document.getElementById('scopeCanvas'), 560, 320);
+        if (isElcb) {
+          const iLive = 5.0, leakMa = state.elcbFault ? 60 : 0, iNeut = iLive - leakMa / 1000;
+          const tripped = leakMa > 30;
+          setMetrics('火線流入電流 I_L', iLive.toFixed(2) + ' A', '中性線流回 I_N', iNeut.toFixed(2) + ' A', '漏電差值 ΔI', leakMa + ' mA ' + (tripped ? '(⚡ 0.03s 斷電!)' : '(安全)'));
+          document.getElementById('liveStatusPill').textContent = tripped ? '⚡ 偵測到漏電 60mA > 30mA → 0.03 秒內切斷電源救人！' : '✔ 流入 = 流出（差值 0 mA），安心使用電器';
+          setCalc([
+            '① 漏電計算：ΔI = |I_火線 − I_中性線| = |5.00A − ' + iNeut.toFixed(2) + 'A| = <strong>' + leakMa + ' mA</strong>',
+            '② 救命門檻：ΔI > 30 mA 即判定漏電（人體致命門檻約 50~100mA）',
+            '③ 結果：' + (tripped ? '<strong style="color:#10b981">漏電斷路器 0.03 秒跳脫！</strong>' + (state.elcbGround ? ' + 綠色接地線安全導走漏電！' : '') : '正常供電中')
+          ]);
+          if (cObj) {
+            const { ctx, w, h } = cObj; drawBackdrop(ctx, w, h);
+            drawWire(ctx, [[80, 130], [450, 130]], !tripped, '#ef4444', 4);
+            drawWire(ctx, [[80, 260], [450, 260]], !tripped, '#38bdf8', 4);
+            // ELCB Sensing Toroid Ring
+            drawRoundRect(ctx, 180, 95, 110, 200, 14); ctx.fillStyle = '#1e293b'; ctx.fill();
+            ctx.strokeStyle = tripped ? '#ef4444' : '#10b981'; ctx.lineWidth = 2.6; ctx.stroke();
+            ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+            ctx.fillText('漏電斷路器', 235, 188); ctx.fillText(tripped ? '⚡ 已跳脫！' : '監測 0 mA', 235, 210);
+            // Appliance Box
+            drawRoundRect(ctx, 450, 110, 155, 170, 14); ctx.fillStyle = '#0f172a'; ctx.fill(); ctx.strokeStyle = state.elcbFault ? '#f59e0b' : '#475569'; ctx.lineWidth = 2; ctx.stroke();
+            ctx.font = 'bold 14px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText('電熱水器', 527, 195);
+            ctx.font = '11px sans-serif'; ctx.fillStyle = state.elcbFault ? '#fbbf24' : '#94a3b8'; ctx.fillText(state.elcbFault ? '⚠ 外殼漏電！' : '絕緣正常', 527, 218);
+            // Green Ground Wire
+            drawWire(ctx, [[527, 280], [527, 370]], state.elcbGround, '#10b981', 3.5);
+            ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = state.elcbGround ? '#10b981' : '#64748b';
+            ctx.fillText(state.elcbGround ? '⏚ 綠色接地線 (安全排走漏電)' : '未接接地線', 527, 392);
+          }
+          if (sObj) {
+            const { ctx } = sObj; drawRoundRect(ctx, 18, 18, 524, 284, 10); ctx.fillStyle = '#070b12'; ctx.fill();
+            ctx.font = 'bold 14px sans-serif'; ctx.fillStyle = '#38bdf8'; ctx.textAlign = 'left'; ctx.fillText('為什麼插頭有「第三根圓腳（接地線）」？', 40, 62);
+            ctx.font = '13px sans-serif'; ctx.fillStyle = '#cbd5e1';
+            ctx.fillText('• 正常時電流只走兩根扁腳（火線進、中性線出）。', 40, 112);
+            ctx.fillText('• 當電器老舊漏電到金屬外殼，第三根接地線會搶在人體觸摸前把電導進大地！', 40, 150);
+            ctx.fillText('• 配合浴室/廚房的漏電斷路器 (ELCB)，0.03 秒切電最安全！', 40, 188);
+          }
+        } else {
+          // 3-Way Staircase Switch!
+          const lampOn = (state.stairSw1 === state.stairSw2);
+          setMetrics('1 樓開關位置', state.stairSw1 ? '下軌道' : '上軌道', '2 樓開關位置', state.stairSw2 ? '下軌道' : '上軌道', '樓梯燈狀態', lampOn ? '💡 亮燈！' : '熄滅');
+          document.getElementById('liveStatusPill').textContent = '不管 1 樓或 2 樓，隨便撥動任何一顆開關都能切換開/關燈！';
+          setCalc([
+            '① 雙切開關規則：兩顆開關選到「同一條軌道」就通電亮燈！',
+            '② 目前：1 樓在「' + (state.stairSw1 ? '下' : '上') + '」，2 樓在「' + (state.stairSw2 ? '下' : '上') + '」→ <strong>' + (lampOn ? '形成完整迴路・亮燈！' : '線路中斷・關燈') + '</strong>'
+          ]);
+          if (cObj) {
+            const { ctx, w, h } = cObj; drawBackdrop(ctx, w, h);
+            const s1x = 180, s2x = 420, topY = 140, botY = 250;
+            drawWire(ctx, [[70, 195], [s1x, 195]], true, '#f59e0b', 3.4);
+            drawWire(ctx, [[s1x + 50, topY], [s2x - 50, topY]], lampOn && state.stairSw1 === 0, '#f59e0b', 3.4);
+            drawWire(ctx, [[s1x + 50, botY], [s2x - 50, botY]], lampOn && state.stairSw1 === 1, '#f59e0b', 3.4);
+            drawWire(ctx, [[s2x, 195], [540, 195]], lampOn, '#10b981', 3.4);
+            // Switch 1 & 2 levers
+            drawWire(ctx, [[s1x, 195], [s1x + 50, state.stairSw1 ? botY : topY]], true, '#38bdf8', 4.5);
+            drawWire(ctx, [[s2x, 195], [s2x - 50, state.stairSw2 ? botY : topY]], true, '#38bdf8', 4.5);
+            ctx.font = 'bold 13px sans-serif'; ctx.fillStyle = isDark() ? '#f8fafc' : '#0f172a'; ctx.textAlign = 'center';
+            ctx.fillText('1 樓開關', s1x + 15, 305); ctx.fillText('2 樓開關', s2x - 15, 305);
+            // Lamp
+            ctx.beginPath(); ctx.arc(572, 195, 28, 0, Math.PI * 2);
+            ctx.fillStyle = lampOn ? '#facc15' : '#334155'; ctx.fill();
+            ctx.font = 'bold 13px sans-serif'; ctx.fillStyle = lampOn ? '#b45309' : '#94a3b8'; ctx.fillText(lampOn ? '💡 亮' : '暗', 572, 245);
+          }
+          if (sObj) {
+            const { ctx } = sObj; drawRoundRect(ctx, 18, 18, 524, 284, 10); ctx.fillStyle = '#070b12'; ctx.fill();
+            ctx.font = 'bold 15px sans-serif'; ctx.fillStyle = '#38bdf8'; ctx.textAlign = 'left'; ctx.fillText('這其實就是數位邏輯的 XNOR（同或閘）！', 40, 68);
+            ctx.font = '13px sans-serif'; ctx.fillStyle = '#cbd5e1';
+            ctx.fillText('• 上＋上 → 亮燈（電走上方軌道）', 40, 120);
+            ctx.fillText('• 下＋下 → 亮燈（電走下方軌道）', 40, 158);
+            ctx.fillText('• 上＋下 或 下＋上 → 軌道錯開，立刻熄燈！', 40, 196);
+          }
+        }
+      }
+
+      // 3. AUDIO & ADC SAMPLING
+      function renderAudio() {
+        const fs = state.adcSamples, bits = state.adcBits, levels = Math.pow(2, bits), bps = fs * 1000 * bits;
+        setMetrics('取樣頻率 fs', fs + ' kHz', '位元深度 n (階層)', bits + ' bit (' + levels + ' 階)', '音訊資料速率', (bps / 1000).toFixed(0) + ' kbps');
+        document.getElementById('liveStatusPill').textContent = '格子越細（取樣率高＋位元多）→ 橘色階梯越貼近真實平滑聲波！';
+        setCalc([
+          '① 量化階層數 = 2ⁿ = 2^' + bits + ' = <strong>' + levels + ' 階</strong>（CD 音質是 16 bit = 65,536 階）',
+          '② 每秒資料量 = fs × n = ' + fs + ' kHz × ' + bits + ' bit = <strong>' + (bps / 1000).toFixed(0) + ' kbps</strong>'
+        ]);
+
+        const cObj = prepCanvas(document.getElementById('mainCanvas'), 660, 440);
+        if (cObj) {
+          const { ctx, w, h } = cObj; drawBackdrop(ctx, w, h);
+          const vib = Math.sin(state.t * 6) * 8;
+          // 1. Microphone Cone
+          drawRoundRect(ctx, 42, 145, 115, 140, 14); ctx.fillStyle = '#1e293b'; ctx.fill(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.stroke();
+          ctx.font = 'bold 13px sans-serif'; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText('🎤 麥克風', 99, 206);
+          ctx.font = '11px sans-serif'; ctx.fillStyle = '#7dd3fc'; ctx.fillText('聲波→連續電壓', 99, 228);
+          // 2. ADC Chip
+          drawWire(ctx, [[157, 215], [250, 215]], true, '#38bdf8', 3.4);
+          drawRoundRect(ctx, 250, 145, 160, 140, 14); ctx.fillStyle = '#0f172a'; ctx.fill(); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.4; ctx.stroke();
+          ctx.font = 'bold 14px sans-serif'; ctx.fillStyle = '#fde047'; ctx.fillText('ADC 晶片', 330, 198);
+          ctx.font = 'bold 13px ui-monospace, monospace'; ctx.fillStyle = '#34d399'; ctx.fillText('10110010...', 330, 226);
+          ctx.font = '11px sans-serif'; ctx.fillStyle = '#94a3b8'; ctx.fillText(fs + 'kHz / ' + bits + '-bit', 330, 248);
+          // 3. Speaker Vibrating Cone
+          drawWire(ctx, [[410, 215], [500, 215]], true, '#10b981', 3.4);
+          drawRoundRect(ctx, 500, 145, 120, 140, 14); ctx.fillStyle = '#1e293b'; ctx.fill(); ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2; ctx.stroke();
+          ctx.beginPath(); ctx.arc(560, 205, 24 + vib * 0.4, 0, Math.PI * 2); ctx.strokeStyle = '#34d399'; ctx.lineWidth = 3; ctx.stroke();
+          ctx.font = 'bold 13px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText('🔊 喇叭還原', 560, 260);
+        }
+
+        const sObj = prepCanvas(document.getElementById('scopeCanvas'), 560, 320);
+        if (sObj) {
+          const { ctx } = sObj; const padL = 40, gw = 490, y0 = 36, gh = 248;
+          drawScopeGrid(ctx, padL, y0, gw, gh, 8, 4);
+          ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+          ctx.fillStyle = '#38bdf8'; ctx.fillText('■ 原始類比聲波', padL, 22);
+          ctx.fillStyle = '#f59e0b'; ctx.fillText('■ 數位取樣階梯 (' + fs + ' 點 / ' + levels + ' 階)', padL + 135, 22);
+          // Smooth analog sine
+          ctx.save(); ctx.beginPath();
+          for (let i = 0; i <= 200; i++) {
+            const px = padL + (i / 200) * gw, py = y0 + gh / 2 - Math.sin((i / 200) * Math.PI * 2) * (gh * 0.42);
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.4; ctx.stroke();
+          // Quantized staircase
+          ctx.beginPath();
+          const steps = Math.max(4, Math.round(fs));
+          for (let s = 0; s < steps; s++) {
+            const x1 = padL + (s / steps) * gw, x2 = padL + ((s + 1) / steps) * gw;
+            const norm = (Math.sin(((s + 0.5) / steps) * Math.PI * 2) + 1) / 2;
+            const q = Math.round(norm * (levels - 1)) / (levels - 1);
+            const py = y0 + gh * 0.92 - q * (gh * 0.84);
+            if (s === 0) ctx.moveTo(x1, py); else ctx.lineTo(x1, py);
+            ctx.lineTo(x2, py);
+          }
+          ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.8; ctx.stroke(); ctx.restore();
+        }
+      }
+
+      // 4. RGB FULL-COLOR PIXEL MIXING
+      function renderRgb() {
+        const R = state.rgbR, G = state.rgbG, B = state.rgbB;
+        const hex = '#' + [R, G, B].map(function (v) { return v.toString(16).padStart(2, '0').toUpperCase(); }).join('');
+        setMetrics('紅 / 綠 / 藍 數值', R + ' / ' + G + ' / ' + B, 'HEX 網頁色碼', hex, '總共可混出顏色', '16,777,216 色');
+        document.getElementById('liveStatusPill').textContent = '螢幕 1 個像素＝紅綠藍三盞小 LED 疊加混光！';
+        setCalc([
+          '① 每原色 8 bit = 2⁸ = 256 階亮度 (0~255)',
+          '② 總色彩數 = 256 × 256 × 256 = <strong>16,777,216 色</strong>',
+          '③ 目前十六進位編碼：R=' + R.toString(16).padStart(2, '0').toUpperCase() + ' G=' + G.toString(16).padStart(2, '0').toUpperCase() + ' B=' + B.toString(16).padStart(2, '0').toUpperCase() + ' → <strong>' + hex + '</strong>'
+        ]);
+
+        const cObj = prepCanvas(document.getElementById('mainCanvas'), 660, 440);
+        if (cObj) {
+          const { ctx, w, h } = cObj; drawBackdrop(ctx, w, h);
+          // Left: 3 Sub-pixel LED bars inside a dark OLED pixel housing
+          drawRoundRect(ctx, 48, 86, 236, 260, 18); ctx.fillStyle = '#090d14'; ctx.fill(); ctx.strokeStyle = '#334155'; ctx.lineWidth = 2; ctx.stroke();
+          [[R, 'rgb(' + R + ',0,0)', 'R'], [G, 'rgb(0,' + G + ',0)', 'G'], [B, 'rgb(0,0,' + B + ')', 'B']].forEach(function (it, i) {
+            const x = 76 + i * 68;
+            drawRoundRect(ctx, x, 118, 46, 178, 12); ctx.fillStyle = it[1]; ctx.fill();
+            ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.stroke();
+            ctx.font = 'bold 14px ui-monospace, monospace'; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(it[2], x + 23, 324);
+          });
+          // Right: Mixed Final Perceived Color Swatch!
+          ctx.beginPath(); ctx.arc(475, 215, 118, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgb(' + R + ',' + G + ',' + B + ')'; ctx.fill();
+          ctx.strokeStyle = isDark() ? '#475569' : '#cbd5e1'; ctx.lineWidth = 4; ctx.stroke();
+          ctx.font = 'bold 18px ui-monospace, monospace';
+          ctx.fillStyle = (R * 0.299 + G * 0.587 + B * 0.114) > 140 ? '#0f172a' : '#ffffff';
+          ctx.textAlign = 'center'; ctx.fillText(hex, 475, 220);
+        }
+
+        const sObj = prepCanvas(document.getElementById('scopeCanvas'), 560, 320);
+        if (sObj) {
+          const { ctx } = sObj; drawRoundRect(ctx, 18, 18, 524, 284, 10); ctx.fillStyle = '#070b12'; ctx.fill();
+          ctx.font = 'bold 14px sans-serif'; ctx.fillStyle = '#f8fafc'; ctx.textAlign = 'left'; ctx.fillText('三原色 PWM 亮度條（全部 255＝純白、全部 0＝純黑）', 40, 56);
+          [['紅光 R', R, '#ef4444', 96], ['綠光 G', G, '#10b981', 162], ['藍光 B', B, '#3b82f6', 228]].forEach(function (r) {
+            ctx.font = 'bold 12px ui-monospace, monospace'; ctx.fillStyle = r[2]; ctx.fillText(r[0] + ' (' + r[1] + ')', 40, r[3] - 8);
+            ctx.fillStyle = '#1e293b'; drawRoundRect(ctx, 40, r[3], 480, 26, 6); ctx.fill();
+            ctx.fillStyle = r[2]; drawRoundRect(ctx, 40, r[3], (480 * r[1]) / 255, 26, 6); ctx.fill();
+          });
+        }
+      }
+
+      // 5. FIBER OPTICS TOTAL INTERNAL REFLECTION & AM/FM
+      function renderComm() {
+        const isFib = state.commMode === 'fiber';
+        const cObj = prepCanvas(document.getElementById('mainCanvas'), 660, 440);
+        const sObj = prepCanvas(document.getElementById('scopeCanvas'), 560, 320);
+        if (isFib) {
+          const n1 = 1.50, n2 = 1.125, critDeg = (Math.asin(n2 / n1) * 180) / Math.PI; // ~48.6 deg
+          const ang = state.fiberAng, tir = ang >= critDeg;
+          setMetrics('入射角 θ', ang + '°', '全反射臨界角 θc', critDeg.toFixed(1) + '°', '光訊號狀態', tir ? '✔ 100% 全反射傳送！' : '⚠ 角度太小漏光了！');
+          document.getElementById('liveStatusPill').textContent = tir ? '⚡ 完美全反射：光訊號在光纖裡一路彈射不漏光！' : '⚠ 入射角小於 ' + critDeg.toFixed(1) + '° → 雷射穿牆漏光斷網！';
+          setCalc([
+            '① 司乃耳臨界角公式：θc = arcsin(n₂ / n₁)',
+            '② 代入玻璃芯 n₁=1.50、外殼 n₂=1.125：θc = arcsin(0.75) = <strong>' + critDeg.toFixed(1) + '°</strong>',
+            '③ 判斷：入射角 ' + ang + '° ' + (tir ? '≥ ' + critDeg.toFixed(1) + '° → <strong>達成全反射！</strong>' : '< ' + critDeg.toFixed(1) + '° → 折射漏出光纖！')
+          ]);
+          if (cObj) {
+            const { ctx, w, h } = cObj; drawBackdrop(ctx, w, h);
+            // Fiber Cladding & Glass Core Tube
+            drawRoundRect(ctx, 36, 118, 588, 194, 16); ctx.fillStyle = isDark() ? '#1e293b' : '#cbd5e1'; ctx.fill();
+            drawRoundRect(ctx, 36, 152, 588, 126, 8); ctx.fillStyle = isDark() ? '#0c192c' : '#e0f2fe'; ctx.fill();
+            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.stroke();
+
+            // Laser Ray bouncing inside glass core
+            const stepX = Math.max(48, Math.tan((ang * Math.PI) / 180) * 126);
+            ctx.save(); ctx.strokeStyle = tir ? '#10b981' : '#ef4444'; ctx.lineWidth = 4;
+            ctx.beginPath();
+            if (tir) {
+              let x = 50, y = 278, up = true;
+              ctx.moveTo(x, y);
+              while (x < 610) { x += stepX; y = up ? 152 : 278; ctx.lineTo(Math.min(620, x), y); up = !up; }
+            } else {
+              ctx.moveTo(80, 278); ctx.lineTo(80 + stepX, 152); ctx.lineTo(80 + stepX * 1.4, 52); // leaks out!
+            }
+            ctx.stroke(); ctx.restore();
+            ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = isDark() ? '#7dd3fc' : '#0369a1'; ctx.textAlign = 'center';
+            ctx.fillText('玻璃纖芯 (n₁ = 1.50)', 330, 220);
+          }
+          if (sObj) {
+            const { ctx } = sObj; drawRoundRect(ctx, 18, 18, 524, 284, 10); ctx.fillStyle = '#070b12'; ctx.fill();
+            ctx.font = 'bold 14px sans-serif'; ctx.fillStyle = '#10b981'; ctx.textAlign = 'left'; ctx.fillText('光纖上網為什麼比銅線快 100 倍？', 40, 66);
+            ctx.font = '13px sans-serif'; ctx.fillStyle = '#cbd5e1';
+            ctx.fillText('• 光在玻璃裡每秒跑 20 萬公里，幾乎沒有電阻發熱損耗！', 40, 118);
+            ctx.fillText('• 只要彎折不要太死（保持入射角 ≥ 臨界角），光就能跑幾十公里不漏光！', 40, 158);
+          }
+        } else {
+          const isAm = state.modType === 'AM';
+          setMetrics('調變方式', isAm ? 'AM 調幅 (改高矮)' : 'FM 調頻 (改疏密)', '低頻聲音', '1 kHz 人聲', '高頻載波', '100 MHz 電磁波');
+          document.getElementById('liveStatusPill').textContent = isAm ? 'AM 調幅：把聲音藏在電磁波的「高矮起伏」裡！' : 'FM 調頻：把聲音藏在電磁波的「疏密快慢」裡（音質最抗干擾）！';
+          setCalc([
+            isAm ? '① AM 調幅：s(t) = [1 + m·sin(ω_聲 t)] × sin(ω_載 t)' : '① FM 調頻：瞬時頻率 f(t) = f_載 + Δf·sin(ω_聲 t)',
+            '② 為什麼需要調變？人聲頻率太低飛不遠，必須「搭高頻電磁波便車」才能傳遍全台灣！'
+          ]);
+          if (cObj) {
+            const { ctx, w, h } = cObj; drawBackdrop(ctx, w, h);
+            ctx.font = 'bold 14px sans-serif'; ctx.fillStyle = isDark() ? '#f8fafc' : '#0f172a'; ctx.textAlign = 'center';
+            ctx.fillText('📡 廣播電台發射塔 → 聲音騎上高頻載波 → 📻 收音機解調', 330, 62);
+            // Modulated wave preview
+            ctx.save(); ctx.beginPath();
+            for (let i = 0; i <= 320; i++) {
+              const u = i / 320, px = 45 + u * 570;
+              const sig = Math.sin(u * Math.PI * 4 - state.t * 2);
+              const val = isAm ? (0.55 + 0.42 * sig) * Math.sin(u * Math.PI * 46 - state.t * 8) : Math.sin(u * Math.PI * 36 + 3.5 * Math.cos(u * Math.PI * 4 - state.t * 2));
+              const py = 225 - val * 105;
+              if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.strokeStyle = isAm ? '#f59e0b' : '#10b981'; ctx.lineWidth = 2.6; ctx.stroke(); ctx.restore();
+          }
+          if (sObj) {
+            const { ctx } = sObj; drawRoundRect(ctx, 18, 18, 524, 284, 10); ctx.fillStyle = '#070b12'; ctx.fill();
+            ctx.font = 'bold 14px sans-serif'; ctx.fillStyle = '#38bdf8'; ctx.textAlign = 'left'; ctx.fillText('原始低頻聲音訊號（要傳送的音樂）', 40, 52);
+            ctx.save(); ctx.beginPath();
+            for (let i = 0; i <= 200; i++) {
+              const px = 40 + (i / 200) * 480, py = 175 - Math.sin((i / 200) * Math.PI * 4 - state.t * 2) * 75;
+              if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
+          }
+        }
+      }
+
+      // 6. UART & WIRELESS CHARGING
+      function renderUart() {
+        const isUart = state.uartMode === 'uart';
+        const cObj = prepCanvas(document.getElementById('mainCanvas'), 660, 440);
+        const sObj = prepCanvas(document.getElementById('scopeCanvas'), 560, 320);
+        if (isUart) {
+          const code = state.uartChar.charCodeAt(0), bin = code.toString(2).padStart(8, '0');
+          const bitUs = (1e6 / state.uartBaud), frameMs = (10 * bitUs) / 1000;
+          setMetrics('傳送字元 (ASCII)', "'" + state.uartChar + "' (碼 " + code + ')', '8-bit 二進位', bin + '₂', '傳 1 字耗時', frameMs.toFixed(2) + ' ms');
+          document.getElementById('liveStatusPill').textContent = '兩顆晶片用 1 條線排隊傳 10 個位元（起始 0 + 8 資料 + 結束 1）！';
+          setCalc([
+            '① 字元「' + state.uartChar + '」ASCII 碼 = ' + code + ' = <strong>' + bin + '₂</strong>',
+            '② 傳輸率 ' + state.uartBaud + ' bps → 每位元寬度 = 1 ÷ ' + state.uartBaud + ' = ' + bitUs.toFixed(1) + ' μs',
+            '③ 傳 1 個字母需 10 bits（含頭尾）= <strong>' + frameMs.toFixed(2) + ' ms</strong>'
+          ]);
+          if (cObj) {
+            const { ctx, w, h } = cObj; drawBackdrop(ctx, w, h);
+            drawRoundRect(ctx, 42, 145, 130, 140, 14); ctx.fillStyle = '#1e293b'; ctx.fill(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.stroke();
+            ctx.font = 'bold 14px sans-serif'; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText('發送晶片 TX', 107, 206);
+            ctx.font = 'bold 20px ui-monospace, monospace'; ctx.fillStyle = '#fde047'; ctx.fillText("'" + state.uartChar + "'", 107, 240);
+            drawWire(ctx, [[172, 215], [488, 215]], true, '#10b981', 4);
+            // Traveling 0/1 packets
+            const bits = ('0' + bin.split('').reverse().join('') + '1').split('');
+            bits.forEach(function (b, idx) {
+              const x = 195 + ((idx * 30 + state.t * 45) % 275);
+              drawRoundRect(ctx, x - 11, 180, 22, 24, 5); ctx.fillStyle = b === '1' ? '#10b981' : '#475569'; ctx.fill();
+              ctx.font = 'bold 12px ui-monospace, monospace'; ctx.fillStyle = '#fff'; ctx.fillText(b, x, 197);
+            });
+            drawRoundRect(ctx, 488, 145, 130, 140, 14); ctx.fillStyle = '#1e293b'; ctx.fill(); ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2; ctx.stroke();
+            ctx.font = 'bold 14px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText('接收晶片 RX', 553, 206);
+            ctx.font = 'bold 20px ui-monospace, monospace'; ctx.fillStyle = '#34d399'; ctx.fillText("'" + state.uartChar + "'", 553, 240);
+          }
+          if (sObj) {
+            const { ctx } = sObj; const padL = 36, gw = 490;
+            drawScopeGrid(ctx, padL, 42, gw, 230, 10, 2);
+            ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#10b981'; ctx.textAlign = 'left'; ctx.fillText('UART 訊號線實際波形（LSB 先送）：START(0) + ' + bin + ' + STOP(1)', padL, 26);
+            const seq = [0].concat(bin.split('').reverse().map(Number)).concat([1]);
+            ctx.save(); ctx.beginPath();
+            seq.forEach(function (v, i) {
+              const x1 = padL + (i / 10) * gw, x2 = padL + ((i + 1) / 10) * gw, py = v ? 78 : 234;
+              if (i === 0) ctx.moveTo(x1, py); else ctx.lineTo(x1, py); ctx.lineTo(x2, py);
+            });
+            ctx.strokeStyle = '#10b981'; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
+          }
+        } else {
+          const d = state.wcDist, eff = Math.max(8, Math.round(92 * Math.exp(-d / 11))), pOut = (15 * eff) / 100;
+          setMetrics('手機與充電盤距離', d + ' mm', '磁場耦合效率 η', eff + '%', '實際充電功率', pOut.toFixed(1) + ' W');
+          document.getElementById('liveStatusPill').textContent = d <= 6 ? '⚡ 貼近對準：高頻磁波隔空高速充電！' : '⚠ 拿太高了！磁場隨距離大幅衰減！';
+          setCalc([
+            '① 原理：底座交流線圈發射交變磁場 → 手機背面線圈感應出電流（分離式變壓器！）',
+            '② 輸出功率 = 15W × 效率 ' + eff + '% = <strong>' + pOut.toFixed(1) + ' W</strong>'
+          ]);
+          if (cObj) {
+            const { ctx, w, h } = cObj; drawBackdrop(ctx, w, h);
+            const padY = 300, phoneY = padY - 38 - d * 6;
+            // Charging Pad
+            drawRoundRect(ctx, 210, padY, 240, 36, 14); ctx.fillStyle = '#1e293b'; ctx.fill(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.stroke();
+            ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#7dd3fc'; ctx.textAlign = 'center'; ctx.fillText('Qi 無線充電盤 (發射線圈)', 330, padY + 23);
+            // Magnetic waves rising
+            for (let k = 0; k < 3; k++) {
+              const r = 24 + ((state.t * 40 + k * 28) % 80);
+              ctx.beginPath(); ctx.ellipse(330, padY, r * 1.4, r * 0.55, 0, Math.PI, 0);
+              ctx.strokeStyle = 'rgba(56,189,248,' + Math.max(0.05, 0.7 - r / 110) + ')'; ctx.lineWidth = 2.5; ctx.stroke();
+            }
+            // Phone floating at distance d
+            drawRoundRect(ctx, 230, phoneY, 200, 34, 10); ctx.fillStyle = '#0f172a'; ctx.fill(); ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.4; ctx.stroke();
+            ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#34d399'; ctx.fillText('📱 手機接收中：' + pOut.toFixed(1) + ' W', 330, phoneY + 22);
+          }
+          if (sObj) {
+            const { ctx } = sObj; drawRoundRect(ctx, 18, 18, 524, 284, 10); ctx.fillStyle = '#070b12'; ctx.fill();
+            ctx.font = 'bold 14px sans-serif'; ctx.fillStyle = '#38bdf8'; ctx.textAlign = 'left'; ctx.fillText('無線充電距離 vs 傳電效率曲線', 40, 56);
+            ctx.save(); ctx.beginPath();
+            for (let i = 0; i <= 100; i++) {
+              const di = 2 + (i / 100) * 18, ei = 92 * Math.exp(-di / 11);
+              const px = 40 + (i / 100) * 480, py = 264 - (ei / 100) * 185;
+              if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.strokeStyle = '#10b981'; ctx.lineWidth = 3; ctx.stroke();
+            const cx = 40 + ((d - 2) / 18) * 480, cy = 264 - (eff / 100) * 185;
+            ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+          }
+        }
+      }
+
+      function buildControls(u) {
+        const w = document.getElementById('unitControls');
+        if (u === 'nfb') {
+          w.innerHTML =
+            '<button id="a1" class="btn ' + (state.appDryer ? 'amber' : '') + '">吹風機 1200W：' + (state.appDryer ? '開' : '關') + '</button>' +
+            '<button id="a2" class="btn ' + (state.appMicro ? 'rose' : '') + '">微波爐 1100W：' + (state.appMicro ? '開' : '關') + '</button>' +
+            '<button id="a3" class="btn ' + (state.appCooker ? 'emerald' : '') + '">電鍋 800W：' + (state.appCooker ? '開' : '關') + '</button>' +
+            '<button id="a4" class="btn ' + (state.appFan ? 'primary' : '') + '">電風扇 60W：' + (state.appFan ? '開' : '關') + '</button>';
+          document.getElementById('a1').onclick = function () { state.appDryer = !state.appDryer; buildControls('nfb'); };
+          document.getElementById('a2').onclick = function () { state.appMicro = !state.appMicro; buildControls('nfb'); };
+          document.getElementById('a3').onclick = function () { state.appCooker = !state.appCooker; buildControls('nfb'); };
+          document.getElementById('a4').onclick = function () { state.appFan = !state.appFan; buildControls('nfb'); };
+        } else if (u === 'elcb') {
+          w.innerHTML =
+            '<button id="e1" class="btn ' + (state.elcbMode === 'elcb' ? 'primary' : '') + '">1. 漏電斷路器救命</button>' +
+            '<button id="e2" class="btn ' + (state.elcbMode === 'stair' ? 'primary' : '') + '">2. 樓梯雙切開關</button>' +
+            (state.elcbMode === 'elcb'
+              ? '<button id="ef" class="btn ' + (state.elcbFault ? 'rose' : '') + '">' + (state.elcbFault ? '✔ 解除漏電故障' : '⚠ 模擬外殼漏電 (60mA)') + '</button><button id="eg" class="btn ' + (state.elcbGround ? 'emerald' : '') + '">接地線：' + (state.elcbGround ? '已接' : '未接') + '</button>'
+              : '<button id="s1" class="btn amber">撥動 1 樓開關</button><button id="s2" class="btn emerald">撥動 2 樓開關</button>');
+          document.getElementById('e1').onclick = function () { state.elcbMode = 'elcb'; buildControls('elcb'); };
+          document.getElementById('e2').onclick = function () { state.elcbMode = 'stair'; buildControls('elcb'); };
+          if (state.elcbMode === 'elcb') {
+            document.getElementById('ef').onclick = function () { state.elcbFault = !state.elcbFault; buildControls('elcb'); };
+            document.getElementById('eg').onclick = function () { state.elcbGround = !state.elcbGround; buildControls('elcb'); };
+          } else {
+            document.getElementById('s1').onclick = function () { state.stairSw1 ^= 1; };
+            document.getElementById('s2').onclick = function () { state.stairSw2 ^= 1; };
+          }
+        } else if (u === 'audio') {
+          w.innerHTML =
+            '<div class="inset-box px-3 py-1.5 flex items-center gap-2"><span class="muted">取樣率 fs</span><input id="afs" type="range" min="4" max="44" step="2" value="' + state.adcSamples + '" class="clean-slider w-28" /><span id="afsv" class="mono font-bold w-12">' + state.adcSamples + 'kHz</span></div>' +
+            '<div class="inset-box px-3 py-1.5 flex items-center gap-2"><span class="muted">位元深度 n</span><input id="ab" type="range" min="2" max="6" step="1" value="' + state.adcBits + '" class="clean-slider w-24" /><span id="abv" class="mono font-bold w-12">' + state.adcBits + ' bit</span></div>';
+          document.getElementById('afs').oninput = function (e) { state.adcSamples = +e.target.value; document.getElementById('afsv').textContent = state.adcSamples + 'kHz'; };
+          document.getElementById('ab').oninput = function (e) { state.adcBits = +e.target.value; document.getElementById('abv').textContent = state.adcBits + ' bit'; };
+        } else if (u === 'rgb') {
+          w.innerHTML =
+            '<div class="inset-box px-3 py-1.5 flex items-center gap-2"><span class="text-rose-600 font-bold">R</span><input id="rR" type="range" min="0" max="255" value="' + state.rgbR + '" class="clean-slider w-24" /><span id="rRv" class="mono w-8">' + state.rgbR + '</span></div>' +
+            '<div class="inset-box px-3 py-1.5 flex items-center gap-2"><span class="text-emerald-600 font-bold">G</span><input id="rG" type="range" min="0" max="255" value="' + state.rgbG + '" class="clean-slider w-24" /><span id="rGv" class="mono w-8">' + state.rgbG + '</span></div>' +
+            '<div class="inset-box px-3 py-1.5 flex items-center gap-2"><span class="text-blue-600 font-bold">B</span><input id="rB" type="range" min="0" max="255" value="' + state.rgbB + '" class="clean-slider w-24" /><span id="rBv" class="mono w-8">' + state.rgbB + '</span></div>' +
+            '<button id="rW" class="btn">純白</button><button id="rY" class="btn">黃色</button>';
+          document.getElementById('rR').oninput = function (e) { state.rgbR = +e.target.value; document.getElementById('rRv').textContent = state.rgbR; };
+          document.getElementById('rG').oninput = function (e) { state.rgbG = +e.target.value; document.getElementById('rGv').textContent = state.rgbG; };
+          document.getElementById('rB').oninput = function (e) { state.rgbB = +e.target.value; document.getElementById('rBv').textContent = state.rgbB; };
+          document.getElementById('rW').onclick = function () { state.rgbR = 255; state.rgbG = 255; state.rgbB = 255; buildControls('rgb'); };
+          document.getElementById('rY').onclick = function () { state.rgbR = 255; state.rgbG = 220; state.rgbB = 0; buildControls('rgb'); };
+        } else if (u === 'comm') {
+          w.innerHTML =
+            '<button id="cm1" class="btn ' + (state.commMode === 'fiber' ? 'primary' : '') + '">1. 光纖全反射</button>' +
+            '<button id="cm2" class="btn ' + (state.commMode === 'amfm' ? 'primary' : '') + '">2. AM / FM 廣播</button>' +
+            (state.commMode === 'fiber'
+              ? '<div class="inset-box px-3 py-1.5 flex items-center gap-2"><span class="muted">入射角 θ</span><input id="fa" type="range" min="25" max="75" value="' + state.fiberAng + '" class="clean-slider w-32" /><span id="fav" class="mono font-bold w-10">' + state.fiberAng + '°</span></div>'
+              : '<button id="mAM" class="btn ' + (state.modType === 'AM' ? 'amber' : '') + '">AM 調幅</button><button id="mFM" class="btn ' + (state.modType === 'FM' ? 'emerald' : '') + '">FM 調頻</button>');
+          document.getElementById('cm1').onclick = function () { state.commMode = 'fiber'; buildControls('comm'); };
+          document.getElementById('cm2').onclick = function () { state.commMode = 'amfm'; buildControls('comm'); };
+          if (state.commMode === 'fiber') document.getElementById('fa').oninput = function (e) { state.fiberAng = +e.target.value; document.getElementById('fav').textContent = state.fiberAng + '°'; };
+          else { document.getElementById('mAM').onclick = function () { state.modType = 'AM'; buildControls('comm'); }; document.getElementById('mFM').onclick = function () { state.modType = 'FM'; buildControls('comm'); }; }
+        } else if (u === 'uart') {
+          w.innerHTML =
+            '<button id="u1" class="btn ' + (state.uartMode === 'uart' ? 'primary' : '') + '">1. UART 晶片傳字</button>' +
+            '<button id="u2" class="btn ' + (state.uartMode === 'wireless' ? 'primary' : '') + '">2. 手機無線充電</button>' +
+            (state.uartMode === 'uart'
+              ? ['A', 'H', 'I', '7'].map(function (ch) { return '<button class="btn uc ' + (state.uartChar === ch ? 'amber' : '') + '" data-c="' + ch + '">送 \'' + ch + '\'</button>'; }).join('')
+              : '<div class="inset-box px-3 py-1.5 flex items-center gap-2"><span class="muted">手機高度</span><input id="wd" type="range" min="2" max="20" value="' + state.wcDist + '" class="clean-slider w-28" /><span id="wdv" class="mono font-bold w-12">' + state.wcDist + ' mm</span></div>');
+          document.getElementById('u1').onclick = function () { state.uartMode = 'uart'; buildControls('uart'); };
+          document.getElementById('u2').onclick = function () { state.uartMode = 'wireless'; buildControls('uart'); };
+          if (state.uartMode === 'uart') w.querySelectorAll('.uc').forEach(function (b) { b.onclick = function () { state.uartChar = b.getAttribute('data-c'); buildControls('uart'); }; });
+          else document.getElementById('wd').oninput = function (e) { state.wcDist = +e.target.value; document.getElementById('wdv').textContent = state.wcDist + ' mm'; };
+        }
+      }
+
+      function selectUnit(u) {
+        if (!META[u]) u = 'nfb'; state.unit = u;
+        document.querySelectorAll('.u-nav').forEach(function (b) { b.classList.toggle('primary', b.getAttribute('data-unit') === u); });
+        const m = META[u];
+        document.getElementById('unitCatBadge').textContent = m.cat; document.getElementById('unitFormulaTag').textContent = m.formula;
+        document.getElementById('unitTitle').textContent = m.title; document.getElementById('kidAnalogy').textContent = m.analogy;
+        document.getElementById('animTitle').textContent = m.animTitle; document.getElementById('scopeTitle').textContent = m.scopeTitle;
+        document.getElementById('scopeTag').textContent = m.scopeTag;
+        buildControls(u); render();
+      }
+      function render() {
+        if (state.unit === 'nfb') renderNfb();
+        else if (state.unit === 'elcb') renderElcb();
+        else if (state.unit === 'audio') renderAudio();
+        else if (state.unit === 'rgb') renderRgb();
+        else if (state.unit === 'comm') renderComm();
+        else if (state.unit === 'uart') renderUart();
+      }
+      function loop(ts) {
+        if (!state.lastTs) state.lastTs = ts;
+        const dt = Math.min(0.05, (ts - state.lastTs) / 1000); state.lastTs = ts;
+        if (state.playing) state.t += dt * state.speed * 1.4;
+        render(); requestAnimationFrame(loop);
+      }
+
+      document.getElementById('playPauseBtn').onclick = function () { state.playing = !state.playing; document.getElementById('playIcon').textContent = state.playing ? '⏸' : '▶'; document.getElementById('playText').textContent = state.playing ? '暫停' : '播放'; };
+      document.getElementById('speedSlider').oninput = function (e) { state.speed = +e.target.value; document.getElementById('speedReadout').textContent = state.speed.toFixed(2) + 'x'; };
+      document.getElementById('themeBtn').onclick = function () { state.darkMode = !state.darkMode; document.getElementById('appRoot').classList.toggle('dark-mode', state.darkMode); this.textContent = state.darkMode ? '☀ 淺色' : '🌙 深色'; };
+      document.querySelectorAll('.u-nav').forEach(function (b) { b.onclick = function () { selectUnit(b.getAttribute('data-unit')); }; });
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('embed') === '1') document.body.classList.add('embed-mode');
+      if (params.get('theme') === 'dark') { state.darkMode = true; document.getElementById('appRoot').classList.add('dark-mode'); }
+      window.addEventListener('message', function (ev) {
+        if (!ev.data || typeof ev.data !== 'object') return;
+        if (ev.data.type === 'selectUnit' && ev.data.unit) selectUnit(ev.data.unit);
+        else if (ev.data.type === 'setTheme') { state.darkMode = !!ev.data.dark; document.getElementById('appRoot').classList.toggle('dark-mode', state.darkMode); }
+      });
+      window.addEventListener('resize', render);
+      selectUnit(params.get('unit') || 'nfb');
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

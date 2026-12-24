@@ -301,14 +301,14 @@
         </div>
         <div>
           <div class="brand-title">電子工程互動課程平台</div>
-          <div id="progressText" class="brand-sub">共 13 個互動單元・持續擴充</div>
+          <div id="progressText" class="brand-sub">共 38 個互動單元・9 大模組</div>
         </div>
       </div>
 
       <div id="curriculumList" class="sidebar-scroll"></div>
 
       <div class="sidebar-footer">
-        所有課程已整合為單一架構，後續新增單元（如變壓器、Buck/Boost、數位邏輯）將直接掛入課綱。
+        9 大模組・38 個立體互動單元，內建「一句話秒懂」與即時動態公式算式步驟。
       </div>
     </aside>
 
@@ -319,7 +319,7 @@
           <button id="menuBtn" class="nav-btn menu-toggle">☰ 課綱</button>
           <div class="crumb">
             <span id="crumbModule" class="crumb-badge">模組 01</span>
-            <span id="crumbTitle">01｜交流發電機 (AC)</span>
+            <span id="crumbTitle">01｜歐姆定律與串並聯</span>
           </div>
         </div>
 
@@ -341,8 +341,7 @@
       'use strict';
 
       // =====================================================================
-      // MODULAR CURRICULUM REGISTRY
-      // Add any future course module/lesson right here!
+      // MODULAR CURRICULUM REGISTRY (9 Modules, 38 Interactive Lessons)
       // =====================================================================
       const CURRICULUM = [
         {
@@ -403,11 +402,47 @@
         },
         {
           id: 'mod6',
-          title: '模組 06｜必考總整理與講義',
+          title: '模組 06｜數位電腦、快充與感測器',
           colorClass: 'mod-emerald',
           lessons: [
-            { id: '22', name: '電機分類表與左右手定則', desc: '高中物理＆電工機械必考口訣公式', file: 'electrical_machines_lab.html', kind: 'unit', target: 'summary' },
-            { id: '23', name: '電力電子能量鏈與選型表', desc: '完整系統架構＋Si/IGBT/SiC 選型', file: 'power_electronics_lab.html', kind: 'tab', target: 'tab6' }
+            { id: '22', name: '二進位加法器（電腦算數）', desc: 'XOR/AND 半加與全加・1+1=10₂', file: 'digital_power_lab.html', kind: 'unit', target: 'adder' },
+            { id: '23', name: '七段顯示器與記憶位元', desc: '8-4-2-1 權重解碼・D 正反器記憶', file: 'digital_power_lab.html', kind: 'unit', target: 'seg7' },
+            { id: '24', name: '手機快充 Buck / Boost', desc: 'PWM 升降壓公式・D·Vin 即時算', file: 'digital_power_lab.html', kind: 'unit', target: 'dcdc' },
+            { id: '25', name: '續流二極體與電感火花', desc: '斷電瞬間高壓突波・保護晶片實驗', file: 'digital_power_lab.html', kind: 'unit', target: 'flyback' },
+            { id: '26', name: '光敏夜燈與超音波測距', desc: '分壓公式自動開燈・聲波回彈算距離', file: 'digital_power_lab.html', kind: 'unit', target: 'sensors' }
+          ]
+        },
+        {
+          id: 'mod7',
+          title: '模組 07｜家用安全配電與影音通訊',
+          colorClass: 'mod-rose',
+          lessons: [
+            { id: '27', name: '家庭跳電與無熔絲開關', desc: '台灣 110V/20A 電流累加・過載跳脫', file: 'home_media_comm_lab.html', kind: 'unit', target: 'nfb' },
+            { id: '28', name: '漏電保護、接地與雙切', desc: 'ELCB 30mA 救命・樓梯雙切開關', file: 'home_media_comm_lab.html', kind: 'unit', target: 'elcb' },
+            { id: '29', name: '麥克風喇叭與 ADC 取樣', desc: '聲波變數位 0/1・取樣率與位元率', file: 'home_media_comm_lab.html', kind: 'unit', target: 'audio' },
+            { id: '30', name: 'RGB 全彩螢幕混光', desc: '3D 子像素放大・1,677 萬色 HEX', file: 'home_media_comm_lab.html', kind: 'unit', target: 'rgb' },
+            { id: '31', name: 'AM/FM 與光纖全反射', desc: '臨界角 θc 計算・無線電調變波', file: 'home_media_comm_lab.html', kind: 'unit', target: 'comm' },
+            { id: '32', name: 'UART 序列與 Qi 無線充電', desc: '8-bit ASCII 波形・磁耦合感應充電', file: 'home_media_comm_lab.html', kind: 'unit', target: 'uart' }
+          ]
+        },
+        {
+          id: 'mod8',
+          title: '模組 08｜台灣半導體、PID 與測驗',
+          colorClass: 'mod-blue',
+          lessons: [
+            { id: '33', name: 'LED 發光 vs 太陽能板', desc: '光子能量 E=hc/λ・太陽能轉換效率', file: 'semi_control_quiz_lab.html', kind: 'unit', target: 'led_solar' },
+            { id: '34', name: '從沙子到晶片：微影製程', desc: 'EUV 13.5nm 5 步驟・奈米尺度比較', file: 'semi_control_quiz_lab.html', kind: 'unit', target: 'fab' },
+            { id: '35', name: 'PID 無人機自動控制', desc: 'Kp/Ki/Kd 調參・陣風干擾懸停曲線', file: 'semi_control_quiz_lab.html', kind: 'unit', target: 'pid' },
+            { id: '36', name: '全平台綜合闖關測驗', desc: '10 題精選實戰・即時公式算式詳解', file: 'semi_control_quiz_lab.html', kind: 'unit', target: 'quiz' }
+          ]
+        },
+        {
+          id: 'mod9',
+          title: '模組 09｜必考總整理與講義',
+          colorClass: 'mod-amber',
+          lessons: [
+            { id: '37', name: '電機分類表與左右手定則', desc: '高中物理＆電工機械必考口訣公式', file: 'electrical_machines_lab.html', kind: 'unit', target: 'summary' },
+            { id: '38', name: '電力電子能量鏈與選型表', desc: '完整系統架構＋Si/IGBT/SiC 選型', file: 'power_electronics_lab.html', kind: 'tab', target: 'tab6' }
           ]
         }
       ];

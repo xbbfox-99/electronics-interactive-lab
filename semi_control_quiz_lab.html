@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台灣半導體、自動控制與綜合測驗互動實驗室</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='2.2'%3E%3Crect width='24' height='24' rx='6' fill='%23eff6ff' stroke='none'/%3E%3Crect x='6' y='6' width='12' height='12' rx='2'/%3E%3Cpath d='M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; -webkit-font-smoothing: antialiased; }
+    .app-root {
+      --bg-page: #f5f7fb; --bg-header: rgba(255,255,255,0.92); --bg-card: #ffffff; --bg-inset: #f8fafc;
+      --bg-canvas: linear-gradient(180deg, #fafcff 0%, #eef2f8 100%); --bg-scope: #0b1120;
+      --border-soft: #e2e8f0; --border-strong: #cbd5e1; --text-main: #0f172a; --text-sub: #475569; --text-muted: #64748b; --pill-bg: #f1f5f9;
+      --shadow-card: 0 1px 2px rgba(15,23,42,0.04), 0 10px 28px rgba(15,23,42,0.06);
+      min-height: 100vh; background: var(--bg-page); color: var(--text-main);
+    }
+    .app-root.dark-mode {
+      --bg-page: #0b0e14; --bg-header: rgba(15,19,28,0.92); --bg-card: #131823; --bg-inset: #0e121b;
+      --bg-canvas: radial-gradient(circle at 50% 35%, #161f32 0%, #0b0f18 100%); --bg-scope: #070b12;
+      --border-soft: rgba(255,255,255,0.08); --border-strong: rgba(255,255,255,0.16); --text-main: #f1f5f9; --text-sub: #cbd5e1; --text-muted: #94a3b8; --pill-bg: #1c2333;
+      --shadow-card: 0 14px 36px rgba(0,0,0,0.38);
+    }
+    .top-bar { background: var(--bg-header); border-bottom: 1px solid var(--border-soft); backdrop-filter: blur(12px); }
+    .card { background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 16px; box-shadow: var(--shadow-card); }
+    .inset-box { background: var(--bg-inset); border: 1px solid var(--border-soft); border-radius: 12px; }
+    .canvas-box { background: var(--bg-canvas); border: 1px solid var(--border-soft); border-radius: 12px; overflow: hidden; }
+    .scope-box { background: var(--bg-scope); border: 1px solid var(--border-soft); border-radius: 12px; overflow: hidden; }
+    .kid-callout { background: linear-gradient(135deg, rgba(37,99,235,0.08) 0%, rgba(16,185,129,0.08) 100%); border: 1px solid rgba(37,99,235,0.22); border-radius: 12px; padding: 10px 14px; }
+    .calc-box { background: rgba(245,158,11,0.07); border: 1px solid rgba(245,158,11,0.28); border-radius: 12px; padding: 12px 14px; }
+    .app-root.dark-mode .calc-box { background: rgba(245,158,11,0.10); border-color: rgba(245,158,11,0.32); }
+    .btn { background: var(--pill-bg); border: 1px solid var(--border-soft); color: var(--text-main); border-radius: 9px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: all 0.14s ease; }
+    .btn:hover { opacity: 0.92; }
+    .btn.primary { background: #2563eb; border-color: #2563eb; color: #ffffff; }
+    .btn.amber { background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.45); color: #b45309; }
+    .app-root.dark-mode .btn.amber { color: #fcd34d; }
+    .btn.emerald { background: rgba(16,185,129,0.15); border-color: rgba(16,185,129,0.45); color: #047857; }
+    .app-root.dark-mode .btn.emerald { color: #6ee7b7; }
+    .btn.rose { background: rgba(225,29,72,0.15); border-color: rgba(225,29,72,0.45); color: #be123c; }
+    .app-root.dark-mode .btn.rose { color: #fda4af; }
+    .mono { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+    .muted { color: var(--text-muted); } .subtext { color: var(--text-sub); }
+    input[type="range"].clean-slider { -webkit-appearance: none; appearance: none; height: 5px; border-radius: 999px; background: var(--border-strong); outline: none; cursor: pointer; }
+    input[type="range"].clean-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 15px; height: 15px; border-radius: 50%; background: #2563eb; border: 2px solid #fff; cursor: pointer; }
+    .stage-anim { width: 100%; aspect-ratio: 16 / 10.6; min-height: 300px; }
+    .stage-scope { width: 100%; aspect-ratio: 16 / 9.2; min-height: 255px; }
+    canvas { display: block; width: 100%; height: 100%; }
+    .quiz-opt { width: 100%; text-align: left; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--border-soft); background: var(--bg-inset); color: var(--text-main); font-size: 13.5px; font-weight: 600; cursor: pointer; transition: all 0.14s ease; }
+    .quiz-opt:hover:not(:disabled) { border-color: #2563eb; background: rgba(37,99,235,0.06); }
+    .quiz-opt.correct { border-color: #10b981; background: rgba(16,185,129,0.14); color: #047857; }
+    .app-root.dark-mode .quiz-opt.correct { color: #6ee7b7; }
+    .quiz-opt.wrong { border-color: #e11d48; background: rgba(225,29,72,0.14); color: #be123c; }
+    .app-root.dark-mode .quiz-opt.wrong { color: #fda4af; }
+    body.embed-mode .standalone-only { display: none !important; }
+    body.embed-mode .top-bar > div { justify-content: flex-end; padding-top: 8px; padding-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <div id="appRoot" class="app-root flex flex-col">
+    <header class="top-bar sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="standalone-only flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold">🔬</div>
+          <div><h1 class="text-sm font-bold leading-tight">台灣半導體、PID 控制與闖關測驗實驗室</h1></div>
+        </div>
+        <div id="simTopControls" class="flex flex-wrap items-center gap-2">
+          <button id="playPauseBtn" class="btn primary flex items-center gap-1.5"><span id="playIcon">⏸</span><span id="playText">暫停</span></button>
+          <div class="inset-box px-2.5 py-1 flex items-center gap-2">
+            <span class="text-xs muted">速度</span>
+            <input id="speedSlider" type="range" min="0.1" max="2.0" step="0.05" value="0.65" class="clean-slider w-16 sm:w-24" />
+            <span id="speedReadout" class="mono text-xs font-semibold w-9 text-right">0.65x</span>
+          </div>
+          <button id="themeBtn" class="btn standalone-only">🌙 深色</button>
+        </div>
+      </div>
+      <nav class="standalone-only max-w-7xl mx-auto px-4 sm:px-6 pb-2.5 flex items-center gap-1.5 overflow-x-auto whitespace-nowrap">
+        <button class="btn u-nav primary" data-unit="led_solar">01｜LED 發光 vs 太陽能板</button>
+        <button class="btn u-nav" data-unit="fab">02｜從沙子到晶片（微影製程）</button>
+        <button class="btn u-nav" data-unit="pid">03｜PID 無人機自動控制</button>
+        <button class="btn u-nav" data-unit="quiz">04｜全平台綜合闖關測驗</button>
+      </nav>
+    </header>
+
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 flex-1 space-y-4">
+      <div class="card p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="unitCatBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">台灣半導體</span>
+          <span id="unitFormulaTag" class="mono text-xs muted">E = hc / λ</span>
+        </div>
+        <h2 id="unitTitle" class="text-lg sm:text-xl font-bold tracking-tight">01｜LED 發光 vs 太陽能板（光電轉換）</h2>
+        <div class="kid-callout flex items-start gap-2.5">
+          <span class="text-base leading-none mt-0.5">💡</span>
+          <div class="text-xs sm:text-sm leading-relaxed"><span class="font-bold text-blue-700 dark:text-sky-300">一句話秒懂：</span><span id="kidAnalogy" class="font-medium"></span></div>
+        </div>
+        <div id="unitControls" class="pt-2.5 border-t border-[var(--border-soft)] flex flex-wrap items-center gap-2.5 text-xs"></div>
+      </div>
+
+      <!-- Dual Canvas Grid (for led_solar, fab, pid) -->
+      <div id="simGrid" class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+        <div class="xl:col-span-7 card p-4 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="animTitle" class="text-xs font-bold subtext">3D 立體互動模擬</span>
+            <span id="liveStatusPill" class="mono text-xs px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold whitespace-nowrap">LIVE</span>
+          </div>
+          <div class="canvas-box stage-anim"><canvas id="mainCanvas"></canvas></div>
+          <div class="grid grid-cols-3 gap-2.5 text-xs">
+            <div class="inset-box px-3 py-2"><div id="m1Label" class="muted">—</div><div id="m1Val" class="mono text-sm font-bold mt-0.5">—</div></div>
+            <div class="inset-box px-3 py-2"><div id="m2Label" class="muted">—</div><div id="m2Val" class="mono text-sm font-bold mt-0.5 text-emerald-600">—</div></div>
+            <div class="inset-box px-3 py-2"><div id="m3Label" class="muted">—</div><div id="m3Val" class="mono text-sm font-bold mt-0.5 text-blue-600 whitespace-nowrap">—</div></div>
+          </div>
+        </div>
+
+        <div class="xl:col-span-5 card p-4 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="scopeTitle" class="text-xs font-bold subtext">即時儀表與波形</span>
+            <span id="scopeTag" class="mono text-xs muted whitespace-nowrap">LIVE</span>
+          </div>
+          <div class="scope-box stage-scope"><canvas id="scopeCanvas"></canvas></div>
+          <div class="calc-box space-y-1.5 text-xs leading-relaxed">
+            <div class="font-bold text-amber-700 dark:text-amber-300">📐 公式與即時算式步驟（拖動滑桿同步算給你看）</div>
+            <div id="calcSteps" class="mono text-xs space-y-1"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Quiz Panel (for quiz) -->
+      <div id="quizPanel" class="hidden space-y-4">
+        <div class="card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span id="quizProgressBadge" class="mono text-xs font-bold px-2.5 py-1 rounded-full bg-blue-100 text-blue-700">第 1 / 10 題</span>
+              <span id="quizTopicBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">模組 01｜歐姆定律</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span id="quizScoreText" class="mono text-sm font-bold text-emerald-600">得分：0 / 10</span>
+              <button id="quizRestartBtn" class="btn">🔄 重新挑戰</button>
+            </div>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+            <div id="quizBar" class="h-full bg-blue-600 transition-all duration-300" style="width: 10%;"></div>
+          </div>
+
+          <div id="quizQuestionBox" class="space-y-4">
+            <h3 id="quizQuestionText" class="text-base sm:text-lg font-bold leading-relaxed"></h3>
+            <div id="quizOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+            <div id="quizFeedback" class="hidden calc-box space-y-2 text-xs sm:text-sm leading-relaxed"></div>
+            <div class="flex items-center justify-between pt-2">
+              <button id="quizPrevBtn" class="btn">← 上一題</button>
+              <button id="quizNextBtn" class="btn primary">下一題 →</button>
+            </div>
+          </div>
+
+          <div id="quizSummaryBox" class="hidden text-center py-6 space-y-4">
+            <div id="quizMedal" class="text-5xl">🏆</div>
+            <h3 id="quizFinalTitle" class="text-xl font-bold">測驗完成！</h3>
+            <p id="quizFinalSub" class="text-sm subtext max-w-lg mx-auto"></p>
+            <div class="flex justify-center gap-2.5 pt-2">
+              <button id="quizReviewBtn" class="btn">📖 回看所有題目</button>
+              <button id="quizRetryBtn" class="btn primary">🔄 再考一次</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const appRoot = document.getElementById('appRoot');
+    const mainCanvas = document.getElementById('mainCanvas');
+    const scopeCanvas = document.getElementById('scopeCanvas');
+    const mCtx = mainCanvas.getContext('2d');
+    const sCtx = scopeCanvas.getContext('2d');
+
+    const params = new URLSearchParams(window.location.search);
+    const IS_EMBED = params.get('embed') === '1';
+    if (IS_EMBED) document.body.classList.add('embed-mode');
+
+    const LED_COLORS = [
+      { name: '紅光 Red', wl: 650, hex: '#ef4444', glow: 'rgba(239,68,68,0.55)', mat: 'GaAsP' },
+      { name: '黃光 Yellow', wl: 590, hex: '#f59e0b', glow: 'rgba(245,158,11,0.55)', mat: 'GaAsP' },
+      { name: '綠光 Green', wl: 530, hex: '#22c55e', glow: 'rgba(34,197,94,0.55)', mat: 'InGaN' },
+      { name: '藍光 Blue', wl: 460, hex: '#3b82f6', glow: 'rgba(59,130,246,0.55)', mat: 'GaN (諾貝爾獎)' },
+      { name: '紫光 Violet', wl: 405, hex: '#a855f7', glow: 'rgba(168,85,247,0.55)', mat: 'InGaN' }
+    ];
+
+    const FAB_STEPS = [
+      { id: 0, name: '1. 矽晶圓切片', short: '沙子提純 → 晶圓', desc: '把石英砂 (SiO₂) 提純成 99.9999999% 超純單晶矽，切成比鏡子還平的 12 吋圓片。' },
+      { id: 1, name: '2. 塗佈光阻', short: '像塗感光膠水', desc: '在矽晶圓表面滴上液態「光阻 (Photoresist)」，高速旋轉甩成均勻的超薄感光層。' },
+      { id: 2, name: '3. EUV 微影曝光', short: '13.5nm 奈米投影', desc: '台積電最核心！用波長僅 13.5nm 的極紫外光穿過光罩 (Mask)，把上百億條電路縮小投影到光阻上。' },
+      { id: 3, name: '4. 電漿蝕刻', short: '挖出奈米溝槽', desc: '洗掉被照過的光阻，用高能電漿離子把沒保護到的矽刻出超精細的 3D 溝槽。' },
+      { id: 4, name: '5. 離子佈植與金屬導線', short: '變成電晶體大軍', desc: '打入磷/硼離子形成 N/P 半導體，再鋪上多層銅導線連接，最後切割成一顆顆手機晶片！' }
+    ];
+
+    const FAB_NODES = [180, 28, 7, 3, 2];
+
+    const QUIZ_BANK = [
+      {
+        topic: '模組 01｜歐姆定律',
+        q: '一個 12V 電池接上 4Ω 的電阻，請問流過電阻的電流是多少安培 (A)？消耗功率又是幾瓦 (W)？',
+        opts: ['2 A，24 W', '3 A，36 W', '4 A，48 W', '0.33 A，4 W'],
+        ans: 1,
+        calc: '歐姆定律：I = V ÷ R = 12V ÷ 4Ω = 3 A。\n電功率：P = V × I = 12V × 3A = 36 W。'
+      },
+      {
+        topic: '模組 02｜二極體整流',
+        q: '手機充電器裡面用「四顆二極體」組成橋式整流器，主要目的是把牆壁插座的 110V 交流電變成什麼？',
+        opts: ['更高的交流電壓', '單向流動的脈動直流電', '三相感應旋轉磁場', '完全零電壓的開路'],
+        ans: 1,
+        calc: '二極體具單向導通性（像單向閥），橋式整流會把交流電的負半週「翻成正的」，再配合電容濾波變成平穩直流電。'
+      },
+      {
+        topic: '模組 03｜變壓器公式',
+        q: '理想變壓器一次側線圈有 100 匝、輸入 110V；二次側有 20 匝，請問二次側輸出電壓是多少？',
+        opts: ['550 V（升壓）', '22 V（降壓）', '11 V（降壓）', '220 V（升壓）'],
+        ans: 1,
+        calc: '變壓器匝數比公式：V₂ / V₁ = N₂ / N₁。\nV₂ = 110V × (20 ÷ 100) = 22 V（屬於降壓變壓器）。'
+      },
+      {
+        topic: '模組 04｜交流同步轉速',
+        q: '台灣市電頻率 f = 60 Hz，若有一台 4 極 (P = 4) 的交流感應馬達，其旋轉磁場同步轉速 Ns 是多少 RPM？',
+        opts: ['900 RPM', '1200 RPM', '1800 RPM', '3600 RPM'],
+        ans: 2,
+        calc: '同步轉速公式：Ns = (120 × f) ÷ P。\nNs = (120 × 60) ÷ 4 = 7200 ÷ 4 = 1800 RPM。'
+      },
+      {
+        topic: '模組 06｜二進位半加器',
+        q: '在電腦的半加器 (Half Adder) 中，計算二進位 1 + 1 時，本位和 (Sum) 與進位 (Carry) 分別是多少？',
+        opts: ['Sum = 1, Carry = 1', 'Sum = 0, Carry = 1（即 10₂）', 'Sum = 1, Carry = 0', 'Sum = 0, Carry = 0'],
+        ans: 1,
+        calc: 'Sum = A XOR B = 1 ⊕ 1 = 0；Carry = A AND B = 1 · 1 = 1。\n合起來就是二進位的 10₂（等於十進位的 2）。'
+      },
+      {
+        topic: '模組 06｜手機快充降壓 Buck',
+        q: '一個 Buck 降壓轉換器輸入 Vin = 20V，若開關工作週期 D = 25% (0.25)，理想輸出電壓 Vout 是多少？',
+        opts: ['5 V', '10 V', '15 V', '80 V'],
+        ans: 0,
+        calc: 'Buck 降壓公式：Vout = D × Vin。\nVout = 0.25 × 20V = 5.0 V（正是 USB 標準 5V！）。'
+      },
+      {
+        topic: '模組 07｜台灣家庭 110V 跳電',
+        q: '台灣 110V 插座的無熔絲開關 (NFB) 上限是 20A。同時開啟吹風機 (1400W) 與微波爐 (1100W)，會發生什麼事？',
+        opts: ['總電流約 11A，非常安全', '總電流約 22.7A > 20A，NFB 會跳電保護！', '總電流剛好 20A，不會跳電', '吹風機與微波爐會自動降成 55V'],
+        ans: 1,
+        calc: '總功率 P = 1400W + 1100W = 2500W。\n總電流 I = P ÷ V = 2500W ÷ 110V ≈ 22.73 A > 20A，超過上限立刻跳脫保護電線不起火！'
+      },
+      {
+        topic: '模組 07｜光纖全反射',
+        q: '網路光纖能把光訊號傳送數十公里不外洩，靠的是「全反射」，這要求光線從纖核 (n₁) 射向包層 (n₂) 時滿足什麼條件？',
+        opts: ['n₁ < n₂ 且入射角小於臨界角', 'n₁ > n₂ 且入射角大於臨界角 θc', '兩邊折射率完全相等 (n₁ = n₂)', '只能使用紅色雷射光'],
+        ans: 1,
+        calc: '全反射條件：光從「密介質 (n₁ 大)」射向「疏介質 (n₂ 小)」，且入射角 θ > θc = arcsin(n₂ / n₁)。'
+      },
+      {
+        topic: '模組 08｜LED 光子能量',
+        q: '藍光 LED（波長 λ ≈ 460 nm）與紅光 LED（波長 λ ≈ 650 nm）相比，哪一顆需要較高的導通電壓 Vf？',
+        opts: ['紅光需要較高電壓，因為波長較長', '藍光需要較高電壓，因為波長越短、光子能量 E = hc/λ 越大', '兩者永遠都是 0.7V', '顏色跟電壓毫無關係'],
+        ans: 1,
+        calc: '光子能量 E(eV) ≈ 1240 ÷ λ(nm)。\n藍光：1240 ÷ 460 ≈ 2.70 eV（需約 2.7~3.2V）；紅光：1240 ÷ 650 ≈ 1.91 eV（僅需約 1.9V）。'
+      },
+      {
+        topic: '模組 08｜PID 自動控制',
+        q: '無人機使用 PID 控制器維持高度時，如果機身衝過頭一直上下劇烈震盪，最應該增加哪一項參數來「提早煞車」？',
+        opts: ['大幅增加 Kp（比例）', '增加 Kd（微分阻尼項）', '把目標高度歸零', '拔掉馬達電源'],
+        ans: 1,
+        calc: 'PID 中，Kd × (de/dt) 看的是「誤差變化速度」：當無人機快速衝向目標時，D 項會產生反向煞車力道，有效抑制過衝與震盪！'
+      }
+    ];
+
+    const state = {
+      unit: 'led_solar',
+      dark: false,
+      running: true,
+      speed: 0.65,
+      t: 0,
+      // led_solar
+      optoMode: 'led', // 'led' | 'solar'
+      ledIdx: 3, // blue
+      ledCurr: 20, // mA
+      solarSun: 800, // W/m2
+      solarEff: 22, // %
+      solarArea: 200, // cm2
+      // fab
+      fabStep: 2, // 0..4
+      fabNodeIdx: 3, // 3nm
+      // pid
+      pidTarget: 60,
+      pidKp: 2.2,
+      pidKi: 0.45,
+      pidKd: 1.3,
+      pidY: 12,
+      pidV: 0,
+      pidIntegral: 0,
+      pidPrevErr: 48,
+      pidLastP: 0,
+      pidLastI: 0,
+      pidLastD: 0,
+      pidLastU: 0,
+      pidHist: [],
+      pidWind: 0,
+      // quiz
+      quizIdx: 0,
+      quizAnswers: Array(QUIZ_BANK.length).fill(null),
+      quizDone: false
+    };
+
+    const UNITS = {
+      led_solar: {
+        cat: '光電半導體', badgeCls: 'bg-indigo-100 text-indigo-700', formula: 'E = hc / λ  |  P = η · G · A',
+        title: '01｜LED 發光 vs 太陽能板（吃電吐光 vs 吃光吐電）',
+        analogy: 'LED 跟太陽能板根本是「雙胞胎逆向兄弟」！LED 是吃電進去、把電子推下樓梯放出彩色光子；太陽能板則是被太陽光子撞擊、把電子撞上樓梯變成電！',
+        animTitle: '3D 光電元件微觀模擬（LED / 太陽能板切換）',
+        scopeTitle: '光譜能量 / I-V 特性曲線'
+      },
+      fab: {
+        cat: '台灣護國神山', badgeCls: 'bg-cyan-100 text-cyan-700', formula: 'CD = k₁ · λ / NA  (EUV λ = 13.5 nm)',
+        title: '02｜從沙子到晶片：台積電微影製程 5 步驟',
+        analogy: '做晶片就像「奈米級的沖洗照片」：把沙子煉成超純矽晶圓，塗上感光膠水，用極細的 EUV 紫外光把數百億條電路縮小印上去，再刻出立體迷宮！',
+        animTitle: '3D 晶圓微影製程剖面動畫',
+        scopeTitle: '奈米尺度大對決（一根頭髮有多粗？）'
+      },
+      pid: {
+        cat: '自動控制核心', badgeCls: 'bg-emerald-100 text-emerald-700', formula: 'u(t) = Kp·e + Ki·∫e dt + Kd·(de/dt)',
+        title: '03｜PID 自動控制：讓無人機穩穩懸停半空',
+        analogy: 'PID 就像一個超聰明的飛手：P 看「現在差多遠」趕快催油門，I 記得「剛剛一直飛不夠高」幫忙補力，D 看到「快撞到目標了」趕快提早煞車！',
+        animTitle: '3D 無人機懸停物理模擬（可點陣風干擾）',
+        scopeTitle: '即時高度追蹤曲線（目標 vs 實際）'
+      },
+      quiz: {
+        cat: '終極挑戰', badgeCls: 'bg-amber-100 text-amber-800', formula: '全 8 大模組核心公式實戰',
+        title: '04｜全平台綜合闖關測驗（10 題＋即時公式詳解）',
+        analogy: '把歐姆定律、變壓器、馬達轉速、手機快充、台灣 110V 跳電、光纖與 PID 全部驗收一次，每題都有完整算式步驟拆解！',
+        animTitle: '', scopeTitle: ''
+      }
+    };
+
+    function applyTheme(dark) {
+      state.dark = !!dark;
+      appRoot.classList.toggle('dark-mode', state.dark);
+      document.getElementById('themeBtn').textContent = state.dark ? '☀️ 淺色' : '🌙 深色';
+    }
+    if (params.get('theme') === 'dark') applyTheme(true);
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function resetPid() {
+      state.pidY = 10; state.pidV = 0; state.pidIntegral = 0;
+      state.pidPrevErr = state.pidTarget - 10; state.pidHist = []; state.pidWind = 0;
+    }
+
+    function buildControls() {
+      const box = document.getElementById('unitControls');
+      const simGrid = document.getElementById('simGrid');
+      const quizPanel = document.getElementById('quizPanel');
+      const topCtrl = document.getElementById('simTopControls');
+
+      if (state.unit === 'quiz') {
+        simGrid.classList.add('hidden');
+        quizPanel.classList.remove('hidden');
+        topCtrl.style.visibility = 'hidden';
+        box.innerHTML = `<span class="subtext">點選答案即可立即看到「📐 公式與解題算式」，支援隨時跳題與重新挑戰。</span>`;
+        renderQuiz();
+        return;
+      }
+
+      simGrid.classList.remove('hidden');
+      quizPanel.classList.add('hidden');
+      topCtrl.style.visibility = 'visible';
+
+      if (state.unit === 'led_solar') {
+        if (state.optoMode === 'led') {
+          box.innerHTML = `
+            <div class="flex items-center gap-1.5">
+              <button class="btn primary" id="modeLed">💡 LED 發光（吃電吐光）</button>
+              <button class="btn" id="modeSolar">☀️ 太陽能板（吃光吐電）</button>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              ${LED_COLORS.map((c, i) => `<button class="btn ${state.ledIdx === i ? 'primary' : ''}" data-led="${i}">${c.name.split(' ')[0]} ${c.wl}nm</button>`).join('')}
+            </div>
+            <div class="inset-box px-2.5 py-1.5 flex items-center gap-2">
+              <span class="muted">電流 I</span>
+              <input id="slLedI" type="range" min="5" max="40" step="1" value="${state.ledCurr}" class="clean-slider w-20" />
+              <span id="lbLedI" class="mono font-bold text-blue-600">${state.ledCurr} mA</span>
+            </div>`;
+          document.getElementById('modeSolar').onclick = () => { state.optoMode = 'solar'; buildControls(); };
+          box.querySelectorAll('[data-led]').forEach(b => b.onclick = () => { state.ledIdx = +b.dataset.led; buildControls(); });
+          document.getElementById('slLedI').oninput = e => { state.ledCurr = +e.target.value; document.getElementById('lbLedI').textContent = state.ledCurr + ' mA'; };
+        } else {
+          box.innerHTML = `
+            <div class="flex items-center gap-1.5">
+              <button class="btn" id="modeLed">💡 LED 發光（吃電吐光）</button>
+              <button class="btn primary" id="modeSolar">☀️ 太陽能板（吃光吐電）</button>
+            </div>
+            <div class="inset-box px-2.5 py-1.5 flex items-center gap-2">
+              <span class="muted">日照 G</span>
+              <input id="slSun" type="range" min="100" max="1000" step="50" value="${state.solarSun}" class="clean-slider w-20" />
+              <span id="lbSun" class="mono font-bold text-amber-600">${state.solarSun} W/m²</span>
+            </div>
+            <div class="inset-box px-2.5 py-1.5 flex items-center gap-2">
+              <span class="muted">轉換效率 η</span>
+              <input id="slEff" type="range" min="10" max="30" step="1" value="${state.solarEff}" class="clean-slider w-16" />
+              <span id="lbEff" class="mono font-bold text-emerald-600">${state.solarEff}%</span>
+            </div>
+            <div class="inset-box px-2.5 py-1.5 flex items-center gap-2">
+              <span class="muted">面板面積 A</span>
+              <input id="slArea" type="range" min="50" max="500" step="25" value="${state.solarArea}" class="clean-slider w-16" />
+              <span id="lbArea" class="mono font-bold text-blue-600">${state.solarArea} cm²</span>
+            </div>`;
+          document.getElementById('modeLed').onclick = () => { state.optoMode = 'led'; buildControls(); };
+          document.getElementById('slSun').oninput = e => { state.solarSun = +e.target.value; document.getElementById('lbSun').textContent = state.solarSun + ' W/m²'; };
+          document.getElementById('slEff').oninput = e => { state.solarEff = +e.target.value; document.getElementById('lbEff').textContent = state.solarEff + '%'; };
+          document.getElementById('slArea').oninput = e => { state.solarArea = +e.target.value; document.getElementById('lbArea').textContent = state.solarArea + ' cm²'; };
+        }
+      } else if (state.unit === 'fab') {
+        box.innerHTML = `
+          <div class="flex flex-wrap items-center gap-1.5">
+            ${FAB_STEPS.map(s => `<button class="btn ${state.fabStep === s.id ? 'primary' : ''}" data-step="${s.id}">${s.name}</button>`).join('')}
+          </div>
+          <div class="inset-box px-2.5 py-1.5 flex items-center gap-2">
+            <span class="muted">製程節點</span>
+            <input id="slNode" type="range" min="0" max="4" step="1" value="${state.fabNodeIdx}" class="clean-slider w-24" />
+            <span id="lbNode" class="mono font-bold text-cyan-600">${FAB_NODES[state.fabNodeIdx]} nm</span>
+          </div>`;
+        box.querySelectorAll('[data-step]').forEach(b => b.onclick = () => { state.fabStep = +b.dataset.step; buildControls(); });
+        document.getElementById('slNode').oninput = e => { state.fabNodeIdx = +e.target.value; document.getElementById('lbNode').textContent = FAB_NODES[state.fabNodeIdx] + ' nm'; };
+      } else if (state.unit === 'pid') {
+        box.innerHTML = `
+          <div class="inset-box px-2.5 py-1.5 flex items-center gap-2">
+            <span class="muted">目標高度</span>
+            <input id="slTarget" type="range" min="20" max="85" step="5" value="${state.pidTarget}" class="clean-slider w-16" />
+            <span id="lbTarget" class="mono font-bold text-amber-600">${state.pidTarget} m</span>
+          </div>
+          <div class="inset-box px-2.5 py-1.5 flex items-center gap-2">
+            <span class="muted">Kp</span>
+            <input id="slKp" type="range" min="0.2" max="5.0" step="0.1" value="${state.pidKp}" class="clean-slider w-16" />
+            <span id="lbKp" class="mono font-bold text-blue-600">${state.pidKp.toFixed(1)}</span>
+          </div>
+          <div class="inset-box px-2.5 py-1.5 flex items-center gap-2">
+            <span class="muted">Ki</span>
+            <input id="slKi" type="range" min="0" max="2.0" step="0.05" value="${state.pidKi}" class="clean-slider w-16" />
+            <span id="lbKi" class="mono font-bold text-emerald-600">${state.pidKi.toFixed(2)}</span>
+          </div>
+          <div class="inset-box px-2.5 py-1.5 flex items-center gap-2">
+            <span class="muted">Kd</span>
+            <input id="slKd" type="range" min="0" max="3.5" step="0.1" value="${state.pidKd}" class="clean-slider w-16" />
+            <span id="lbKd" class="mono font-bold text-purple-600">${state.pidKd.toFixed(1)}</span>
+          </div>
+          <button id="btnWind" class="btn rose">💨 陣風干擾！</button>
+          <button id="btnPresetP" class="btn amber">純 P 晃不停</button>
+          <button id="btnPresetGood" class="btn emerald">完美 PID</button>
+          <button id="btnResetPid" class="btn">↺ 重起飛</button>`;
+        document.getElementById('slTarget').oninput = e => { state.pidTarget = +e.target.value; document.getElementById('lbTarget').textContent = state.pidTarget + ' m'; };
+        document.getElementById('slKp').oninput = e => { state.pidKp = +e.target.value; document.getElementById('lbKp').textContent = state.pidKp.toFixed(1); };
+        document.getElementById('slKi').oninput = e => { state.pidKi = +e.target.value; document.getElementById('lbKi').textContent = state.pidKi.toFixed(2); };
+        document.getElementById('slKd').oninput = e => { state.pidKd = +e.target.value; document.getElementById('lbKd').textContent = state.pidKd.toFixed(1); };
+        document.getElementById('btnWind').onclick = () => { state.pidV -= 28; state.pidWind = 1.0; };
+        document.getElementById('btnPresetP').onclick = () => { state.pidKp = 3.6; state.pidKi = 0.0; state.pidKd = 0.0; resetPid(); buildControls(); };
+        document.getElementById('btnPresetGood').onclick = () => { state.pidKp = 2.2; state.pidKi = 0.45; state.pidKd = 1.3; resetPid(); buildControls(); };
+        document.getElementById('btnResetPid').onclick = () => resetPid();
+      }
+    }
+
+    function setUnit(u) {
+      if (!UNITS[u]) u = 'led_solar';
+      state.unit = u;
+      const meta = UNITS[u];
+      const badge = document.getElementById('unitCatBadge');
+      badge.textContent = meta.cat;
+      badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full ' + meta.badgeCls;
+      document.getElementById('unitFormulaTag').textContent = meta.formula;
+      document.getElementById('unitTitle').textContent = meta.title;
+      document.getElementById('kidAnalogy').textContent = meta.analogy;
+      document.getElementById('animTitle').textContent = meta.animTitle;
+      document.getElementById('scopeTitle').textContent = meta.scopeTitle;
+      document.querySelectorAll('.u-nav').forEach(b => b.classList.toggle('primary', b.dataset.unit === u));
+      if (u === 'pid' && state.pidHist.length === 0) resetPid();
+      buildControls();
+    }
+
+    // ---- Quiz Logic ----
+    function renderQuiz() {
+      const total = QUIZ_BANK.length;
+      const score = state.quizAnswers.reduce((acc, a, i) => acc + (a === QUIZ_BANK[i].ans ? 1 : 0), 0);
+      const answeredCount = state.quizAnswers.filter(a => a !== null).length;
+      document.getElementById('quizScoreText').textContent = `得分：${score} / ${total}`;
+      document.getElementById('quizBar').style.width = `${((state.quizIdx + 1) / total) * 100}%`;
+
+      const qBox = document.getElementById('quizQuestionBox');
+      const sBox = document.getElementById('quizSummaryBox');
+      if (state.quizDone) {
+        qBox.classList.add('hidden');
+        sBox.classList.remove('hidden');
+        const pct = Math.round((score / total) * 100);
+        document.getElementById('quizMedal').textContent = pct >= 90 ? '🏆' : pct >= 70 ? '🎖️' : '📘';
+        document.getElementById('quizFinalTitle').textContent = `闖關完成！總分 ${score} / ${total}（${pct} 分）`;
+        document.getElementById('quizFinalSub').textContent =
+          pct >= 90 ? '太神啦！從歐姆定律、馬達、家庭配電到台灣半導體與 PID 控制你全都融會貫通！'
+          : pct >= 70 ? '很棒的成績！可以點「回看所有題目」複習答錯的那幾題公式算式。'
+          : '很好的開始！建議回到左側對應模組拖動滑桿玩一遍模擬，再來挑戰滿分！';
+        return;
+      }
+
+      qBox.classList.remove('hidden');
+      sBox.classList.add('hidden');
+      const item = QUIZ_BANK[state.quizIdx];
+      const chosen = state.quizAnswers[state.quizIdx];
+      document.getElementById('quizProgressBadge').textContent = `第 ${state.quizIdx + 1} / ${total} 題`;
+      document.getElementById('quizTopicBadge').textContent = item.topic;
+      document.getElementById('quizQuestionText').textContent = `${state.quizIdx + 1}. ${item.q}`;
+
+      const optBox = document.getElementById('quizOptions');
+      const letters = ['A', 'B', 'C', 'D'];
+      optBox.innerHTML = item.opts.map((txt, idx) => {
+        let cls = 'quiz-opt';
+        if (chosen !== null) {
+          if (idx === item.ans) cls += ' correct';
+          else if (idx === chosen) cls += ' wrong';
+        }
+        return `<button class="${cls}" data-opt="${idx}" ${chosen !== null ? 'disabled' : ''}>
+          <span class="mono inline-block w-6 font-bold opacity-75">${letters[idx]}.</span> ${txt}
+        </button>`;
+      }).join('');
+      optBox.querySelectorAll('[data-opt]').forEach(btn => {
+        btn.onclick = () => {
+          state.quizAnswers[state.quizIdx] = +btn.dataset.opt;
+          renderQuiz();
+        };
+      });
+
+      const fb = document.getElementById('quizFeedback');
+      if (chosen !== null) {
+        fb.classList.remove('hidden');
+        const ok = chosen === item.ans;
+        fb.innerHTML = `
+          <div class="font-bold ${ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
+            ${ok ? '✅ 答對了！觀念超清楚！' : `❌ 答錯囉，正確答案是 ${letters[item.ans]}。`}
+          </div>
+          <div class="mono text-xs whitespace-pre-line pt-1 border-t border-[var(--border-soft)]">📐 公式與算式：\n${item.calc}</div>`;
+      } else {
+        fb.classList.add('hidden');
+      }
+
+      document.getElementById('quizPrevBtn').disabled = state.quizIdx === 0;
+      const nextBtn = document.getElementById('quizNextBtn');
+      nextBtn.textContent = state.quizIdx === total - 1
+        ? (answeredCount === total ? '查看總成績 🏆' : '完成測驗 🏆')
+        : '下一題 →';
+    }
+
+    document.getElementById('quizPrevBtn').onclick = () => { if (state.quizIdx > 0) { state.quizIdx--; renderQuiz(); } };
+    document.getElementById('quizNextBtn').onclick = () => {
+      if (state.quizIdx < QUIZ_BANK.length - 1) { state.quizIdx++; renderQuiz(); }
+      else { state.quizDone = true; renderQuiz(); }
+    };
+    document.getElementById('quizRestartBtn').onclick = () => {
+      state.quizIdx = 0; state.quizAnswers = Array(QUIZ_BANK.length).fill(null); state.quizDone = false; renderQuiz();
+    };
+    document.getElementById('quizRetryBtn').onclick = () => {
+      state.quizIdx = 0; state.quizAnswers = Array(QUIZ_BANK.length).fill(null); state.quizDone = false; renderQuiz();
+    };
+    document.getElementById('quizReviewBtn').onclick = () => {
+      state.quizDone = false; state.quizIdx = 0; renderQuiz();
+    };
+
+    // ---- Canvas Helpers ----
+    function resizeCanvas(c) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const r = c.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) return { w: 600, h: 360 };
+      const nw = Math.round(r.width * dpr), nh = Math.round(r.height * dpr);
+      if (c.width !== nw || c.height !== nh) { c.width = nw; c.height = nh; }
+      const ctx = c.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { w: r.width, h: r.height };
+    }
+
+    function setMetrics(m1L, m1V, m2L, m2V, m3L, m3V, pill, tag, calcHtml) {
+      document.getElementById('m1Label').textContent = m1L;
+      document.getElementById('m1Val').textContent = m1V;
+      document.getElementById('m2Label').textContent = m2L;
+      document.getElementById('m2Val').textContent = m2V;
+      document.getElementById('m3Label').textContent = m3L;
+      document.getElementById('m3Val').textContent = m3V;
+      document.getElementById('liveStatusPill').textContent = pill;
+      document.getElementById('scopeTag').textContent = tag;
+      document.getElementById('calcSteps').innerHTML = calcHtml;
+    }
+
+    // ---- Unit 1: LED vs Solar ----
+    function drawLedSolar(mw, mh, sw, sh) {
+      const dark = state.dark;
+      const txt = dark ? '#e2e8f0' : '#0f172a';
+      const sub = dark ? '#94a3b8' : '#475569';
+      mCtx.clearRect(0, 0, mw, mh);
+      sCtx.clearRect(0, 0, sw, sh);
+
+      if (state.optoMode === 'led') {
+        const c = LED_COLORS[state.ledIdx];
+        const energyEv = 1240 / c.wl;
+        const vf = energyEv;
+        const vcc = 5.0;
+        const rLimit = Math.max(0, (vcc - vf) / (state.ledCurr / 1000));
+        const powerMw = vf * state.ledCurr;
+
+        // 3D Epoxy Dome LED (left-center)
+        const cx = mw * 0.34, cy = mh * 0.52;
+        const glowR = 72 + (state.ledCurr / 40) * 55;
+        const gradGlow = mCtx.createRadialGradient(cx, cy - 28, 8, cx, cy - 28, glowR);
+        gradGlow.addColorStop(0, c.glow);
+        gradGlow.addColorStop(1, 'rgba(0,0,0,0)');
+        mCtx.fillStyle = gradGlow;
+        mCtx.beginPath(); mCtx.arc(cx, cy - 28, glowR, 0, Math.PI * 2); mCtx.fill();
+
+        // Legs (Anode + longer, Cathode - shorter)
+        mCtx.strokeStyle = '#94a3b8'; mCtx.lineWidth = 6; mCtx.lineCap = 'round';
+        mCtx.beginPath(); mCtx.moveTo(cx - 16, cy + 32); mCtx.lineTo(cx - 16, cy + 106); mCtx.stroke();
+        mCtx.beginPath(); mCtx.moveTo(cx + 16, cy + 32); mCtx.lineTo(cx + 16, cy + 88); mCtx.stroke();
+        mCtx.fillStyle = '#ef4444'; mCtx.font = 'bold 12px sans-serif'; mCtx.textAlign = 'center';
+        mCtx.fillText('+ 長腳 (陽極)', cx - 22, cy + 124);
+        mCtx.fillStyle = '#3b82f6';
+        mCtx.fillText('- 短腳 (陰極)', cx + 26, cy + 106);
+
+        // Dome body
+        const domeG = mCtx.createLinearGradient(cx - 38, cy - 60, cx + 38, cy + 30);
+        domeG.addColorStop(0, c.hex);
+        domeG.addColorStop(0.55, c.hex + 'cc');
+        domeG.addColorStop(1, '#1e293b99');
+        mCtx.fillStyle = domeG;
+        mCtx.beginPath();
+        mCtx.arc(cx, cy - 28, 38, Math.PI, 0);
+        mCtx.lineTo(cx + 38, cy + 28);
+        mCtx.lineTo(cx - 38, cy + 28);
+        mCtx.closePath();
+        mCtx.fill();
+        mCtx.strokeStyle = 'rgba(255,255,255,0.5)'; mCtx.lineWidth = 1.5; mCtx.stroke();
+
+        // Flange rim
+        drawRoundRect(mCtx, cx - 44, cy + 24, 88, 12, 5);
+        mCtx.fillStyle = c.hex; mCtx.fill();
+        // Specular highlight
+        mCtx.fillStyle = 'rgba(255,255,255,0.45)';
+        mCtx.beginPath(); mCtx.ellipse(cx - 14, cy - 36, 7, 18, -0.35, 0, Math.PI * 2); mCtx.fill();
+
+        // Emitted Photon Waves
+        for (let i = 0; i < 6; i++) {
+          const ang = -Math.PI * 0.85 + i * (Math.PI * 0.7 / 5);
+          const dist = 48 + ((state.t * 45 + i * 19) % 62);
+          const px = cx + Math.cos(ang) * dist;
+          const py = cy - 28 + Math.sin(ang) * dist;
+          mCtx.strokeStyle = c.hex; mCtx.lineWidth = 2.4;
+          mCtx.beginPath();
+          for (let s = 0; s <= 18; s++) {
+            const lx = s - 9;
+            const ly = Math.sin(s * 0.9 - state.t * 8) * 3.5;
+            const rx = px + lx * Math.cos(ang) - ly * Math.sin(ang);
+            const ry = py + lx * Math.sin(ang) + ly * Math.cos(ang);
+            if (s === 0) mCtx.moveTo(rx, ry); else mCtx.lineTo(rx, ry);
+          }
+          mCtx.stroke();
+        }
+
+        // Right side: Bandgap Staircase Analogy ("電子跳樓梯吐出光子")
+        const bx = mw * 0.60, bw = mw * 0.34, topY = mh * 0.24, botY = mh * 0.72;
+        const gapH = ((energyEv - 1.5) / 1.8) * (botY - topY - 40) + 45;
+        const upperY = botY - gapH;
+
+        drawRoundRect(mCtx, bx, mh * 0.14, bw, mh * 0.74, 12);
+        mCtx.fillStyle = dark ? 'rgba(15,23,42,0.7)' : 'rgba(255,255,255,0.85)';
+        mCtx.fill(); mCtx.strokeStyle = dark ? '#334155' : '#cbd5e1'; mCtx.lineWidth = 1.2; mCtx.stroke();
+
+        mCtx.fillStyle = txt; mCtx.font = 'bold 12px sans-serif'; mCtx.textAlign = 'center';
+        mCtx.fillText('能隙樓梯：樓梯越高 → 光子越紫', bx + bw / 2, mh * 0.14 + 22);
+
+        // Conduction band (top step)
+        mCtx.fillStyle = '#3b82f6';
+        drawRoundRect(mCtx, bx + 16, upperY - 12, bw - 32, 14, 4); mCtx.fill();
+        mCtx.fillStyle = '#fff'; mCtx.font = 'bold 10px sans-serif';
+        mCtx.fillText('高樓層（電子 e⁻）', bx + bw / 2, upperY - 2);
+
+        // Valence band (bottom step)
+        mCtx.fillStyle = '#f97316';
+        drawRoundRect(mCtx, bx + 16, botY, bw - 32, 14, 4); mCtx.fill();
+        mCtx.fillStyle = '#fff';
+        mCtx.fillText('低樓層（電洞 h⁺）', bx + bw / 2, botY + 10);
+
+        // Falling electron + emitted photon
+        const prog = (state.t * 0.9) % 1;
+        const ey = upperY + prog * (botY - upperY);
+        mCtx.fillStyle = '#38bdf8';
+        mCtx.beginPath(); mCtx.arc(bx + bw * 0.36, ey, 6.5, 0, Math.PI * 2); mCtx.fill();
+        mCtx.fillStyle = '#0f172a'; mCtx.font = 'bold 9px monospace'; mCtx.fillText('-', bx + bw * 0.36, ey + 3);
+
+        // Bandgap height arrow
+        mCtx.strokeStyle = c.hex; mCtx.lineWidth = 2;
+        mCtx.beginPath(); mCtx.moveTo(bx + bw * 0.68, upperY + 4); mCtx.lineTo(bx + bw * 0.68, botY - 4); mCtx.stroke();
+        mCtx.fillStyle = c.hex; mCtx.font = 'bold 12px monospace';
+        mCtx.fillText(`Eg ≈ ${energyEv.toFixed(2)} eV`, bx + bw * 0.68, (upperY + botY) / 2);
+
+        // Scope: Visible Spectrum Bar (380nm - 750nm)
+        const pad = 28, barY = sh * 0.32, barH = 34, barW = sw - pad * 2;
+        const spGrad = sCtx.createLinearGradient(pad, 0, pad + barW, 0);
+        spGrad.addColorStop(0.0, '#7c3aed'); spGrad.addColorStop(0.22, '#2563eb');
+        spGrad.addColorStop(0.45, '#10b981'); spGrad.addColorStop(0.68, '#eab308');
+        spGrad.addColorStop(0.85, '#f97316'); spGrad.addColorStop(1.0, '#dc2626');
+        drawRoundRect(sCtx, pad, barY, barW, barH, 8);
+        sCtx.fillStyle = spGrad; sCtx.fill();
+
+        const wlPos = pad + ((c.wl - 380) / (750 - 380)) * barW;
+        sCtx.strokeStyle = '#ffffff'; sCtx.lineWidth = 3;
+        sCtx.beginPath(); sCtx.moveTo(wlPos, barY - 10); sCtx.lineTo(wlPos, barY + barH + 10); sCtx.stroke();
+        sCtx.fillStyle = '#f8fafc'; sCtx.font = 'bold 12px monospace'; sCtx.textAlign = 'center';
+        sCtx.fillText(`λ = ${c.wl} nm (${c.name})`, Math.min(sw - 95, Math.max(95, wlPos)), barY - 16);
+
+        sCtx.fillStyle = '#94a3b8'; sCtx.font = '11px monospace';
+        sCtx.textAlign = 'left'; sCtx.fillText('380nm 紫 (能量高)', pad, barY + barH + 24);
+        sCtx.textAlign = 'right'; sCtx.fillText('750nm 紅 (能量低)', pad + barW, barY + barH + 24);
+
+        // Resistor helper box in scope
+        drawRoundRect(sCtx, pad, sh * 0.64, barW, sh * 0.26, 10);
+        sCtx.fillStyle = 'rgba(30,41,59,0.85)'; sCtx.fill();
+        sCtx.fillStyle = '#38bdf8'; sCtx.font = 'bold 12px sans-serif'; sCtx.textAlign = 'left';
+        sCtx.fillText(`🔌 若接 5V 電源，保護電阻 R = (5V - ${vf.toFixed(2)}V) ÷ ${state.ledCurr}mA ≈ ${rLimit.toFixed(0)} Ω`, pad + 12, sh * 0.64 + 26);
+        sCtx.fillStyle = '#94a3b8'; sCtx.font = '11px sans-serif';
+        sCtx.fillText(`材料：${c.mat} ｜ 沒有串聯限流電阻直接接 5V 會燒掉 LED！`, pad + 12, sh * 0.64 + 46);
+
+        setMetrics(
+          '光子能量 E (≈ 導通壓降 Vf)', `${energyEv.toFixed(2)} eV (${vf.toFixed(2)} V)`,
+          '建議限流電阻 (接 5V)', `${rLimit.toFixed(0)} Ω`,
+          'LED 消耗功率', `${powerMw.toFixed(1)} mW`,
+          `LED ${c.name}`, `λ = ${c.wl} nm`,
+          `<div>1. 光子能量：<b>E = hc / λ ≈ 1240 ÷ ${c.wl} nm = ${energyEv.toFixed(2)} eV</b>（這就是需要跨過的電壓 Vf！）</div>
+           <div>2. 5V 電源限流電阻：<b>R = (Vcc - Vf) ÷ I = (5.0 - ${vf.toFixed(2)}) ÷ ${(state.ledCurr/1000).toFixed(3)}A = ${rLimit.toFixed(0)} Ω</b></div>
+           <div>3. 消耗功率：<b>P = Vf × I = ${vf.toFixed(2)}V × ${state.ledCurr}mA = ${powerMw.toFixed(1)} mW</b></div>`
+        );
+      } else {
+        // SOLAR MODE
+        const areaM2 = state.solarArea / 10000;
+        const pIn = state.solarSun * areaM2;
+        const pOut = pIn * (state.solarEff / 100);
+        const vMpp = 5.0;
+        const iOut = pOut / vMpp;
+
+        // Sun in top-left
+        const sx = mw * 0.16, sy = mh * 0.22;
+        const sunG = mCtx.createRadialGradient(sx, sy, 6, sx, sy, 48);
+        sunG.addColorStop(0, '#fef08a'); sunG.addColorStop(0.5, '#f59e0b'); sunG.addColorStop(1, 'rgba(245,158,11,0)');
+        mCtx.fillStyle = sunG; mCtx.beginPath(); mCtx.arc(sx, sy, 48, 0, Math.PI * 2); mCtx.fill();
+
+        // Sun rays hitting panel
+        const px = mw * 0.44, py = mh * 0.56;
+        const rayCount = Math.max(2, Math.round(state.solarSun / 180));
+        for (let i = 0; i < rayCount; i++) {
+          const prog = (state.t * 0.8 + i / rayCount) % 1;
+          const x1 = sx + 22 + i * 14, y1 = sy + 18;
+          const x2 = px - 55 + i * 24, y2 = py - 24;
+          const rx = x1 + (x2 - x1) * prog, ry = y1 + (y2 - y1) * prog;
+          mCtx.strokeStyle = 'rgba(251,191,36,0.55)'; mCtx.lineWidth = 2; mCtx.setLineDash([5, 5]);
+          mCtx.beginPath(); mCtx.moveTo(x1, y1); mCtx.lineTo(x2, y2); mCtx.stroke(); mCtx.setLineDash([]);
+          mCtx.fillStyle = '#fbbf24'; mCtx.beginPath(); mCtx.arc(rx, ry, 5, 0, Math.PI * 2); mCtx.fill();
+        }
+
+        // 3D Tilted Monocrystalline Solar Panel
+        mCtx.save();
+        mCtx.translate(px, py);
+        mCtx.beginPath();
+        mCtx.moveTo(-95, -45); mCtx.lineTo(65, -70); mCtx.lineTo(105, 35); mCtx.lineTo(-55, 60); mCtx.closePath();
+        const panG = mCtx.createLinearGradient(-95, -50, 105, 50);
+        panG.addColorStop(0, '#1e3a8a'); panG.addColorStop(0.5, '#1d4ed8'); panG.addColorStop(1, '#172554');
+        mCtx.fillStyle = panG; mCtx.fill();
+        mCtx.strokeStyle = '#cbd5e1'; mCtx.lineWidth = 5; mCtx.stroke();
+        // Grid lines
+        mCtx.strokeStyle = 'rgba(226,232,240,0.45)'; mCtx.lineWidth = 1.2;
+        for (let r = 1; r < 4; r++) {
+          const f = r / 4;
+          mCtx.beginPath();
+          mCtx.moveTo(-95 + 40 * f, -45 + 105 * f);
+          mCtx.lineTo(65 + 40 * f, -70 + 105 * f);
+          mCtx.stroke();
+        }
+        for (let c = 1; c < 5; c++) {
+          const f = c / 5;
+          mCtx.beginPath();
+          mCtx.moveTo(-95 + 160 * f, -45 - 25 * f);
+          mCtx.lineTo(-55 + 160 * f, 60 - 25 * f);
+          mCtx.stroke();
+        }
+        mCtx.restore();
+
+        // Wire to Glowing Load Bulb on right
+        const bx = mw * 0.84, by = mh * 0.54;
+        mCtx.strokeStyle = '#ef4444'; mCtx.lineWidth = 3;
+        mCtx.beginPath(); mCtx.moveTo(px + 85, py - 10); mCtx.lineTo(bx, py - 10); mCtx.lineTo(bx, by - 16); mCtx.stroke();
+        mCtx.strokeStyle = '#3b82f6';
+        mCtx.beginPath(); mCtx.moveTo(px + 75, py + 30); mCtx.lineTo(bx, py + 30); mCtx.lineTo(bx, by + 26); mCtx.stroke();
+
+        // Moving electrons along wire
+        for (let e = 0; e < 4; e++) {
+          const ep = (state.t * (0.4 + pOut * 0.15) + e * 0.25) % 1;
+          const ex = (px + 85) + (bx - (px + 85)) * ep;
+          mCtx.fillStyle = '#fde047';
+          mCtx.beginPath(); mCtx.arc(ex, py - 10, 4, 0, Math.PI * 2); mCtx.fill();
+        }
+
+        // Load bulb
+        const br = Math.min(1, pOut / 4);
+        const bg = mCtx.createRadialGradient(bx, by, 4, bx, by, 24 + br * 36);
+        bg.addColorStop(0, `rgba(254,240,138,${0.4 + br * 0.6})`); bg.addColorStop(1, 'rgba(254,240,138,0)');
+        mCtx.fillStyle = bg; mCtx.beginPath(); mCtx.arc(bx, by, 24 + br * 36, 0, Math.PI * 2); mCtx.fill();
+        mCtx.fillStyle = `rgba(250,204,21,${0.35 + br * 0.65})`;
+        mCtx.beginPath(); mCtx.arc(bx, by, 18, 0, Math.PI * 2); mCtx.fill();
+        mCtx.strokeStyle = txt; mCtx.lineWidth = 1.5; mCtx.stroke();
+        mCtx.fillStyle = txt; mCtx.font = 'bold 12px monospace'; mCtx.textAlign = 'center';
+        mCtx.fillText(`${pOut.toFixed(2)} W`, bx, by + 48);
+
+        // Scope: Solar Power Output Bar & Efficiency Breakdown
+        const pad = 28;
+        sCtx.fillStyle = '#94a3b8'; sCtx.font = 'bold 12px sans-serif'; sCtx.textAlign = 'left';
+        sCtx.fillText('太陽能光電轉換能量流 (Pin → Pout)', pad, 28);
+        const maxBarW = sw - pad * 2;
+        const inW = Math.min(maxBarW, (pIn / 50) * maxBarW);
+        const outW = inW * (state.solarEff / 100);
+        drawRoundRect(sCtx, pad, 52, maxBarW, 28, 6); sCtx.fillStyle = '#1e293b'; sCtx.fill();
+        drawRoundRect(sCtx, pad, 52, Math.max(8, inW), 28, 6); sCtx.fillStyle = '#f59e0b'; sCtx.fill();
+        sCtx.fillStyle = '#fff'; sCtx.font = 'bold 11px monospace';
+        sCtx.fillText(`入射太陽光 Pin = ${pIn.toFixed(2)} W`, pad + 10, 70);
+
+        drawRoundRect(sCtx, pad, 102, maxBarW, 28, 6); sCtx.fillStyle = '#1e293b'; sCtx.fill();
+        drawRoundRect(sCtx, pad, 102, Math.max(8, outW), 28, 6); sCtx.fillStyle = '#10b981'; sCtx.fill();
+        sCtx.fillStyle = '#fff';
+        sCtx.fillText(`實際輸出電能 Pout = ${pOut.toFixed(2)} W (效率 ${state.solarEff}%)`, pad + 10, 120);
+
+        sCtx.fillStyle = '#cbd5e1'; sCtx.font = '11.5px sans-serif';
+        sCtx.fillText(`其餘 ${(100 - state.solarEff)}% 變成熱能與反射光，因此矽太陽能板理論極限約 29%！`, pad, 165);
+        sCtx.fillStyle = '#38bdf8'; sCtx.font = 'bold 12px monospace';
+        sCtx.fillText(`若輸出穩壓 5V → 可提供 I = ${iOut.toFixed(2)} A（約 ${(iOut * 1000).toFixed(0)} mA）`, pad, 196);
+
+        setMetrics(
+          '入射太陽光功率 Pin', `${pIn.toFixed(2)} W`,
+          '實際輸出電功率 Pout', `${pOut.toFixed(2)} W`,
+          '5V 輸出電流 I', `${(iOut * 1000).toFixed(0)} mA`,
+          `日照 ${state.solarSun} W/m²`, `η = ${state.solarEff}%`,
+          `<div>1. 面積換算：<b>A = ${state.solarArea} cm² ÷ 10,000 = ${areaM2.toFixed(4)} m²</b></div>
+           <div>2. 入射光功率：<b>Pin = G × A = ${state.solarSun} × ${areaM2.toFixed(4)} = ${pIn.toFixed(2)} W</b></div>
+           <div>3. 輸出電功率：<b>Pout = Pin × η = ${pIn.toFixed(2)} × ${state.solarEff}% = ${pOut.toFixed(2)} W</b>（5V 時 I = ${(iOut*1000).toFixed(0)} mA）</div>`
+        );
+      }
+    }
+
+    // ---- Unit 2: Semiconductor Fab ----
+    function drawFab(mw, mh, sw, sh) {
+      const dark = state.dark;
+      const txt = dark ? '#e2e8f0' : '#0f172a';
+      const step = FAB_STEPS[state.fabStep];
+      const nodeNm = FAB_NODES[state.fabNodeIdx];
+      mCtx.clearRect(0, 0, mw, mh);
+      sCtx.clearRect(0, 0, sw, sh);
+
+      // Step title banner inside canvas
+      mCtx.fillStyle = txt; mCtx.font = 'bold 15px sans-serif'; mCtx.textAlign = 'center';
+      mCtx.fillText(step.name + '：' + step.short, mw / 2, 28);
+      mCtx.fillStyle = dark ? '#94a3b8' : '#475569'; mCtx.font = '12px sans-serif';
+      mCtx.fillText(step.desc, mw / 2, 50);
+
+      // Wafer base (3D cross-section block)
+      const wx = mw * 0.16, wy = mh * 0.62, ww = mw * 0.68, wh = 68;
+      // Silicon substrate
+      const siGrad = mCtx.createLinearGradient(wx, wy, wx, wy + wh);
+      siGrad.addColorStop(0, '#64748b'); siGrad.addColorStop(1, '#334155');
+      drawRoundRect(mCtx, wx, wy, ww, wh, 8);
+      mCtx.fillStyle = siGrad; mCtx.fill();
+      mCtx.fillStyle = '#f8fafc'; mCtx.font = 'bold 12px sans-serif';
+      mCtx.fillText('超純單晶矽晶圓 (Silicon Wafer)', mw / 2, wy + 40);
+
+      // Oxide layer (SiO2)
+      const oxH = 22;
+      if (state.fabStep >= 1 && state.fabStep < 3) {
+        mCtx.fillStyle = '#38bdf8';
+        mCtx.fillRect(wx + 4, wy - oxH, ww - 8, oxH);
+      }
+
+      // Step-specific animations
+      if (state.fabStep === 0) {
+        // Spinning 3D Wafer Disc above
+        const discY = mh * 0.36;
+        mCtx.save(); mCtx.translate(mw / 2, discY);
+        mCtx.scale(1, 0.34);
+        const rg = mCtx.createRadialGradient(0, 0, 8, 0, 0, 95);
+        rg.addColorStop(0, '#e2e8f0'); rg.addColorStop(0.5, '#60a5fa'); rg.addColorStop(1, '#1e3a8a');
+        mCtx.fillStyle = rg; mCtx.beginPath(); mCtx.arc(0, 0, 95, 0, Math.PI * 2); mCtx.fill();
+        mCtx.strokeStyle = 'rgba(255,255,255,0.45)'; mCtx.lineWidth = 2;
+        const a = state.t * 1.4;
+        for (let k = 0; k < 6; k++) {
+          mCtx.beginPath(); mCtx.moveTo(0, 0); mCtx.lineTo(Math.cos(a + k) * 95, Math.sin(a + k) * 95); mCtx.stroke();
+        }
+        mCtx.restore();
+      } else if (state.fabStep === 1) {
+        // Photoresist coating wave
+        const prH = 18;
+        const spread = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(state.t * 2));
+        const pw = (ww - 8) * spread;
+        mCtx.fillStyle = '#a855f7';
+        mCtx.fillRect(mw / 2 - pw / 2, wy - oxH - prH, pw, prH);
+        mCtx.fillStyle = '#d8b4fe'; mCtx.font = 'bold 11px sans-serif';
+        mCtx.fillText('光阻層 (Photoresist) 旋轉塗佈中...', mw / 2, wy - oxH - prH - 12);
+      } else if (state.fabStep === 2) {
+        // EUV Light Source + Photomask + Patterned Photoresist
+        const maskY = mh * 0.28;
+        mCtx.fillStyle = '#1e293b';
+        for (let i = 0; i < 4; i++) {
+          mCtx.fillRect(wx + i * (ww / 4), maskY, ww / 8, 12);
+        }
+        mCtx.fillStyle = txt; mCtx.font = 'bold 11px sans-serif';
+        mCtx.fillText('光罩 (Photomask)', mw / 2, maskY - 8);
+
+        // EUV violet laser beams passing through gaps
+        mCtx.fillStyle = 'rgba(168,85,247,0.34)';
+        for (let i = 0; i < 4; i++) {
+          const gx = wx + i * (ww / 4) + ww / 8;
+          mCtx.fillRect(gx, maskY + 12, ww / 8, wy - oxH - (maskY + 12));
+        }
+        // Photoresist with exposed glowing zones
+        for (let i = 0; i < 8; i++) {
+          mCtx.fillStyle = i % 2 === 0 ? '#7e22ce' : '#e879f9';
+          mCtx.fillRect(wx + 4 + i * ((ww - 8) / 8), wy - oxH - 18, (ww - 8) / 8, 18);
+        }
+      } else if (state.fabStep === 3) {
+        // Plasma Etching trenches
+        for (let i = 0; i < 8; i++) {
+          const gx = wx + 4 + i * ((ww - 8) / 8), gw = (ww - 8) / 8;
+          if (i % 2 === 0) {
+            mCtx.fillStyle = '#38bdf8'; mCtx.fillRect(gx, wy - oxH, gw, oxH);
+            mCtx.fillStyle = '#7e22ce'; mCtx.fillRect(gx, wy - oxH - 14, gw, 14);
+          } else {
+            // Falling plasma ions
+            const iy = mh * 0.24 + ((state.t * 95 + i * 23) % (wy - mh * 0.24));
+            mCtx.fillStyle = '#f43f5e';
+            mCtx.beginPath(); mCtx.arc(gx + gw / 2, iy, 4.5, 0, Math.PI * 2); mCtx.fill();
+          }
+        }
+      } else {
+        // Final Transistor + Copper Interconnects
+        for (let i = 0; i < 8; i++) {
+          const gx = wx + 4 + i * ((ww - 8) / 8), gw = (ww - 8) / 8;
+          if (i % 2 === 0) {
+            mCtx.fillStyle = '#38bdf8'; mCtx.fillRect(gx, wy - oxH, gw, oxH);
+          } else {
+            // Copper metal fill + N/P doped well
+            mCtx.fillStyle = '#f59e0b'; mCtx.fillRect(gx + 4, wy - oxH - 22, gw - 8, oxH + 22);
+            mCtx.fillStyle = '#10b981'; mCtx.fillRect(gx + 2, wy, gw - 4, 14);
+          }
+        }
+        // Top copper bus bar
+        mCtx.fillStyle = '#d97706';
+        drawRoundRect(mCtx, wx + 20, wy - oxH - 36, ww - 40, 14, 4); mCtx.fill();
+        mCtx.fillStyle = '#fff'; mCtx.font = 'bold 10px sans-serif';
+        mCtx.fillText(`多層銅導線與 ${nodeNm}nm 電晶體完工！`, mw / 2, wy - oxH - 26);
+      }
+
+      // Scope: Nanometer Scale Comparison
+      const hairNm = 80000;
+      const fitCount = Math.round(hairNm / nodeNm);
+      const pad = 24;
+      sCtx.fillStyle = '#f8fafc'; sCtx.font = 'bold 12px sans-serif'; sCtx.textAlign = 'left';
+      sCtx.fillText(`📏 尺度震撼比較：目前選擇 ${nodeNm} nm 製程`, pad, 26);
+
+      const items = [
+        { label: '人類頭髮直徑 (80,000 nm)', pct: 1.0, col: '#94a3b8' },
+        { label: '紅血球直徑 (7,000 nm)', pct: 0.65, col: '#ef4444' },
+        { label: '新冠病毒 (100 nm)', pct: 0.34, col: '#f59e0b' },
+        { label: `選定制程節點 (${nodeNm} nm)`, pct: Math.max(0.06, Math.log10(nodeNm) / 4.9), col: '#38bdf8' }
+      ];
+      items.forEach((it, idx) => {
+        const y = 46 + idx * 42;
+        sCtx.fillStyle = '#cbd5e1'; sCtx.font = '11px sans-serif';
+        sCtx.fillText(it.label, pad, y);
+        drawRoundRect(sCtx, pad, y + 6, sw - pad * 2, 14, 4); sCtx.fillStyle = '#1e293b'; sCtx.fill();
+        drawRoundRect(sCtx, pad, y + 6, (sw - pad * 2) * it.pct, 14, 4); sCtx.fillStyle = it.col; sCtx.fill();
+      });
+
+      const rayleighCd = (0.3 * 13.5 / 0.33).toFixed(1);
+      setMetrics(
+        '目前製程步驟', `${state.fabStep + 1} / 5`,
+        '一根頭髮可並排', `${fitCount.toLocaleString()} 個`,
+        'EUV 光源波長', '13.5 nm',
+        `${nodeNm} nm 節點`, '台積電核心工藝',
+        `<div>1. 頭髮直徑比：<b>80,000 nm ÷ ${nodeNm} nm = ${fitCount.toLocaleString()} 個</b>（一根頭髮寬度能塞這麼多顆！）</div>
+         <div>2. 微影解析度瑞利公式：<b>CD = k₁ · λ / NA</b>（EUV 用 λ = 13.5nm, NA = 0.33 → 單次曝光極限約 ${rayleighCd} nm）</div>
+         <div>3. 越先進的奈米節點，同樣面積晶片能塞入越多電晶體、速度更快且更省電！</div>`
+      );
+    }
+
+    // ---- Unit 3: PID Drone Control ----
+    function stepPid(dt) {
+      const clampedDt = Math.min(dt, 0.04);
+      const err = state.pidTarget - state.pidY;
+      state.pidIntegral = Math.max(-80, Math.min(80, state.pidIntegral + err * clampedDt));
+      const deriv = (err - state.pidPrevErr) / Math.max(0.005, clampedDt);
+      state.pidPrevErr = err;
+
+      const pTerm = state.pidKp * err;
+      const iTerm = state.pidKi * state.pidIntegral;
+      const dTerm = state.pidKd * deriv;
+      const u = Math.max(-45, Math.min(130, pTerm + iTerm + dTerm));
+
+      // Simple drone vertical dynamics: gravity = 18, air drag = 0.55*v
+      const gravity = 18;
+      const accel = (u - gravity) * 0.9 - state.pidV * 0.45;
+      state.pidV += accel * clampedDt;
+      state.pidY = Math.max(4, Math.min(96, state.pidY + state.pidV * clampedDt));
+      if (state.pidY <= 4 && state.pidV < 0) state.pidV = 0;
+
+      state.pidLastP = pTerm; state.pidLastI = iTerm; state.pidLastD = dTerm; state.pidLastU = u;
+      state.pidWind = Math.max(0, state.pidWind - clampedDt * 1.4);
+
+      state.pidHist.push({ y: state.pidY, tgt: state.pidTarget });
+      if (state.pidHist.length > 220) state.pidHist.shift();
+    }
+
+    function drawPid(mw, mh, sw, sh) {
+      const dark = state.dark;
+      const txt = dark ? '#e2e8f0' : '#0f172a';
+      mCtx.clearRect(0, 0, mw, mh);
+      sCtx.clearRect(0, 0, sw, sh);
+
+      const padT = 28, padB = 34;
+      const yToPx = val => (mh - padB) - (val / 100) * (mh - padT - padB);
+
+      // Altitude ruler on left
+      mCtx.strokeStyle = dark ? '#334155' : '#cbd5e1'; mCtx.lineWidth = 1;
+      for (let h = 0; h <= 100; h += 20) {
+        const py = yToPx(h);
+        mCtx.beginPath(); mCtx.moveTo(42, py); mCtx.lineTo(mw - 24, py); mCtx.stroke();
+        mCtx.fillStyle = dark ? '#94a3b8' : '#64748b'; mCtx.font = '10px monospace'; mCtx.textAlign = 'right';
+        mCtx.fillText(h + 'm', 36, py + 3);
+      }
+
+      // Ground
+      mCtx.fillStyle = dark ? '#1e293b' : '#cbd5e1';
+      mCtx.fillRect(0, mh - padB, mw, padB);
+
+      // Target altitude dashed line
+      const tgtPy = yToPx(state.pidTarget);
+      mCtx.strokeStyle = '#f59e0b'; mCtx.lineWidth = 2; mCtx.setLineDash([7, 5]);
+      mCtx.beginPath(); mCtx.moveTo(42, tgtPy); mCtx.lineTo(mw - 24, tgtPy); mCtx.stroke();
+      mCtx.setLineDash([]);
+      mCtx.fillStyle = '#f59e0b'; mCtx.font = 'bold 11.5px sans-serif'; mCtx.textAlign = 'right';
+      mCtx.fillText(`🎯 目標高度 ${state.pidTarget} m`, mw - 28, tgtPy - 6);
+
+      // Wind gust visual
+      if (state.pidWind > 0.05) {
+        mCtx.strokeStyle = `rgba(244,63,94,${state.pidWind})`; mCtx.lineWidth = 2.5;
+        for (let k = 0; k < 5; k++) {
+          const wy = 40 + k * 40;
+          mCtx.beginPath(); mCtx.moveTo(mw * 0.25, wy); mCtx.lineTo(mw * 0.72, wy + 24); mCtx.stroke();
+        }
+        mCtx.fillStyle = '#f43f5e'; mCtx.font = 'bold 13px sans-serif'; mCtx.textAlign = 'center';
+        mCtx.fillText('💨 強陣風下壓干擾！', mw / 2, 24);
+      }
+
+      // Drone at (mw/2, yToPx(state.pidY))
+      const dx = mw * 0.5, dy = yToPx(state.pidY);
+      const err = state.pidTarget - state.pidY;
+
+      // Error vertical bracket
+      if (Math.abs(err) > 1.5) {
+        mCtx.strokeStyle = '#ef4444'; mCtx.lineWidth = 2;
+        mCtx.beginPath(); mCtx.moveTo(dx + 74, dy); mCtx.lineTo(dx + 74, tgtPy); mCtx.stroke();
+        mCtx.fillStyle = '#ef4444'; mCtx.font = 'bold 11px monospace'; mCtx.textAlign = 'left';
+        mCtx.fillText(`誤差 e = ${err >= 0 ? '+' : ''}${err.toFixed(1)}m`, dx + 82, (dy + tgtPy) / 2 + 4);
+      }
+
+      // Thrust flames under rotors
+      const flameH = Math.max(0, Math.min(34, state.pidLastU * 0.45));
+      if (flameH > 2) {
+        [-42, 42].forEach(ox => {
+          const fg = mCtx.createLinearGradient(dx + ox, dy + 6, dx + ox, dy + 6 + flameH);
+          fg.addColorStop(0, '#38bdf8'); fg.addColorStop(1, 'rgba(56,189,248,0)');
+          mCtx.fillStyle = fg;
+          mCtx.beginPath(); mCtx.moveTo(dx + ox - 9, dy + 6); mCtx.lineTo(dx + ox + 9, dy + 6); mCtx.lineTo(dx + ox, dy + 6 + flameH); mCtx.closePath(); mCtx.fill();
+        });
+      }
+
+      // Drone arms & body
+      mCtx.strokeStyle = '#475569'; mCtx.lineWidth = 5;
+      mCtx.beginPath(); mCtx.moveTo(dx - 48, dy); mCtx.lineTo(dx + 48, dy); mCtx.stroke();
+      drawRoundRect(mCtx, dx - 22, dy - 10, 44, 20, 8);
+      mCtx.fillStyle = '#2563eb'; mCtx.fill();
+      mCtx.fillStyle = '#38bdf8'; mCtx.beginPath(); mCtx.arc(dx, dy, 5, 0, Math.PI * 2); mCtx.fill();
+
+      // Spinning propellers
+      const propW = 14 + Math.abs(Math.sin(state.t * 32)) * 18;
+      mCtx.strokeStyle = txt; mCtx.lineWidth = 3;
+      [-42, 42].forEach(ox => {
+        mCtx.beginPath(); mCtx.moveTo(dx + ox - propW, dy - 8); mCtx.lineTo(dx + ox + propW, dy - 8); mCtx.stroke();
+      });
+
+      // Scope: Real-time Tracking Curve
+      const sp = 28;
+      sCtx.strokeStyle = '#1e293b'; sCtx.lineWidth = 1;
+      for (let g = 0; g <= 4; g++) {
+        const gy = sp + (g / 4) * (sh - sp * 2);
+        sCtx.beginPath(); sCtx.moveTo(sp, gy); sCtx.lineTo(sw - 12, gy); sCtx.stroke();
+      }
+      if (state.pidHist.length > 1) {
+        const mapY = v => (sh - sp) - (v / 100) * (sh - sp * 2);
+        // Target line
+        sCtx.strokeStyle = '#f59e0b'; sCtx.lineWidth = 1.6; sCtx.setLineDash([5, 4]);
+        sCtx.beginPath();
+        state.pidHist.forEach((pt, i) => {
+          const x = sp + (i / 220) * (sw - sp - 12);
+          if (i === 0) sCtx.moveTo(x, mapY(pt.tgt)); else sCtx.lineTo(x, mapY(pt.tgt));
+        });
+        sCtx.stroke(); sCtx.setLineDash([]);
+
+        // Actual altitude
+        sCtx.strokeStyle = '#38bdf8'; sCtx.lineWidth = 2.4;
+        sCtx.beginPath();
+        state.pidHist.forEach((pt, i) => {
+          const x = sp + (i / 220) * (sw - sp - 12);
+          if (i === 0) sCtx.moveTo(x, mapY(pt.y)); else sCtx.lineTo(x, mapY(pt.y));
+        });
+        sCtx.stroke();
+      }
+      sCtx.fillStyle = '#f59e0b'; sCtx.font = 'bold 11px sans-serif'; sCtx.textAlign = 'left';
+      sCtx.fillText('--- 目標高度', sp + 4, 18);
+      sCtx.fillStyle = '#38bdf8';
+      sCtx.fillText('━━ 無人機實際高度', sp + 92, 18);
+
+      const stable = Math.abs(err) < 1.2 && Math.abs(state.pidV) < 1.5;
+      setMetrics(
+        '目前高度 / 目標', `${state.pidY.toFixed(1)} m / ${state.pidTarget} m`,
+        '即時誤差 e(t)', `${err >= 0 ? '+' : ''}${err.toFixed(1)} m`,
+        '總推力輸出 u(t)', `${state.pidLastU.toFixed(1)} N`,
+        stable ? '✅ 穩定懸停' : '⚡ PID 修正中',
+        `P=${state.pidLastP.toFixed(1)} I=${state.pidLastI.toFixed(1)} D=${state.pidLastD.toFixed(1)}`,
+        `<div>1. 目前誤差：<b>e = 目標(${state.pidTarget}) - 目前(${state.pidY.toFixed(1)}) = ${err.toFixed(1)} m</b></div>
+         <div>2. 三項分工：<b>P = ${state.pidKp.toFixed(1)}×e = ${state.pidLastP.toFixed(1)}</b> ｜ <b>I = ${state.pidLastI.toFixed(1)}</b> ｜ <b>D = ${state.pidLastD.toFixed(1)}</b></div>
+         <div>3. 總推力：<b>u(t) = P + I + D = ${state.pidLastU.toFixed(1)} N</b>（對抗重力 18 N）</div>`
+      );
+    }
+
+    let lastTs = performance.now();
+    function loop(ts) {
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      if (state.running && state.unit !== 'quiz') {
+        state.t += dt * state.speed * 1.4;
+        if (state.unit === 'pid') stepPid(dt * state.speed * 1.5);
+      }
+      if (state.unit !== 'quiz') {
+        const m = resizeCanvas(mainCanvas);
+        const s = resizeCanvas(scopeCanvas);
+        if (state.unit === 'led_solar') drawLedSolar(m.w, m.h, s.w, s.h);
+        else if (state.unit === 'fab') drawFab(m.w, m.h, s.w, s.h);
+        else if (state.unit === 'pid') drawPid(m.w, m.h, s.w, s.h);
+      }
+      requestAnimationFrame(loop);
+    }
+
+    document.getElementById('playPauseBtn').onclick = () => {
+      state.running = !state.running;
+      document.getElementById('playIcon').textContent = state.running ? '⏸' : '▶';
+      document.getElementById('playText').textContent = state.running ? '暫停' : '播放';
+    };
+    document.getElementById('speedSlider').oninput = e => {
+      state.speed = +e.target.value;
+      document.getElementById('speedReadout').textContent = state.speed.toFixed(2) + 'x';
+    };
+    document.getElementById('themeBtn').onclick = () => applyTheme(!state.dark);
+    document.querySelectorAll('.u-nav').forEach(b => b.onclick = () => setUnit(b.dataset.unit));
+
+    window.addEventListener('message', ev => {
+      const d = ev.data || {};
+      if (d.type === 'selectUnit' && d.unit) setUnit(d.unit);
+      if (d.type === 'setTheme') applyTheme(!!d.dark);
+    });
+
+    setUnit(params.get('unit') || 'led_solar');
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
