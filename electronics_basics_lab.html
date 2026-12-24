@@ -179,7 +179,16 @@
             <p id="unitSubtitle" class="text-xs sm:text-sm subtext mt-1">利用二極體的 PN 接面單向通行特性整流，再搭配稽納二極體（Zener）將晃動的直流穩成晶片專用的純淨 5.0V。</p>
           </div>
         </div>
-        <div id="unitControls" class="pt-3 border-t border-[var(--border-soft)] flex flex-wrap items-center gap-3 text-xs"></div>
+        <div class="pt-3 border-t border-[var(--border-soft)] grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+          <div class="lg:col-span-6 space-y-1.5">
+            <div class="text-xs font-bold subtext">🎛️ 參數調控面板</div>
+            <div id="unitControls" class="flex flex-wrap items-center gap-3 text-xs"></div>
+          </div>
+          <div style="background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.32);border-radius:12px;padding:12px 14px;" class="lg:col-span-6 space-y-1.5 text-xs leading-relaxed">
+            <div class="font-bold text-amber-700 dark:text-amber-300">📐 公式與即時算式步驟（調整參數同步算給你看）</div>
+            <div id="calcSteps" class="mono text-xs space-y-1"></div>
+          </div>
+        </div>
       </div>
 
       <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
@@ -214,10 +223,6 @@
           </div>
           <div class="scope-box stage-scope">
             <canvas id="scopeCanvas"></canvas>
-          </div>
-          <div style="background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.32);border-radius:12px;padding:12px 14px;" class="space-y-1.5 text-xs leading-relaxed">
-            <div class="font-bold text-amber-700 dark:text-amber-300">📐 公式與即時算式步驟（拖動滑桿同步算給你看）</div>
-            <div id="calcSteps" class="mono text-xs space-y-1"></div>
           </div>
           <div class="inset-box p-3.5 space-y-2 text-xs leading-relaxed">
             <div class="font-bold text-sm">高中電子學重點解析</div>
