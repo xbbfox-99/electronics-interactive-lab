@@ -218,6 +218,16 @@
     }
     body.light-mode .text-slate-300 { color: #334155 !important; }
     body.light-mode .text-slate-400 { color: #64748b !important; }
+    body.light-mode .text-amber-300,
+    body.light-mode .text-amber-400 { color: #b45309 !important; }
+    body.light-mode .text-emerald-300,
+    body.light-mode .text-emerald-400 { color: #047857 !important; }
+    body.light-mode .text-sky-300,
+    body.light-mode .text-sky-400 { color: #0369a1 !important; }
+    body.light-mode .text-cyan-300 { color: #0e7490 !important; }
+    body.light-mode .text-rose-300,
+    body.light-mode .text-rose-400 { color: #be123c !important; }
+    body.light-mode .text-indigo-300 { color: #4338ca !important; }
     body.light-mode .seg-group {
       background: #f1f5f9 !important;
       border-color: #e2e8f0 !important;
@@ -2901,6 +2911,10 @@
         const el = document.getElementById('peCalcSteps');
         if (!bar || !el) return;
         if (state.activeTab === 'tab6') { bar.style.display = 'none'; return; }
+        const sec = document.getElementById(state.activeTab);
+        if (sec && sec.firstElementChild && bar.previousElementSibling !== sec.firstElementChild) {
+          sec.firstElementChild.insertAdjacentElement('afterend', bar);
+        }
         bar.style.display = 'block';
         let html = '';
         if (state.activeTab === 'tab0') {

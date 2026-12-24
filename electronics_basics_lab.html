@@ -167,56 +167,54 @@
       </nav>
     </header>
 
-    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 flex-1 space-y-4">
-      <div class="card p-4 sm:p-5 space-y-3.5">
-        <div class="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <span id="unitCatBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">高中電子學｜步驟 1</span>
-              <span id="unitFormulaTag" class="mono text-xs muted">PN 接面單向導通・稽納 5.0V 穩壓</span>
-            </div>
-            <h2 id="unitTitle" class="text-lg sm:text-xl font-bold tracking-tight mt-1.5">01｜電源處理：二極體單向閥與穩壓電源</h2>
-            <p id="unitSubtitle" class="text-xs sm:text-sm subtext mt-1">利用二極體的 PN 接面單向通行特性整流，再搭配稽納二極體（Zener）將晃動的直流穩成晶片專用的純淨 5.0V。</p>
+    <main class="max-w-7xl w-full mx-auto px-3 sm:px-5 py-3 flex-1 space-y-3">
+      <div class="card p-3.5 sm:p-4 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="unitCatBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">高中電子學｜步驟 1</span>
+            <h2 id="unitTitle" class="text-base sm:text-lg font-bold tracking-tight">01｜電源處理：二極體單向閥與穩壓電源</h2>
           </div>
+          <span id="unitFormulaTag" class="mono text-xs muted">PN 接面單向導通・稽納 5.0V 穩壓</span>
         </div>
-        <div class="pt-3 border-t border-[var(--border-soft)] grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
-          <div class="lg:col-span-6 space-y-1.5">
-            <div class="text-xs font-bold subtext">🎛️ 參數調控面板</div>
-            <div id="unitControls" class="flex flex-wrap items-center gap-3 text-xs"></div>
+        <p id="unitSubtitle" class="text-xs sm:text-sm subtext leading-snug">二極體單向整流＋稽納二極體穩壓，輸出晶片專用純淨 5.0V。</p>
+        <div class="pt-2 border-t border-[var(--border-soft)] grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
+          <div class="md:col-span-6 space-y-1.5">
+            <div class="text-xs font-bold subtext">🎛️ 參數調控</div>
+            <div id="unitControls" class="flex flex-wrap items-center gap-2 text-xs"></div>
           </div>
-          <div style="background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.32);border-radius:12px;padding:12px 14px;" class="lg:col-span-6 space-y-1.5 text-xs leading-relaxed">
-            <div class="font-bold text-amber-700 dark:text-amber-300">📐 公式與即時算式步驟（調整參數同步算給你看）</div>
-            <div id="calcSteps" class="mono text-xs space-y-1"></div>
+          <div style="background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.32);border-radius:10px;padding:9px 12px;" class="md:col-span-6 space-y-1 text-xs leading-relaxed">
+            <div class="font-bold text-amber-700 dark:text-amber-300">📐 公式與即時算式</div>
+            <div id="calcSteps" class="mono text-xs space-y-0.5"></div>
           </div>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
-        <div class="xl:col-span-7 card p-4 flex flex-col gap-3">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+        <div class="lg:col-span-7 card p-3.5 flex flex-col gap-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span id="animTitle" class="text-xs font-bold subtext">3D 立體元件與物理模擬</span>
+            <span id="animTitle" class="text-xs font-bold subtext">互動元件與物理模擬</span>
             <span id="liveStatusPill" class="mono text-xs px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold whitespace-nowrap">穩定輸出 5.0V</span>
           </div>
           <div class="canvas-box stage-anim">
             <canvas id="mainCanvas"></canvas>
           </div>
-          <div class="grid grid-cols-3 gap-2.5 text-xs">
-            <div class="inset-box px-3 py-2">
+          <div class="grid grid-cols-3 gap-2 text-xs">
+            <div class="inset-box px-2.5 py-1.5">
               <div id="m1Label" class="muted">指標 1</div>
               <div id="m1Val" class="mono text-sm font-bold mt-0.5">—</div>
             </div>
-            <div class="inset-box px-3 py-2">
+            <div class="inset-box px-2.5 py-1.5">
               <div id="m2Label" class="muted">指標 2</div>
               <div id="m2Val" class="mono text-sm font-bold mt-0.5 text-emerald-600">—</div>
             </div>
-            <div class="inset-box px-3 py-2">
+            <div class="inset-box px-2.5 py-1.5">
               <div id="m3Label" class="muted">指標 3</div>
               <div id="m3Val" class="mono text-sm font-bold mt-0.5 text-blue-600 whitespace-nowrap">—</div>
             </div>
           </div>
         </div>
 
-        <div class="xl:col-span-5 card p-4 flex flex-col gap-3">
+        <div class="lg:col-span-5 card p-3.5 flex flex-col gap-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span id="scopeTitle" class="text-xs font-bold subtext">雙通道示波器 / 邏輯真值表</span>
             <span id="scopeTag" class="mono text-xs muted whitespace-nowrap">CH1 / CH2</span>
@@ -224,9 +222,9 @@
           <div class="scope-box stage-scope">
             <canvas id="scopeCanvas"></canvas>
           </div>
-          <div class="inset-box p-3.5 space-y-2 text-xs leading-relaxed">
-            <div class="font-bold text-sm">高中電子學重點解析</div>
-            <div id="unitExplanation" class="subtext space-y-1.5"></div>
+          <div class="inset-box p-3 space-y-1.5 text-xs leading-relaxed">
+            <div class="font-bold">重點解析</div>
+            <div id="unitExplanation" class="subtext space-y-1"></div>
           </div>
         </div>
       </div>

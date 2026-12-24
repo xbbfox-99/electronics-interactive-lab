@@ -182,69 +182,63 @@
 
       <main class="lg:col-span-9 space-y-4 min-w-0">
         <!-- Simulation View -->
-        <div id="simView" class="space-y-4">
-          <div class="card p-4 sm:p-5 space-y-3">
-            <div class="flex flex-wrap items-start justify-between gap-3">
-              <div class="min-w-0 flex-1">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span id="unitCatBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700">發電機</span>
-                  <span id="unitFormulaTag" class="mono text-xs muted">高中小抄：E = N·B·A·ω·sin(θ)</span>
-                </div>
-                <h2 id="unitTitle" class="text-lg sm:text-xl font-bold tracking-tight mt-1.5">01｜交流發電機</h2>
+        <div id="simView" class="space-y-3">
+          <div class="card p-3.5 sm:p-4 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2 min-w-0">
+                <span id="unitCatBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700">發電機</span>
+                <h2 id="unitTitle" class="text-base sm:text-lg font-bold tracking-tight">01｜交流發電機</h2>
+                <span id="unitFormulaTag" class="mono text-xs muted hidden sm:inline">E = N·B·A·ω·sin(θ)</span>
               </div>
-              <div class="inset-box px-3 py-1.5 text-right shrink-0">
-                <div class="text-xs muted">目前轉角</div>
-                <div id="angleReadout" class="mono text-sm font-bold text-blue-600">90°</div>
+              <div class="inset-box px-2.5 py-1 flex items-center gap-1.5 shrink-0">
+                <span class="text-xs muted">轉角</span>
+                <span id="angleReadout" class="mono text-sm font-bold text-blue-600">90°</span>
               </div>
             </div>
 
-            <!-- Kid-Friendly 1-Sentence Plain Analogy Callout -->
-            <div class="kid-callout flex items-start gap-2.5">
-              <span class="text-base leading-none mt-0.5">💡</span>
-              <div class="text-xs sm:text-sm leading-relaxed">
-                <span class="font-bold text-blue-700 dark:text-sky-300">一句話秒懂：</span>
-                <span id="kidAnalogy" class="font-medium">就像騎腳踏車踩發電燈！手搖得越快、磁鐵越強，銅線切過磁力風越用力，燈泡就越亮！</span>
-              </div>
+            <div class="kid-callout flex items-center gap-2 text-xs sm:text-sm">
+              <span class="shrink-0">💡</span>
+              <div><span class="font-bold text-blue-700 dark:text-sky-300">秒懂：</span><span id="kidAnalogy" class="font-medium">就像騎腳踏車踩發電燈！手搖越快、磁鐵越強，燈泡就越亮！</span></div>
             </div>
 
-            <div class="pt-2.5 border-t border-[var(--border-soft)] grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
-              <div class="lg:col-span-6 space-y-1.5">
-                <div class="text-xs font-bold subtext">🎛️ 參數調控面板</div>
-                <div id="unitControls" class="flex flex-wrap items-center gap-2.5 text-xs"></div>
+            <div class="pt-2 border-t border-[var(--border-soft)] grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
+              <div class="md:col-span-6 space-y-1.5">
+                <div class="text-xs font-bold subtext">🎛️ 參數調控</div>
+                <div id="unitControls" class="flex flex-wrap items-center gap-2 text-xs"></div>
               </div>
-              <div style="background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.32);border-radius:12px;padding:12px 14px;" class="lg:col-span-6 space-y-1.5 text-xs leading-relaxed">
-                <div class="font-bold text-amber-700 dark:text-amber-300">📐 公式與即時算式步驟（調整參數同步算給你看）</div>
-                <div id="calcSteps" class="mono text-xs space-y-1"></div>
+              <div style="background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.32);border-radius:10px;padding:9px 12px;" class="md:col-span-6 space-y-1 text-xs leading-relaxed">
+                <div class="font-bold text-amber-700 dark:text-amber-300">📐 公式與即時算式</div>
+                <div id="calcSteps" class="mono text-xs space-y-0.5"></div>
               </div>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
-            <div class="xl:col-span-7 card p-4 flex flex-col gap-3">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+            <div class="lg:col-span-7 card p-3.5 flex flex-col gap-2.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <span id="animTitle" class="text-xs font-bold subtext">3D 立體結構互動模擬</span>
+                <span id="animTitle" class="text-xs font-bold subtext">立體結構互動模擬</span>
                 <span id="liveStatusPill" class="mono text-xs px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold whitespace-nowrap">全力發電中</span>
               </div>
               <div class="canvas-box stage-anim">
                 <canvas id="mainCanvas"></canvas>
               </div>
-              <div class="grid grid-cols-3 gap-2.5 text-xs">
-                <div class="inset-box px-3 py-2">
+              <div class="grid grid-cols-3 gap-2 text-xs">
+                <div class="inset-box px-2.5 py-1.5">
                   <div id="m1Label" class="muted">指標 1</div>
                   <div id="m1Val" class="mono text-sm font-bold mt-0.5">—</div>
                 </div>
-                <div class="inset-box px-3 py-2">
+                <div class="inset-box px-2.5 py-1.5">
                   <div id="m2Label" class="muted">指標 2</div>
                   <div id="m2Val" class="mono text-sm font-bold mt-0.5 text-emerald-600">—</div>
                 </div>
-                <div class="inset-box px-3 py-2">
+                <div class="inset-box px-2.5 py-1.5">
                   <div id="m3Label" class="muted">指標 3</div>
                   <div id="m3Val" class="mono text-sm font-bold mt-0.5 text-blue-600 whitespace-nowrap">—</div>
                 </div>
               </div>
             </div>
 
-            <div class="xl:col-span-5 card p-4 flex flex-col gap-3">
+            <div class="lg:col-span-5 card p-3.5 flex flex-col gap-2.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span id="scopeTitle" class="text-xs font-bold subtext">即時波形儀表</span>
                 <span id="scopeTag" class="mono text-xs muted whitespace-nowrap">LIVE</span>
@@ -252,9 +246,9 @@
               <div class="scope-box stage-scope">
                 <canvas id="scopeCanvas"></canvas>
               </div>
-              <div class="inset-box p-3.5 space-y-2 text-xs leading-relaxed">
-                <div class="font-bold text-sm">為什麼會這樣？（兩步看懂）</div>
-                <div id="unitExplanation" class="subtext space-y-1.5"></div>
+              <div class="inset-box p-3 space-y-1.5 text-xs leading-relaxed">
+                <div class="font-bold">為什麼會這樣？</div>
+                <div id="unitExplanation" class="subtext space-y-1"></div>
               </div>
             </div>
           </div>
@@ -774,15 +768,15 @@
           ctx.restore();
 
           // Slip Rings or Split-Ring Commutator
-          const ringX = 478, ringY1 = 152, ringY2 = 238;
+          const ringX = 486, ringY1 = 152, ringY2 = 238;
           if (!isDc) {
             [[ringY1, '#ea580c', '銅滑環 1'], [ringY2, '#0284c7', '銅滑環 2']].forEach(function (r) {
               ctx.save();
-              ctx.beginPath(); ctx.ellipse(ringX, r[0], 14, 22, 0, 0, Math.PI * 2);
+              ctx.beginPath(); ctx.ellipse(ringX, r[0], 13, 21, 0, 0, Math.PI * 2);
               ctx.fillStyle = 'rgba(245,158,11,0.15)'; ctx.fill();
               ctx.strokeStyle = r[1]; ctx.lineWidth = 4; ctx.stroke();
               ctx.font = 'bold 10px sans-serif'; ctx.fillStyle = isDark() ? '#94a3b8' : '#475569'; ctx.textAlign = 'center';
-              ctx.fillText(r[2], ringX, r[0] + 34); ctx.restore();
+              ctx.fillText(r[2], ringX, r[0] + 33); ctx.restore();
             });
           } else {
             ctx.save(); ctx.translate(ringX, cy); ctx.rotate(rad); ctx.lineWidth = 6;
@@ -795,20 +789,22 @@
 
           const bTopY = isDc ? cy - 28 : ringY1, bBotY = isDc ? cy + 28 : ringY2;
           ctx.fillStyle = '#334155';
-          drawRoundRect(ctx, ringX + 16, bTopY - 7, 15, 14, 3); ctx.fill();
-          drawRoundRect(ctx, ringX + 16, bBotY - 7, 15, 14, 3); ctx.fill();
+          drawRoundRect(ctx, ringX + 15, bTopY - 7, 14, 14, 3); ctx.fill();
+          drawRoundRect(ctx, ringX + 15, bBotY - 7, 14, 14, 3); ctx.fill();
 
-          const bulbX = 590, bulbY = 195;
+          const bulbX = 594, bulbY = 195;
           const active = Math.abs(outVolt) > 0.5, wCol = outVolt >= 0 ? '#10b981' : '#0284c7';
-          const topL = [[ringX + 31, bTopY], [bulbX, bTopY], [bulbX, bulbY - 32]];
-          const botL = [[bulbX, bulbY + 32], [bulbX, bBotY], [ringX + 31, bBotY]];
+          const topL = [[ringX + 29, bTopY], [bulbX, bTopY], [bulbX, bulbY - 32]];
+          const botL = [[bulbX, bulbY + 32], [bulbX, bBotY], [ringX + 29, bBotY]];
           drawWire(ctx, topL, active, wCol); drawWire(ctx, botL, active, wCol);
           if (active) {
             const ps = state.particleT * Math.max(0.35, Math.abs(outVolt) / 9);
             drawParticles(ctx, topL, ps, 24, '#fbbf24', outVolt < 0, 4.2);
             drawParticles(ctx, botL, ps, 24, '#fbbf24', outVolt < 0, 4.2);
           }
-          draw3DBulb(ctx, bulbX, bulbY, Math.min(1, powerW / 16), (outVolt >= 0 ? '+' : '') + outVolt.toFixed(1) + 'V');
+          draw3DBulb(ctx, bulbX, bulbY, Math.min(1, powerW / 16), '');
+          ctx.font = 'bold 12px ui-monospace, monospace'; ctx.fillStyle = isDark() ? '#fde047' : '#b45309'; ctx.textAlign = 'center';
+          ctx.fillText((outVolt >= 0 ? '+' : '') + outVolt.toFixed(1) + 'V', bulbX, bBotY + 20);
 
           drawRoundRect(ctx, 24, 372, 612, 50, 10);
           ctx.fillStyle = isDark() ? 'rgba(255,255,255,0.04)' : '#ffffff'; ctx.fill();
@@ -1062,16 +1058,19 @@
             });
           }
 
-          // Rotating Outer Magnetic Field Ring (Red N / Blue S glowing arcs!)
+          // Rotating Outer Magnetic Field Ring (Red N / Blue S glowing arcs + upright badges!)
           ctx.save(); ctx.translate(cx, cy); ctx.rotate(fieldRad);
           ctx.beginPath(); ctx.arc(0, 0, 118, -Math.PI * 0.35, Math.PI * 0.35);
           ctx.strokeStyle = 'rgba(37, 99, 235, 0.55)'; ctx.lineWidth = 14; ctx.lineCap = 'round'; ctx.stroke();
           ctx.beginPath(); ctx.arc(0, 0, 118, Math.PI * 0.65, Math.PI * 1.35);
           ctx.strokeStyle = 'rgba(225, 29, 72, 0.55)'; ctx.lineWidth = 14; ctx.lineCap = 'round'; ctx.stroke();
-          ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
-          ctx.fillStyle = '#e11d48'; ctx.fillText('旋轉 N', -102, 4);
-          ctx.fillStyle = '#2563eb'; ctx.fillText('旋轉 S', 102, 4);
           ctx.restore();
+          [[fieldRad + Math.PI, '#e11d48', 'N'], [fieldRad, '#2563eb', 'S']].forEach(function (p) {
+            const bx = cx + Math.cos(p[0]) * 118, by = cy + Math.sin(p[0]) * 118;
+            ctx.save(); ctx.fillStyle = p[1]; ctx.beginPath(); ctx.arc(bx, by, 13, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+            ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.fillText(p[2], bx, by + 4); ctx.restore();
+          });
 
           // 3D Perspective Copper Squirrel-Cage ("Hamster Wheel"!)
           ctx.save();

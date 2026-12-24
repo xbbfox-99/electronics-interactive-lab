@@ -76,44 +76,46 @@
       </nav>
     </header>
 
-    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 flex-1 space-y-4">
-      <div class="card p-4 sm:p-5 space-y-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <span id="unitCatBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">數位邏輯</span>
+    <main class="max-w-7xl w-full mx-auto px-3 sm:px-5 py-3 flex-1 space-y-3">
+      <div class="card p-3.5 sm:p-4 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="unitCatBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">數位邏輯</span>
+            <h2 id="unitTitle" class="text-base sm:text-lg font-bold tracking-tight">01｜半加器與全加器</h2>
+          </div>
           <span id="unitFormulaTag" class="mono text-xs muted">Sum = A ⊕ B ⊕ Cin</span>
         </div>
-        <h2 id="unitTitle" class="text-lg sm:text-xl font-bold tracking-tight">01｜半加器與全加器</h2>
-        <div class="kid-callout flex items-start gap-2.5">
-          <span class="text-base leading-none mt-0.5">💡</span>
-          <div class="text-xs sm:text-sm leading-relaxed"><span class="font-bold text-blue-700 dark:text-sky-300">一句話秒懂：</span><span id="kidAnalogy" class="font-medium"></span></div>
+        <div class="kid-callout flex items-center gap-2 text-xs sm:text-sm">
+          <span class="shrink-0">💡</span>
+          <div><span class="font-bold text-blue-700 dark:text-sky-300">秒懂：</span><span id="kidAnalogy" class="font-medium"></span></div>
         </div>
-        <div class="pt-2.5 border-t border-[var(--border-soft)] grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
-          <div class="lg:col-span-6 space-y-1.5">
-            <div class="text-xs font-bold subtext">🎛️ 參數調控面板</div>
-            <div id="unitControls" class="flex flex-wrap items-center gap-2.5 text-xs"></div>
+        <div class="pt-2 border-t border-[var(--border-soft)] grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
+          <div class="md:col-span-6 space-y-1.5">
+            <div class="text-xs font-bold subtext">🎛️ 參數調控</div>
+            <div id="unitControls" class="flex flex-wrap items-center gap-2 text-xs"></div>
           </div>
-          <div class="lg:col-span-6 calc-box space-y-1.5 text-xs leading-relaxed">
-            <div class="font-bold text-amber-700 dark:text-amber-300">📐 公式與即時算式步驟（調整參數同步算給你看）</div>
-            <div id="calcSteps" class="mono text-xs space-y-1"></div>
+          <div class="md:col-span-6 calc-box space-y-1 text-xs leading-relaxed">
+            <div class="font-bold text-amber-700 dark:text-amber-300">📐 公式與即時算式</div>
+            <div id="calcSteps" class="mono text-xs space-y-0.5"></div>
           </div>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
-        <div class="xl:col-span-7 card p-4 flex flex-col gap-3">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+        <div class="lg:col-span-7 card p-3.5 flex flex-col gap-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span id="animTitle" class="text-xs font-bold subtext">3D 立體互動模擬</span>
+            <span id="animTitle" class="text-xs font-bold subtext">互動模擬</span>
             <span id="liveStatusPill" class="mono text-xs px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold whitespace-nowrap">LIVE</span>
           </div>
           <div class="canvas-box stage-anim"><canvas id="mainCanvas"></canvas></div>
-          <div class="grid grid-cols-3 gap-2.5 text-xs">
-            <div class="inset-box px-3 py-2"><div id="m1Label" class="muted">—</div><div id="m1Val" class="mono text-sm font-bold mt-0.5">—</div></div>
-            <div class="inset-box px-3 py-2"><div id="m2Label" class="muted">—</div><div id="m2Val" class="mono text-sm font-bold mt-0.5 text-emerald-600">—</div></div>
-            <div class="inset-box px-3 py-2"><div id="m3Label" class="muted">—</div><div id="m3Val" class="mono text-sm font-bold mt-0.5 text-blue-600 whitespace-nowrap">—</div></div>
+          <div class="grid grid-cols-3 gap-2 text-xs">
+            <div class="inset-box px-2.5 py-1.5"><div id="m1Label" class="muted">—</div><div id="m1Val" class="mono text-sm font-bold mt-0.5">—</div></div>
+            <div class="inset-box px-2.5 py-1.5"><div id="m2Label" class="muted">—</div><div id="m2Val" class="mono text-sm font-bold mt-0.5 text-emerald-600">—</div></div>
+            <div class="inset-box px-2.5 py-1.5"><div id="m3Label" class="muted">—</div><div id="m3Val" class="mono text-sm font-bold mt-0.5 text-blue-600 whitespace-nowrap">—</div></div>
           </div>
         </div>
 
-        <div class="xl:col-span-5 card p-4 flex flex-col gap-3">
+        <div class="lg:col-span-5 card p-3.5 flex flex-col gap-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span id="scopeTitle" class="text-xs font-bold subtext">即時波形與數據</span>
             <span id="scopeTag" class="mono text-xs muted whitespace-nowrap">LIVE</span>
@@ -408,33 +410,71 @@
         const cObj = prepCanvas(document.getElementById('mainCanvas'), 660, 440);
         if (cObj) {
           const { ctx, w, h } = cObj; drawBackdrop(ctx, w, h);
-          drawWire(ctx, [[75, 150], [210, 150]], true, '#f59e0b', 3.4);
-          drawWire(ctx, [[270, 150], [495, 150]], true, '#10b981', 3.4);
-          drawWire(ctx, [[75, 295], [495, 295]], true, '#64748b', 3.4);
-          drawWire(ctx, [[75, 150], [75, 295]], true, '#f59e0b', 3);
-          if (swOn) drawParticles(ctx, [[75, 150], [495, 150]], state.t * 1.3, 28, '#34d399', false, 4);
+          const txCol = isDark() ? '#f8fafc' : '#0f172a';
+          // Complete Ground Bus & Left Battery Source
+          drawWire(ctx, [[78, 315], [505, 315]], true, '#64748b', 3.4);
+          drawWire(ctx, [[78, 130], [78, 315]], true, '#f59e0b', 3.2);
+          drawRoundRect(ctx, 32, 188, 92, 66, 10); ctx.fillStyle = '#1e293b'; ctx.fill(); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.2; ctx.stroke();
+          ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'center'; ctx.fillText('輸入電源', 78, 212);
+          ctx.font = 'bold 16px ui-monospace, monospace'; ctx.fillStyle = '#fde047'; ctx.fillText(Vin + ' V', 78, 236);
 
-          // Switch Box
-          drawRoundRect(ctx, 200, 122, 76, 56, 10);
-          ctx.fillStyle = swOn ? '#10b981' : '#334155'; ctx.fill();
-          ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
-          ctx.fillText(swOn ? '開關 ON' : '開關 OFF', 238, 155);
+          if (isBuck) {
+            // BUCK TOPOLOGY: Vin -> Switch -> (Diode to GND) -> Inductor -> Output Cap -> Phone
+            drawWire(ctx, [[78, 130], [166, 130]], true, '#f59e0b', 3.4);
+            drawWire(ctx, [[236, 130], [298, 130]], swOn, '#10b981', 3.4);
+            drawWire(ctx, [[394, 130], [505, 130]], true, '#10b981', 3.4);
+            // Catch Diode from GND up to Switch-Inductor node (x=265)
+            drawWire(ctx, [[265, 315], [265, 130]], !swOn, !swOn ? '#38bdf8' : '#64748b', 2.8);
+            ctx.save(); ctx.fillStyle = !swOn ? '#38bdf8' : '#475569';
+            ctx.beginPath(); ctx.moveTo(265, 206); ctx.lineTo(251, 232); ctx.lineTo(279, 232); ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(251, 206); ctx.lineTo(279, 206); ctx.stroke(); ctx.restore();
+            ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = !swOn ? '#38bdf8' : '#64748b'; ctx.fillText('續流D', 230, 224);
 
-          // Inductor Coils
-          ctx.save(); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 4;
-          for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(325 + i * 24, 150, 12, Math.PI, 0); ctx.stroke(); }
-          ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#d97706'; ctx.fillText('儲能電感 L', 360, 122); ctx.restore();
+            // Switch MOSFET
+            drawRoundRect(ctx, 166, 106, 70, 48, 9); ctx.fillStyle = swOn ? '#10b981' : '#334155'; ctx.fill();
+            ctx.font = 'bold 11.5px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(swOn ? '開關 ON' : '開關 OFF', 201, 134);
+            // Inductor Coils (x=298..394)
+            ctx.save(); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 4;
+            for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(310 + i * 24, 130, 12, Math.PI, 0); ctx.stroke(); }
+            ctx.font = 'bold 11.5px sans-serif'; ctx.fillStyle = '#d97706'; ctx.fillText('儲能電感 L', 346, 102); ctx.restore();
+            if (swOn) drawParticles(ctx, [[78, 130], [505, 130]], state.t * 1.4, 28, '#34d399', false, 4);
+            else drawParticles(ctx, [[265, 315], [265, 130], [505, 130]], state.t * 1.4, 28, '#38bdf8', false, 4);
+          } else {
+            // BOOST TOPOLOGY: Vin -> Inductor -> (Switch to GND) -> Diode -> Output Cap -> Phone
+            drawWire(ctx, [[78, 130], [150, 130]], true, '#f59e0b', 3.4);
+            drawWire(ctx, [[246, 130], [326, 130]], true, '#f59e0b', 3.4);
+            drawWire(ctx, [[366, 130], [505, 130]], !swOn, '#10b981', 3.4);
+            // Inductor Coils (x=150..246)
+            ctx.save(); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 4;
+            for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(162 + i * 24, 130, 12, Math.PI, 0); ctx.stroke(); }
+            ctx.font = 'bold 11.5px sans-serif'; ctx.fillStyle = '#d97706'; ctx.fillText('升壓電感 L', 198, 102); ctx.restore();
+            // Switch to GND (x=280)
+            drawWire(ctx, [[280, 130], [280, 315]], swOn, swOn ? '#10b981' : '#64748b', 3);
+            drawRoundRect(ctx, 245, 200, 70, 48, 9); ctx.fillStyle = swOn ? '#10b981' : '#334155'; ctx.fill();
+            ctx.font = 'bold 11.5px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(swOn ? '開關 ON' : '開關 OFF', 280, 228);
+            // Output Rectifier Diode (x=326..366)
+            ctx.save(); ctx.fillStyle = !swOn ? '#10b981' : '#475569';
+            ctx.beginPath(); ctx.moveTo(356, 130); ctx.lineTo(330, 116); ctx.lineTo(330, 144); ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(356, 116); ctx.lineTo(356, 144); ctx.stroke(); ctx.restore();
+            ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = !swOn ? '#10b981' : '#64748b'; ctx.fillText('防逆流D', 343, 102);
+            if (swOn) drawParticles(ctx, [[78, 130], [280, 130], [280, 315]], state.t * 1.5, 26, '#fbbf24', false, 4);
+            else drawParticles(ctx, [[78, 130], [505, 130]], state.t * 1.5, 28, '#34d399', false, 4);
+          }
 
-          // 3D Smartphone Charging Target on Right
-          drawRoundRect(ctx, 500, 118, 112, 185, 16);
-          ctx.fillStyle = '#0f172a'; ctx.fill(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.4; ctx.stroke();
-          ctx.font = 'bold 13px sans-serif'; ctx.fillStyle = '#34d399'; ctx.textAlign = 'center'; ctx.fillText('⚡ 快充中', 556, 175);
-          ctx.font = 'bold 20px ui-monospace, monospace'; ctx.fillStyle = '#ffffff'; ctx.fillText(Vout.toFixed(1) + 'V', 556, 212);
-          ctx.font = '11px sans-serif'; ctx.fillStyle = '#94a3b8'; ctx.fillText(isBuck ? '降壓輸出' : '升壓輸出', 556, 240);
+          // Output Smoothing Capacitor (x=445)
+          drawWire(ctx, [[445, 130], [445, 206]], true, '#38bdf8', 2.6);
+          drawWire(ctx, [[445, 228], [445, 315]], true, '#64748b', 2.6);
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3.5;
+          ctx.beginPath(); ctx.moveTo(427, 206); ctx.lineTo(463, 206); ctx.moveTo(427, 228); ctx.lineTo(463, 228); ctx.stroke();
+          ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = '#38bdf8'; ctx.fillText('穩壓C', 445, 250);
 
-          // Input Battery Pill
-          drawRoundRect(ctx, 32, 190, 86, 62, 10); ctx.fillStyle = '#1e293b'; ctx.fill(); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2; ctx.stroke();
-          ctx.font = 'bold 15px ui-monospace, monospace'; ctx.fillStyle = '#fde047'; ctx.fillText(Vin + 'V', 75, 226);
+          // Sleek Smartphone on Right
+          drawRoundRect(ctx, 505, 114, 118, 212, 18); ctx.fillStyle = '#0f172a'; ctx.fill(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.6; ctx.stroke();
+          drawRoundRect(ctx, 524, 144, 80, 110, 10); ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.8; ctx.stroke();
+          const bH = Math.min(102, (Vout / 24) * 102);
+          drawRoundRect(ctx, 528, 250 - bH, 72, Math.max(12, bH), 7); ctx.fillStyle = '#10b981'; ctx.fill();
+          ctx.font = 'bold 18px ui-monospace, monospace'; ctx.fillStyle = '#ffffff'; ctx.fillText(Vout.toFixed(1) + 'V', 564, 204);
+          ctx.font = 'bold 11.5px sans-serif'; ctx.fillStyle = '#34d399'; ctx.fillText(isBuck ? '⚡ Buck 降壓' : '⚡ Boost 升壓', 564, 286);
         }
 
         const sObj = prepCanvas(document.getElementById('scopeCanvas'), 560, 320);
@@ -465,39 +505,58 @@
           ? '💥 危險！斷電瞬間反電動勢衝破 ' + Math.round(state.flyVoltSpike) + 'V 冒出火花！'
           : (state.flySwitch ? '馬達正常運轉中（點擊「突然斷電」測試！）' : '✔ 續流二極體吸收餘能，完全沒火花！');
         setCalc([
-          '① 電感儲能公式：E = ½ × L × I² = 0.5 × 0.05H × (2A)² = <strong>' + E.toFixed(2) + ' J</strong>',
-          '② 反電動勢公式：V = −L × (ΔI / Δt)',
+          '① 電感儲能：E = ½·L·I² = 0.5 × 0.05H × 2² = <strong>' + E.toFixed(2) + ' J</strong>',
           state.flyDiode
-            ? '③ 有續流二極體：電流經二極體慢慢降為 0 → 電壓被安全鉗在 <strong>12.7V</strong>！'
-            : '③ 無保護急斷 (Δt=0.0005s)：V = 0.05 × (2 / 0.0005) = <strong style="color:#ef4444">200V 高壓尖峰！</strong>'
+            ? '② 有續流二極體：餘能循環消耗 → 電壓安全鉗在 <strong>12.7V</strong>'
+            : '② 無保護急斷：V = L·(ΔI/Δt) = 0.05×(2/0.0005) = <strong style="color:#ef4444">200V 火花！</strong>'
         ]);
 
         const cObj = prepCanvas(document.getElementById('mainCanvas'), 660, 440);
         if (cObj) {
           const { ctx, w, h } = cObj; drawBackdrop(ctx, w, h);
-          drawWire(ctx, [[120, 110], [480, 110], [480, 310], [120, 310], [120, 110]], state.flySwitch, '#38bdf8', 3.4);
-          // Motor Inductor on Right
-          drawRoundRect(ctx, 410, 160, 140, 96, 14); ctx.fillStyle = '#1e293b'; ctx.fill(); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.4; ctx.stroke();
-          ctx.font = 'bold 14px sans-serif'; ctx.fillStyle = '#fde047'; ctx.textAlign = 'center'; ctx.fillText('馬達線圈 (L)', 480, 204);
-          ctx.font = '11px ui-monospace, monospace'; ctx.fillStyle = '#94a3b8'; ctx.fillText('50mH / 2.0A', 480, 226);
+          drawWire(ctx, [[105, 108], [495, 108], [495, 316], [248, 316]], state.flySwitch, '#38bdf8', 3.4);
+          drawWire(ctx, [[165, 316], [105, 316], [105, 108]], state.flySwitch, '#38bdf8', 3.4);
+          if (state.flySwitch) drawParticles(ctx, [[105, 108], [495, 108], [495, 316], [105, 316]], state.t * 1.4, 34, '#38bdf8', false, 3.8);
 
-          // Flyback Diode in parallel with Motor
-          drawWire(ctx, [[310, 110], [310, 310]], state.flyDiode, state.flyDiode ? '#10b981' : '#475569', 2.8);
-          drawRoundRect(ctx, 260, 182, 100, 52, 10);
-          ctx.fillStyle = state.flyDiode ? '#065f46' : '#1e293b'; ctx.fill(); ctx.strokeStyle = state.flyDiode ? '#10b981' : '#64748b'; ctx.lineWidth = 2; ctx.stroke();
-          ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(state.flyDiode ? '續流二極體 ▲' : '未裝設', 310, 212);
+          // 12V Battery on Left
+          drawRoundRect(ctx, 56, 178, 98, 68, 10); ctx.fillStyle = '#1e293b'; ctx.fill(); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.2; ctx.stroke();
+          ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'center'; ctx.fillText('直流電源', 105, 202);
+          ctx.font = 'bold 16px ui-monospace, monospace'; ctx.fillStyle = '#fde047'; ctx.fillText('12 V', 105, 226);
+
+          // Motor Copper Coil Symbol on Right
+          drawRoundRect(ctx, 430, 152, 130, 118, 14); ctx.fillStyle = '#1e293b'; ctx.fill(); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.4; ctx.stroke();
+          ctx.save(); ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3.5;
+          for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(495, 176 + i * 20, 10, -Math.PI / 2, Math.PI / 2); ctx.stroke(); }
+          ctx.restore();
+          ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText('馬達電感 L', 495, 258);
+
+          // Flyback Diode (Real Triangle + Cathode Bar pointing UP!)
+          drawWire(ctx, [[315, 108], [315, 316]], state.flyDiode, state.flyDiode ? '#10b981' : '#64748b', state.flyDiode ? 3 : 1.6);
+          if (state.flyDiode) {
+            ctx.save(); ctx.fillStyle = '#10b981';
+            ctx.beginPath(); ctx.moveTo(315, 194); ctx.lineTo(295, 232); ctx.lineTo(335, 232); ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(295, 194); ctx.lineTo(335, 194); ctx.stroke(); ctx.restore();
+            ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#10b981'; ctx.fillText('續流二極體 (保護)', 315, 260);
+          } else {
+            ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#ef4444'; ctx.fillText('❌ 未裝設二極體', 315, 215);
+          }
 
           if (!state.flySwitch && state.flyDiode && state.flySpark > 0.05) {
-            drawParticles(ctx, [[480, 256], [480, 310], [310, 310], [310, 110], [480, 110], [480, 160]], state.t * 1.8, 26, '#34d399', false, 4.2);
+            drawParticles(ctx, [[495, 270], [495, 316], [315, 316], [315, 108], [495, 108], [495, 152]], state.t * 1.9, 24, '#34d399', false, 4.4);
           }
-          // Spark at Switch if NO Diode!
+          // Hinged Mechanical Switch Blade at Bottom (x=165..248)
+          ctx.fillStyle = '#f59e0b';
+          ctx.beginPath(); ctx.arc(165, 316, 5, 0, Math.PI * 2); ctx.arc(248, 316, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = state.flySwitch ? '#10b981' : '#ef4444'; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(165, 316); ctx.lineTo(state.flySwitch ? 248 : 236, state.flySwitch ? 316 : 284); ctx.stroke();
+          ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = isDark() ? '#f8fafc' : '#0f172a'; ctx.fillText(state.flySwitch ? '開關 ON' : '開關 OFF', 206, 344);
+
+          // High-voltage Arc Spark if NO Diode!
           if (state.flySpark > 0.05 && !state.flyDiode) {
             ctx.save(); ctx.fillStyle = 'rgba(239,68,68,' + state.flySpark + ')';
-            ctx.beginPath(); ctx.arc(200, 310, 38 * state.flySpark, 0, Math.PI * 2); ctx.fill();
-            ctx.font = 'bold 16px sans-serif'; ctx.fillStyle = '#fef08a'; ctx.fillText('💥 200V 火花！', 200, 275); ctx.restore();
+            ctx.beginPath(); ctx.arc(242, 304, 42 * state.flySpark, 0, Math.PI * 2); ctx.fill();
+            ctx.font = 'bold 16px sans-serif'; ctx.fillStyle = '#fef08a'; ctx.fillText('💥 200V 高壓火花！', 242, 260); ctx.restore();
           }
-          drawRoundRect(ctx, 165, 290, 74, 38, 8); ctx.fillStyle = state.flySwitch ? '#2563eb' : '#475569'; ctx.fill();
-          ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(state.flySwitch ? '開關 ON' : '開關 OFF', 202, 313);
         }
 
         const sObj = prepCanvas(document.getElementById('scopeCanvas'), 560, 320);
@@ -522,36 +581,54 @@
         const sObj = prepCanvas(document.getElementById('scopeCanvas'), 560, 320);
         if (isLdr) {
           const lux = state.senLight;
-          // Bright -> low resistance (1k), Dark -> high resistance (50k)
           const rLdr = Math.round(50 - (lux / 100) * 49);
-          const rFixed = 10; // 10kOhm
+          const rFixed = 10;
           const vNode = 5.0 * (rLdr / (rLdr + rFixed));
           const lampOn = vNode >= 2.5;
-          setMetrics('環境亮度', lux + '% (' + (lux < 40 ? '天黑了' : '大白天') + ')', '光敏電阻 R_LDR', rLdr + ' kΩ', '小夜燈狀態', lampOn ? '💡 自動亮燈！' : '熄滅省電');
-          document.getElementById('liveStatusPill').textContent = lampOn ? '🌙 天黑 R_LDR 變大 → 分壓超過 2.5V 自動開燈！' : '☀ 白天 R_LDR 變小 → 分壓低於 2.5V 自動關燈！';
+          setMetrics('環境亮度', lux + '% (' + (lux < 40 ? '天黑' : '白天') + ')', '光敏電阻 R_LDR', rLdr + ' kΩ', '小夜燈', lampOn ? '💡 自動亮燈' : '熄滅省電');
+          document.getElementById('liveStatusPill').textContent = lampOn ? '🌙 天黑 R_LDR 變大 → 分壓 ≥ 2.5V 自動亮燈' : '☀ 白天 R_LDR 變小 → 分壓 < 2.5V 自動關燈';
           setCalc([
-            '① 分壓公式：V_感測 = 5V × R_LDR ÷ (R_LDR + 10kΩ)',
-            '② 代入計算：5V × ' + rLdr + ' ÷ (' + rLdr + ' + 10) = <strong>' + vNode.toFixed(2) + ' V</strong>',
-            '③ 判斷門檻 (2.5V)：' + vNode.toFixed(2) + 'V ' + (lampOn ? '≥ 2.5V → <strong>自動點亮夜燈！</strong>' : '< 2.5V → 關閉夜燈')
+            '① 分壓公式：V_感測 = 5V × ' + rLdr + ' ÷ (' + rLdr + ' + 10) = <strong>' + vNode.toFixed(2) + ' V</strong>',
+            '② 門檻判斷：' + vNode.toFixed(2) + 'V ' + (lampOn ? '≥ 2.5V → <strong>自動點亮夜燈！</strong>' : '< 2.5V → 關閉夜燈')
           ]);
           if (cObj) {
             const { ctx, w, h } = cObj;
-            // Sky background shifts from night blue to sunny sky!
             const sky = ctx.createLinearGradient(0, 0, 0, h);
-            sky.addColorStop(0, lux > 45 ? '#bae6fd' : '#0f172a'); sky.addColorStop(1, lux > 45 ? '#f8fafc' : '#1e293b');
+            sky.addColorStop(0, lux > 45 ? '#bae6fd' : '#0f172a'); sky.addColorStop(1, lux > 45 ? '#f1f5f9' : '#1e293b');
             ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
-            // Sun or Moon
-            ctx.beginPath(); ctx.arc(110, 95, 34, 0, Math.PI * 2);
-            ctx.fillStyle = lux > 45 ? '#facc15' : '#e2e8f0'; ctx.fill();
-            ctx.font = 'bold 13px sans-serif'; ctx.fillStyle = lux > 45 ? '#0f172a' : '#f8fafc'; ctx.textAlign = 'center';
-            ctx.fillText(lux > 45 ? '☀ 白天 (' + lux + '%)' : '🌙 夜晚 (' + lux + '%)', 110, 152);
+            const ink = lux > 45 ? '#0f172a' : '#f8fafc';
+
+            // Sun or Moon + Light Rays hitting LDR
+            ctx.beginPath(); ctx.arc(92, 96, 30, 0, Math.PI * 2); ctx.fillStyle = lux > 45 ? '#facc15' : '#e2e8f0'; ctx.fill();
+            ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = ink; ctx.textAlign = 'center';
+            ctx.fillText(lux > 45 ? '☀ 白天 ' + lux + '%' : '🌙 夜晚 ' + lux + '%', 92, 146);
+            if (lux > 20) {
+              ctx.strokeStyle = 'rgba(250,204,21,0.75)'; ctx.lineWidth = 2.2; ctx.setLineDash([5, 4]);
+              ctx.beginPath(); ctx.moveTo(126, 120); ctx.lineTo(222, 260); ctx.moveTo(118, 134); ctx.lineTo(212, 276); ctx.stroke(); ctx.setLineDash([]);
+            }
+
+            // Complete Wired 5V Voltage Divider (x=250): +5V -> 10k Fixed Resistor -> V_node -> LDR -> GND
+            drawWire(ctx, [[250, 56], [250, 108]], true, '#ef4444', 3);
+            drawWire(ctx, [[250, 178], [250, 240]], true, '#38bdf8', 3);
+            drawWire(ctx, [[250, 316], [250, 368]], true, '#3b82f6', 3);
+            ctx.font = 'bold 12px ui-monospace, monospace'; ctx.fillStyle = '#ef4444'; ctx.fillText('+5V', 250, 44);
+            ctx.fillStyle = '#3b82f6'; ctx.fillText('GND (0V)', 250, 388);
+            // Fixed 10k Resistor
+            drawRoundRect(ctx, 212, 108, 76, 70, 8); ctx.fillStyle = '#1e293b'; ctx.fill(); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2; ctx.stroke();
+            ctx.fillStyle = '#fde047'; ctx.font = 'bold 11.5px ui-monospace, monospace'; ctx.fillText('固定電阻', 250, 138); ctx.fillText('10 kΩ', 250, 158);
+            // LDR Sensor Circle
+            ctx.beginPath(); ctx.arc(250, 278, 38, 0, Math.PI * 2); ctx.fillStyle = '#1e293b'; ctx.fill(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.4; ctx.stroke();
+            ctx.fillStyle = '#7dd3fc'; ctx.font = 'bold 11px sans-serif'; ctx.fillText('光敏 LDR', 250, 272);
+            ctx.font = 'bold 12px ui-monospace, monospace'; ctx.fillStyle = '#fff'; ctx.fillText(rLdr + ' kΩ', 250, 292);
+
+            // Tap from V_node (y=210) -> Comparator -> Night Light!
+            drawWire(ctx, [[250, 210], [495, 210]], lampOn, lampOn ? '#f59e0b' : '#64748b', 3.4);
+            ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(250, 210, 5.5, 0, Math.PI * 2); ctx.fill();
+            drawRoundRect(ctx, 316, 184, 118, 52, 10); ctx.fillStyle = '#0f172a'; ctx.fill(); ctx.strokeStyle = lampOn ? '#f59e0b' : '#475569'; ctx.lineWidth = 2; ctx.stroke();
+            ctx.fillStyle = '#34d399'; ctx.font = 'bold 14px ui-monospace, monospace'; ctx.fillText('V = ' + vNode.toFixed(2) + 'V', 375, 215);
 
             // Night Light Bulb on Right
-            draw3DLed(ctx, 510, 215, lampOn, '#f59e0b', lampOn ? '小夜燈：亮！' : '小夜燈：滅');
-            // Sensor module in middle
-            drawRoundRect(ctx, 235, 165, 180, 100, 14); ctx.fillStyle = '#131823'; ctx.fill(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.stroke();
-            ctx.font = 'bold 13px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText('光敏電阻分壓模組', 325, 204);
-            ctx.font = 'bold 15px ui-monospace, monospace'; ctx.fillStyle = '#34d399'; ctx.fillText('V = ' + vNode.toFixed(2) + ' V', 325, 236);
+            draw3DLed(ctx, 535, 210, lampOn, '#f59e0b', lampOn ? '💡 小夜燈亮' : '小夜燈滅');
           }
           if (sObj) {
             const { ctx } = sObj; drawRoundRect(ctx, 18, 18, 524, 284, 10); ctx.fillStyle = '#070b12'; ctx.fill();
@@ -562,33 +639,53 @@
             ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#f87171'; ctx.textAlign = 'center'; ctx.fillText('開燈門檻 2.5V', 280, 178);
           }
         } else {
-          // Ultrasonic Distance Sensor (HC-SR04)
+          // Ultrasonic Distance Sensor (HC-SR04) with sleek circular Roomba Robot!
           const dCm = state.senDist;
-          const timeMs = (2 * dCm) / 34.3; // speed of sound 343 m/s = 34.3 cm/ms
+          const timeMs = (2 * dCm) / 34.3;
           const danger = dCm < 35;
-          setMetrics('牆壁真實距離 d', dCm + ' cm', '超音波往返時間 t', timeMs.toFixed(2) + ' ms', '機器人決策', danger ? '⚠ 太近了！立刻轉彎' : '✔ 前方安全直行');
-          document.getElementById('liveStatusPill').textContent = '聲波撞牆反彈回來花了 ' + timeMs.toFixed(2) + ' ms → 算出距離 ' + dCm + ' cm！';
+          setMetrics('牆壁距離 d', dCm + ' cm', '聲波往返 t', timeMs.toFixed(2) + ' ms', '機器人決策', danger ? '⚠ 太近轉彎！' : '✔ 安全直行');
+          document.getElementById('liveStatusPill').textContent = '回音耗時 ' + timeMs.toFixed(2) + ' ms → 算出距離 ' + dCm + ' cm';
           setCalc([
-            '① 聲音速度 v = 343 m/s = 34.3 cm/ms（去＋回走了 2 倍距離！）',
-            '② 測距公式：d = (v × t) ÷ 2',
-            '③ 代入計算：(34.3 × ' + timeMs.toFixed(2) + ') ÷ 2 = <strong>' + dCm.toFixed(1) + ' cm</strong>'
+            '① 聲速 v = 34.3 cm/ms（去＋回走了 2 倍距離！）',
+            '② d = (v × t) ÷ 2 = (34.3 × ' + timeMs.toFixed(2) + ') ÷ 2 = <strong>' + dCm.toFixed(1) + ' cm</strong>'
           ]);
           if (cObj) {
             const { ctx, w, h } = cObj; drawBackdrop(ctx, w, h);
-            const wallX = 190 + (dCm / 200) * 410;
-            // Robot on Left
-            drawRoundRect(ctx, 40, 155, 110, 120, 16); ctx.fillStyle = '#2563eb'; ctx.fill();
-            ctx.font = 'bold 13px sans-serif'; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText('掃地機器人', 95, 212);
-            ctx.font = '11px sans-serif'; ctx.fillText('超音波眼', 95, 232);
-            // Animated Sound Wave Pulse bouncing back and forth!
+            const wallX = 200 + (dCm / 200) * 395;
+            // Circular Roomba Robot on Left
+            ctx.save(); ctx.translate(104, 215);
+            const rg = ctx.createRadialGradient(-10, -10, 10, 0, 0, 58);
+            rg.addColorStop(0, '#3b82f6'); rg.addColorStop(1, '#1e3a8a');
+            ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(0, 0, 56, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#93c5fd'; ctx.lineWidth = 3; ctx.stroke();
+            // Dual HC-SR04 Ultrasonic Eyes on right edge of robot
+            ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.arc(46, -16, 10, 0, Math.PI * 2); ctx.arc(46, 16, 10, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(48, -16, 5, 0, Math.PI * 2); ctx.arc(48, 16, 5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('機器人', -6, 5);
+            ctx.restore();
+
+            // Distance Dimension Line below
+            ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.moveTo(160, 316); ctx.lineTo(wallX, 316); ctx.stroke();
+            ctx.fillStyle = isDark() ? '#f8fafc' : '#0f172a'; ctx.font = 'bold 12px ui-monospace, monospace'; ctx.textAlign = 'center';
+            ctx.fillText('距離 d = ' + dCm + ' cm', (160 + wallX) / 2, 338);
+
+            // Animated Dual-Color Sonar Pulses (Blue Outgoing / Green Returning Echo)
             const p = (state.t * 1.4) % 2;
-            const waveX = p < 1 ? (150 + p * (wallX - 150)) : (wallX - (p - 1) * (wallX - 150));
-            ctx.save(); ctx.strokeStyle = p < 1 ? '#38bdf8' : '#10b981'; ctx.lineWidth = 4;
-            ctx.beginPath(); ctx.arc(waveX, 215, 24, p < 1 ? -0.8 : Math.PI - 0.8, p < 1 ? 0.8 : Math.PI + 0.8); ctx.stroke(); ctx.restore();
+            const waveX = p < 1 ? (162 + p * (wallX - 166)) : (wallX - 4 - (p - 1) * (wallX - 166));
+            ctx.save(); ctx.strokeStyle = p < 1 ? '#38bdf8' : '#10b981'; ctx.lineWidth = 3.5;
+            for (let k = 0; k < 2; k++) {
+              ctx.beginPath(); ctx.arc(waveX, 215, 18 + k * 12, p < 1 ? -0.75 : Math.PI - 0.75, p < 1 ? 0.75 : Math.PI + 0.75); ctx.stroke();
+            }
+            ctx.font = 'bold 11.5px sans-serif'; ctx.fillStyle = p < 1 ? '#38bdf8' : '#10b981';
+            ctx.fillText(p < 1 ? '發射聲波 →' : '← 回音反彈', waveX, 165); ctx.restore();
+
             // Brick Wall
-            drawRoundRect(ctx, wallX, 85, 34, 260, 6); ctx.fillStyle = danger ? '#ef4444' : '#64748b'; ctx.fill();
-            ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = isDark() ? '#f8fafc' : '#0f172a'; ctx.textAlign = 'center';
-            ctx.fillText('障礙物 (' + dCm + ' cm)', wallX, 72);
+            drawRoundRect(ctx, wallX, 82, 38, 260, 6); ctx.fillStyle = danger ? '#dc2626' : '#64748b'; ctx.fill();
+            ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 1.5;
+            for (let by = 108; by < 330; by += 26) { ctx.beginPath(); ctx.moveTo(wallX, by); ctx.lineTo(wallX + 38, by); ctx.stroke(); }
+            ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = danger ? '#ef4444' : (isDark() ? '#f8fafc' : '#0f172a'); ctx.textAlign = 'center';
+            ctx.fillText('障礙物', wallX + 19, 68);
           }
           if (sObj) {
             const { ctx } = sObj; drawRoundRect(ctx, 18, 18, 524, 284, 10); ctx.fillStyle = '#070b12'; ctx.fill();
